@@ -1,0 +1,32 @@
+# Opens a release PR for changesets merged into main; publishes to npm when that PR is merged.
+# Publishing uses npm trusted publishing (OIDC): there is no NPM_TOKEN secret, packages are signed with provenance.
+name: Release
+on:
+  push:
+    branches: [main]
+concurrency: release-${{ github.ref }}
+permissions:
+  contents: write
+  pull-requests: write
+  id-token: write
+jobs:
+  release:
+    if: github.repository == 'AhmetRasB/agotasoft-ui'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: pnpm, registry-url: 'https://registry.npmjs.org' }
+      # Trusted publishing requires npm >= 11.5.1.
+      - run: npm install -g npm@^11.5.1
+      - run: pnpm install --frozen-lockfile
+      # v2: kebab-case inputs, token via github-token, commits and tags pushed through the GitHub API.
+      - uses: changesets/action@v2
+        with:
+          version-script: pnpm version-packages
+          publish-script: pnpm release
+          pr-title: 'Release: publish packages'
+          commit-message: 'Release: publish packages'
+          github-token: ${{ secrets.GITHUB_TOKEN }}

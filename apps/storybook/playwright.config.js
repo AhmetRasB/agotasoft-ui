@@ -1,0 +1,14 @@
+import { defineConfig, devices } from '@playwright/test';
+
+// Visual baselines are generated on Linux (Playwright Docker image); CI uses the same image.
+export default defineConfig({
+  testDir: 'e2e',
+  snapshotPathTemplate: '{testDir}/__snapshots__/{arg}{ext}',
+  fullyParallel: true,
+  forbidOnly: !!process.env.CI,
+  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
+  use: { baseURL: 'http://127.0.0.1:6007', locale: 'en-US' },
+  expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.001, animations: 'disabled' } },
+  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1024, height: 768 } } }],
+  webServer: { command: 'node e2e/server.mjs', url: 'http://127.0.0.1:6007/index.json', reuseExistingServer: !process.env.CI },
+});

@@ -1,0 +1,5 @@
+/* Self-hosted typefaces (ADR-0001 D9), resolved from this package's own dependencies:
+   @import "@agotasoft/ui/fonts.css";
+   No Google Fonts request; the font files are bundled by your build tool. */
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/geist-mono";

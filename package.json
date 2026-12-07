@@ -1,0 +1,38 @@
+{
+  "name": "agotasoft-ui",
+  "private": true,
+  "description": "AgotaSoft design system: @agotasoft/tokens, @agotasoft/ui, @agotasoft/create.",
+  "type": "module",
+  "packageManager": "pnpm@11.17.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "lint": "node scripts/no-raw-colors.mjs",
+    "build": "pnpm -r --filter './packages/*' build",
+    "typecheck": "pnpm -r --filter './packages/*' typecheck",
+    "test": "node --test 'scripts/*.test.mjs' && pnpm -r test",
+    "check": "pnpm lint && pnpm -r --filter @agotasoft/tokens build:check && pnpm build && pnpm test",
+    "storybook": "pnpm --filter agotasoft-storybook dev",
+    "storybook:build": "pnpm --filter agotasoft-storybook build",
+    "e2e": "pnpm --filter agotasoft-storybook e2e",
+    "e2e:update": "docker run --rm -v \"$PWD\":/w -w /w/apps/storybook mcr.microsoft.com/playwright:v1.65.2-noble npx playwright test --update-snapshots",
+    "changeset": "changeset",
+    "version-packages": "changeset version && pnpm install --lockfile-only",
+    "release": "pnpm build && changeset publish",
+    "glyphs": "pnpm --filter glyph-test start"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^3.1.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.0.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AhmetRasB/agotasoft-ui.git"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,11 @@
+@import "@agotasoft/ui/fonts.css";
+@import "tailwindcss";
+@import "@agotasoft/ui/styles.css";
+
+body {
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+}

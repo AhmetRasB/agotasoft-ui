@@ -1,0 +1,8 @@
+@import "@agotasoft/ui/fonts.css";
+@import "tailwindcss";
+@import "@agotasoft/ui/styles.css";
+
+/* Colors come from tokens only: bg-primary, text-muted-foreground, border-border ... Never write hex/rgb. */
+body {
+  @apply bg-background text-foreground font-sans text-body;
+}

@@ -1,0 +1,6 @@
+/* Usage (Tailwind 4):
+   @import "tailwindcss";
+   @import "@agotasoft/ui/styles.css";
+   Loads the tokens and tells Tailwind to scan the component classes in dist. */
+@import "@agotasoft/tokens/tokens.css";
+@source "./dist";

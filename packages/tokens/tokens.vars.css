@@ -1,0 +1,115 @@
+/* GENERATED: do not edit. Source tokens.json, command `pnpm --filter @agotasoft/tokens build`. */
+/* The same variables for projects without Tailwind. */
+:root {
+  --color-cobalt: oklch(0.573 0.188 261.3);
+  --color-cobalt-hover: oklch(0.52 0.18 261.3);
+  --color-cobalt-pressed: oklch(0.47 0.165 261.3);
+  --color-neutral-50: oklch(0.985 0.003 260);
+  --color-neutral-100: oklch(0.968 0.004 260);
+  --color-neutral-200: oklch(0.915 0.005 260);
+  --color-neutral-300: oklch(0.84 0.007 260);
+  --color-neutral-400: oklch(0.66 0.01 260);
+  --color-neutral-500: oklch(0.52 0.012 260);
+  --color-neutral-600: oklch(0.44 0.012 260);
+  --color-neutral-700: oklch(0.37 0.012 260);
+  --color-neutral-800: oklch(0.28 0.012 260);
+  --color-neutral-900: oklch(0.2 0.012 260);
+  --color-neutral-950: oklch(0.145 0.01 260);
+  --color-white: oklch(1 0 0);
+  --color-background: oklch(0.995 0.002 260);
+  --color-foreground: var(--color-neutral-900);
+  --color-card: var(--color-white);
+  --color-card-foreground: var(--color-neutral-900);
+  --color-popover: var(--color-white);
+  --color-popover-foreground: var(--color-neutral-900);
+  --color-primary: var(--color-cobalt);
+  --color-primary-foreground: var(--color-white);
+  --color-primary-hover: var(--color-cobalt-hover);
+  --color-primary-pressed: var(--color-cobalt-pressed);
+  --color-link: var(--color-cobalt-hover);
+  --color-secondary: var(--color-neutral-100);
+  --color-secondary-foreground: var(--color-neutral-900);
+  --color-muted: var(--color-neutral-100);
+  --color-muted-foreground: var(--color-neutral-500);
+  --color-accent: var(--color-neutral-100);
+  --color-accent-foreground: var(--color-neutral-900);
+  --color-destructive: oklch(0.53 0.19 27);
+  --color-destructive-foreground: var(--color-white);
+  --color-border: var(--color-neutral-200);
+  --color-input: var(--color-neutral-400);
+  --color-ring: var(--color-cobalt);
+  --color-success-fg: oklch(0.49 0.11 155);
+  --color-success-bg: oklch(0.965 0.03 155);
+  --color-warning-fg: oklch(0.5 0.1 65);
+  --color-warning-bg: oklch(0.965 0.035 85);
+  --color-danger-fg: oklch(0.5 0.17 27);
+  --color-danger-bg: oklch(0.96 0.018 27);
+  --color-idle-fg: var(--color-neutral-600);
+  --color-idle-bg: var(--color-neutral-100);
+  --color-info-fg: oklch(0.51 0.16 261.3);
+  --color-info-bg: oklch(0.965 0.015 261.3);
+  --color-ai-fg: var(--color-info-fg);
+  --color-ai-bg: var(--color-info-bg);
+  --color-confidence-high-fg: oklch(0.48 0.07 160);
+  --color-confidence-high-bg: oklch(0.965 0.02 160);
+  --color-confidence-medium-fg: var(--color-warning-fg);
+  --color-confidence-medium-bg: var(--color-warning-bg);
+  --color-confidence-low-fg: var(--color-danger-fg);
+  --color-confidence-low-bg: var(--color-danger-bg);
+  --font-sans: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', 'Geist Mono', 'JetBrains Mono Variable', ui-monospace, monospace;
+  --text-label: 0.75rem;
+  --text-label--line-height: 1rem;
+  --text-body: 0.8125rem;
+  --text-body--line-height: 1.25rem;
+  --text-form: 0.875rem;
+  --text-form--line-height: 1.25rem;
+  --text-section: 0.9375rem;
+  --text-section--line-height: 1.375rem;
+  --text-page: 1.25rem;
+  --text-page--line-height: 1.75rem;
+  --text-kpi: 1.75rem;
+  --text-kpi--line-height: 2.125rem;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --spacing: 0.25rem;
+  --radius-badge: 4px;
+  --radius-control: 6px;
+  --radius-card: 8px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --shadow-popover: 0 4px 12px oklch(0.2 0.012 260 / 0.12), 0 1px 3px oklch(0.2 0.012 260 / 0.08);
+  --shadow-dialog: 0 16px 40px oklch(0.2 0.012 260 / 0.18), 0 2px 6px oklch(0.2 0.012 260 / 0.08);
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+}
+
+:root {
+  --duration-fast: 150ms;
+  --duration-panel: 200ms;
+  --focus-ring-width: 2px;
+  --undo-timeout: 10s;
+  --row-h: 40px;
+  --control-h: 32px;
+  --cell-px: 12px;
+}
+
+html[data-density="compact"] {
+  --row-h: 32px;
+  --control-h: 28px;
+  --cell-px: 8px;
+}
+
+html[data-density="comfortable"] {
+  --row-h: 48px;
+  --control-h: 36px;
+  --cell-px: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-panel: 0ms;
+  }
+}

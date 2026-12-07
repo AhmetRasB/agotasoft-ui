@@ -1,0 +1,99 @@
+<!doctype html>
+<!-- lang="tr" on purpose: the case-mapping test needs Turkish rules (i ↔ İ, ı ↔ I). -->
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Turkish glyph test</title>
+  <link rel="stylesheet" href="/fonts/inter/index.css">
+  <link rel="stylesheet" href="/fonts/geist-mono/index.css">
+  <link rel="stylesheet" href="/fonts/jetbrains-mono/index.css">
+  <link rel="stylesheet" href="/tokens/tokens.vars.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="check.js" defer></script>
+</head>
+<body>
+<main>
+  <header>
+    <h1 lang="en">Turkish glyph test</h1>
+    <p class="secondary" lang="en">ADR-0001 D9: Inter Variable and the mono faces are self-hosted through @fontsource. No Google Fonts.</p>
+    <ul id="status" class="status" aria-live="polite" lang="en"></ul>
+  </header>
+
+  <section>
+    <h2 lang="en">Inter Variable: critical letters</h2>
+    <p class="large">ğ Ğ ş Ş İ ı I i ç Ç ö Ö ü Ü</p>
+    <p class="large regular">ğ Ğ ş Ş İ ı I i ç Ç ö Ö ü Ü</p>
+    <p class="large bold">ğ Ğ ş Ş İ ı I i ç Ç ö Ö ü Ü</p>
+    <p>Pijamalı hasta yağız şoföre çabucak güvendi.</p>
+    <p>Kur Farkı Değerlemesi · İhracat Kaydı · Iğdır Şubesi · Kısmi Kabul · Gelir İdaresi Başkanlığı</p>
+    <p><span lang="en">Ligature check:</span> fıstık · fiş · fişi · fıkra · ffı · Tıkla · Fİş</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Case mapping (lang="tr")</h2>
+    <table class="table">
+      <thead lang="en"><tr><th>Source</th><th>text-transform: uppercase</th><th>text-transform: lowercase</th><th>Expected</th></tr></thead>
+      <tbody>
+        <tr><td>istanbul ıslak</td><td class="upper">istanbul ıslak</td><td class="lower">istanbul ıslak</td><td>İSTANBUL ISLAK</td></tr>
+        <tr><td>İZMİR IĞDIR</td><td class="upper">İZMİR IĞDIR</td><td class="lower">İZMİR IĞDIR</td><td>izmir ığdır</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 lang="en">Type scale (12 / 13 / 14 / 15 / 20 / 28; 400 / 500 / 600)</h2>
+    <p class="t-label">12 Etiket: Vergi Kimlik Numarası</p>
+    <p class="t-body">13 Gövde: Satış faturası onay bekliyor, ödeme tarihi 05.12.2026 14:32.</p>
+    <p class="t-form">14 Form: Müşteri unvanı</p>
+    <p class="t-section">15 Bölüm: Banka mutabakatı</p>
+    <p class="t-page">20 Sayfa başlığı: Gelen Kutusu</p>
+    <p class="t-kpi">28 KPI: ₺1.234.567</p>
+  </section>
+
+  <section>
+    <h2 lang="en">Amounts (tabular-nums, right-aligned, minus sign)</h2>
+    <table class="table amounts">
+      <thead><tr><th>Açıklama</th><th class="num">Tutar</th></tr></thead>
+      <tbody>
+        <tr><td>Satış faturası</td><td class="num">₺1.234,56</td></tr>
+        <tr><td>İade (negatif)</td><td class="num">−₺1.234,56</td></tr>
+        <tr><td>Kur farkı</td><td class="num">₺111.111,11</td></tr>
+        <tr><td>Toplam</td><td class="num">₺111.111,11</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 lang="en">Mono: codes</h2>
+    <div class="mono-grid">
+      <div>
+        <h3>Geist Mono Variable</h3>
+        <p class="mono geist">FŞ-2026-0142 · VKN 1234567890</p>
+        <p class="mono geist">ETTN 3f2b9c1e-7a4d-4e0b-9b5a-0c2d8e6f1a77</p>
+        <p class="mono geist">120.01.001 · ĞŞİı ğşiI · 0O 1lI</p>
+      </div>
+      <div>
+        <h3>JetBrains Mono Variable</h3>
+        <p class="mono jetbrains">FŞ-2026-0142 · VKN 1234567890</p>
+        <p class="mono jetbrains">ETTN 3f2b9c1e-7a4d-4e0b-9b5a-0c2d8e6f1a77</p>
+        <p class="mono jetbrains">120.01.001 · ĞŞİı ğşiI · 0O 1lI</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 lang="en">Tokens: status badges and cobalt</h2>
+    <p class="badges">
+      <span class="badge success">Başarılı</span>
+      <span class="badge warning">Kısmi kabul</span>
+      <span class="badge danger">Gecikmiş</span>
+      <span class="badge idle">Taslak</span>
+      <span class="badge info">Bilgi</span>
+      <span class="badge ai">AI önerisi</span>
+    </p>
+    <p><button type="button" class="primary">Onayla</button> <a href="#status">Ayrıntıyı gör</a></p>
+  </section>
+</main>
+</body>
+</html>

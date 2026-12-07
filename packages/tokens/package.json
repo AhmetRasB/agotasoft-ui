@@ -1,0 +1,34 @@
+{
+  "name": "@agotasoft/tokens",
+  "version": "0.2.0",
+  "description": "AgotaSoft design tokens: OKLCH colors, type scale, radius, shadow, motion, density. Light theme only.",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    "./tokens.css": "./tokens.css",
+    "./tokens.vars.css": "./tokens.vars.css",
+    "./tokens.json": "./tokens.json"
+  },
+  "files": [
+    "tokens.css",
+    "tokens.vars.css",
+    "tokens.json"
+  ],
+  "sideEffects": [
+    "*.css"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:check": "node scripts/build.mjs --check",
+    "test": "node --test 'test/*.test.mjs'"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AhmetRasB/agotasoft-ui.git",
+    "directory": "packages/tokens"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

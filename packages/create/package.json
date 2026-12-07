@@ -1,0 +1,29 @@
+{
+  "name": "@agotasoft/create",
+  "version": "0.2.1",
+  "description": "New AgotaSoft-styled app: Vite + React 19 + Tailwind 4 + @agotasoft/ui. Usage: npx @agotasoft/create <dir>",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "create": "./bin.mjs"
+  },
+  "files": [
+    "bin.mjs",
+    "template"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test 'test/*.test.mjs'"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AhmetRasB/agotasoft-ui.git",
+    "directory": "packages/create"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}
