@@ -1,0 +1,44 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { sortRows, columnTotal, toCsv } from '../dist/DataTable.js';
+
+const rows = [
+  { id: 'a', name: 'Şeker A.Ş.', amount: 0.1, date: new Date('2026-12-05T09:00:00Z') },
+  { id: 'b', name: 'Cam Ltd.', amount: 0.2, date: new Date('2026-11-30T09:00:00Z') },
+  { id: 'c', name: 'Çay; "Rize"', amount: -1234.5, date: null },
+  { id: 'd', name: 'Ilgaz', amount: null, date: new Date('2026-12-01T09:00:00Z') },
+];
+const cols = [
+  { id: 'name', header: 'Cari', value: (r) => r.name },
+  { id: 'amount', header: 'Tutar', type: 'money', value: (r) => r.amount, total: true },
+  { id: 'date', header: 'Tarih', type: 'date', value: (r) => r.date },
+];
+const ids = (rs) => rs.map((r) => r.id).join('');
+
+test('sorts text with Turkish collation, both directions', () => {
+  assert.equal(ids(sortRows(rows, cols, { id: 'name', dir: 'asc' })), 'bcda');
+  assert.equal(ids(sortRows(rows, cols, { id: 'name', dir: 'desc' })), 'adcb');
+});
+
+test('sorts numbers and dates; empty values stay last in both directions', () => {
+  assert.equal(ids(sortRows(rows, cols, { id: 'amount', dir: 'asc' })), 'cabd');
+  assert.equal(ids(sortRows(rows, cols, { id: 'amount', dir: 'desc' })), 'bacd');
+  assert.equal(ids(sortRows(rows, cols, { id: 'date', dir: 'asc' })), 'bdac');
+  assert.equal(ids(sortRows(rows, cols, { id: 'date', dir: 'desc' })), 'adbc');
+});
+
+test('no sort keeps the original order', () => {
+  assert.equal(ids(sortRows(rows, cols, undefined)), 'abcd');
+});
+
+test('totals are summed in cents (0.1 + 0.2 = 0.3) and skip empty cells', () => {
+  assert.equal(columnTotal(rows.slice(0, 2), cols[1]), 0.3);
+  assert.equal(columnTotal(rows, cols[1]), -1234.2);
+});
+
+test('CSV for Turkish Excel: BOM, semicolons, tr numbers, quoted fields', () => {
+  const csv = toCsv(cols, rows.slice(1, 3), { bom: true });
+  assert.ok(csv.startsWith('﻿'));
+  const lines = csv.slice(1).trimEnd().split('\r\n');
+  assert.deepEqual(lines, ['Cari;Tutar;Tarih', `Cam Ltd.;0,2;${new Date('2026-11-30T09:00:00Z').toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' })}`, '"Çay; ""Rize""";-1.234,5;']);
+});

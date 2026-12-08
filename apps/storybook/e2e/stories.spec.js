@@ -23,7 +23,9 @@ for (const s of stories) {
         await page.goto(`/iframe.html?id=${s.id}&viewMode=story&globals=density:${d}`);
         await page.locator('#storybook-root > *').first().waitFor();
         await page.evaluate(() => document.fonts.ready);
-        await expect(page.locator('#storybook-root')).toHaveScreenshot(`${s.id}--${d}.png`);
+        // Overlays (tag "fullpage") live in the top layer, so the whole viewport is captured.
+        const target = s.tags?.includes('fullpage') ? page : page.locator('#storybook-root');
+        await expect(target).toHaveScreenshot(`${s.id}--${d}.png`);
       });
     }
   });

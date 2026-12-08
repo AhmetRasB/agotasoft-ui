@@ -36,6 +36,25 @@ Projects without Tailwind can use the variables only: `pnpm add @agotasoft/token
 
 Density is chosen with `<html data-density="compact | default | comfortable">`.
 
+## Components
+
+| Component | Use |
+|---|---|
+| `Button` | Actions; `primary` is the only cobalt one. |
+| `StatusChip` | Dot + text status badge (success, warning, danger, idle, info, ai). |
+| `DataTable` | Dense tables: Turkish-aware sorting, money/number/date columns, totals row, density-aware rows; `toCsv()` for Excel. |
+| `Sidebar` | App navigation, two levels, router-agnostic via `renderLink`. |
+| `KpiCard` | Headline number with a colored change. |
+| `Banner` | Inline info, success, warning, danger and AI messages. |
+| `Sheet` | Side panel on a native modal `<dialog>`. |
+| `Stepper` | Progress through multi-step flows. |
+| `CommandPalette` | ⌘K menu with accent-insensitive Turkish search. |
+| `EmptyState` | What to show when there is nothing yet. |
+| `MobileTabBar` | Bottom navigation for phones. |
+| `Money`, `Code`, `formatMoney`, `formatDate`, … | `₺1.234,56`, `−₺1.234,56`, `05.12.2026 14:32`, mono codes. |
+
+Built-in labels (close buttons, "Toplam", empty texts) default to Turkish; every one can be overridden with a prop. Icons are [Lucide](https://lucide.dev).
+
 ## Development
 
 ```bash
