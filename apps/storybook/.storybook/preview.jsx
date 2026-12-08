@@ -1,4 +1,5 @@
 import './preview.css';
+import { DocsPage } from './Guidelines.jsx';
 
 /** Density toolbar: html[data-density] (ADR-0001 D11). */
 export const globalTypes = {
@@ -18,7 +19,11 @@ export const decorators = [
   },
 ];
 
+// Every component gets a docs page with its guidelines (ADR-0004).
+export const tags = ['autodocs'];
+
 export const parameters = {
   layout: 'padded',
   controls: { expanded: true },
+  docs: { page: DocsPage },
 };

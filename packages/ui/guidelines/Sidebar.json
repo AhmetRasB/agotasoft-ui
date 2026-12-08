@@ -1,0 +1,28 @@
+{
+  "name": "Sidebar",
+  "status": "beta",
+  "category": "Navigation",
+  "summary": "App navigation with sections and up to two levels; router-agnostic through `renderLink`.",
+  "whenToUse": [
+    "The main navigation of desktop apps."
+  ],
+  "whenNotToUse": [
+    "Phones: use MobileTabBar.",
+    "In-page section switching: tabs (planned)."
+  ],
+  "do": [
+    "Icons on the first level only.",
+    "Pass your router's link through `renderLink` so navigation stays client-side."
+  ],
+  "dont": [
+    "More than two levels.",
+    "Badges for anything other than counts that need action."
+  ],
+  "accessibility": [
+    "A `nav` landmark named by `label` (default \"Ana menü\"); the current page has `aria-current=\"page\"`; groups use `aria-expanded`."
+  ],
+  "related": [
+    "MobileTabBar",
+    "CommandPalette"
+  ]
+}

@@ -6,3 +6,6 @@ storybook-static/
 .env*
 playwright-report/
 test-results/
+
+packages/ui/components.json
+packages/ui/llms.txt

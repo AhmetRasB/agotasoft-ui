@@ -1,0 +1,30 @@
+{
+  "name": "Banner",
+  "status": "beta",
+  "category": "Feedback",
+  "summary": "Inline message for the current page or panel: info, success, warning, danger, ai.",
+  "whenToUse": [
+    "A state that affects the whole page or form: period closed, integration failing, read-only mode.",
+    "Results of a just-finished action that the user should read (success with details)."
+  ],
+  "whenNotToUse": [
+    "Field-level errors: show them next to the field.",
+    "Transient confirmations: a toast (planned) is lighter."
+  ],
+  "do": [
+    "Say what happened and what to do next; put the action in `actions`.",
+    "Use `warning` and `danger` only for things that need attention now."
+  ],
+  "dont": [
+    "Stack several banners; merge them into one.",
+    "Use `ai` tone for anything that was not produced by AI."
+  ],
+  "accessibility": [
+    "`warning` and `danger` use role=\"alert\" (announced immediately); others role=\"status\".",
+    "The close button's name comes from `dismissLabel` (default \"Kapat\")."
+  ],
+  "related": [
+    "StatusChip",
+    "EmptyState"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "name": "StatusChip",
+  "status": "beta",
+  "category": "Feedback",
+  "summary": "Status badge: colored dot + text. Color never carries the meaning alone.",
+  "whenToUse": [
+    "The lifecycle state of a record in a table or header: Taslak, Onay bekliyor, Ödendi, Gecikmiş.",
+    "Marking AI-produced content (`ai`)."
+  ],
+  "whenNotToUse": [
+    "Counts or numbers: put them in text or a Sidebar badge.",
+    "Messages that need a sentence: use Banner."
+  ],
+  "do": [
+    "Map each domain status to exactly one tone, once, in a shared helper.",
+    "Keep the label to one or two words."
+  ],
+  "dont": [
+    "Use `danger` for anything that is not an error, rejection or overdue state.",
+    "Write the status only as color, for example a colored row background."
+  ],
+  "accessibility": [
+    "The text is the accessible content; the dot is decorative (`aria-hidden`).",
+    "Contrast of every tone pair is ≥ 4.5:1 (tokens contrast test)."
+  ],
+  "related": [
+    "Banner",
+    "DataTable"
+  ]
+}

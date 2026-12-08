@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button, Money, Sheet, StatusChip } from '@agotasoft/ui';
 
-export default { title: 'Core/Sheet', component: Sheet, tags: ['fullpage'], parameters: { layout: 'fullscreen' } };
+export default { title: 'Core/Sheet', component: Sheet, tags: ['fullpage'], parameters: { layout: 'fullscreen', docs: { story: { inline: false, height: '560px' } } } };
 
 export const Open = {
   render: () => {

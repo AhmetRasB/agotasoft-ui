@@ -1,0 +1,24 @@
+{
+  "name": "MobileTabBar",
+  "status": "beta",
+  "category": "Navigation",
+  "summary": "Bottom navigation for phones, 3 to 5 destinations, safe-area aware.",
+  "whenToUse": [
+    "The primary navigation on phone-sized screens."
+  ],
+  "whenNotToUse": [
+    "Desktop layouts: hide it with `className=\"md:hidden\"` and use Sidebar."
+  ],
+  "do": [
+    "3 to 5 items with short labels."
+  ],
+  "dont": [
+    "Actions in the tab bar; it is for destinations."
+  ],
+  "accessibility": [
+    "A `nav` landmark; the active item has `aria-current=\"page\"`; badges are included in the accessible name."
+  ],
+  "related": [
+    "Sidebar"
+  ]
+}

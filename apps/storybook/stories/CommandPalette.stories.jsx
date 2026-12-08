@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { FilePlus, Landmark, Receipt, Settings, Users } from 'lucide-react';
 import { Button, CommandPalette } from '@agotasoft/ui';
 
-export default { title: 'Core/CommandPalette', component: CommandPalette, tags: ['fullpage'], parameters: { layout: 'fullscreen' } };
+export default { title: 'Core/CommandPalette', component: CommandPalette, tags: ['fullpage'], parameters: { layout: 'fullscreen', docs: { story: { inline: false, height: '560px' } } } };
 
 const commands = [
   { id: 'new-invoice', group: 'Actions', label: 'Yeni satış faturası', keywords: ['invoice', 'new'], icon: <FilePlus />, shortcut: '⌘N', onSelect: () => {} },

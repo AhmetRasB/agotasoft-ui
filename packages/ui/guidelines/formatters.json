@@ -1,0 +1,28 @@
+{
+  "name": "formatters",
+  "kind": "utilities",
+  "status": "beta",
+  "category": "Formatting",
+  "summary": "Turkish formatting and search helpers: formatMoney, formatNumber, formatPercent, formatDate, formatDateTime, searchKey, collator.",
+  "whenToUse": [
+    "Any number, amount, percent or date shown as text outside the components.",
+    "Sorting (`collator`) and lenient search (`searchKey`) of Turkish text."
+  ],
+  "whenNotToUse": [
+    "Inside DataTable columns and Money, which format already."
+  ],
+  "do": [
+    "Pass `timeZone: 'Europe/Istanbul'` when the runtime zone may differ (servers, tests)."
+  ],
+  "dont": [
+    "`toFixed`, `toLocaleString` or hand-written separators.",
+    "`localeCompare` without the Turkish collator."
+  ],
+  "accessibility": [
+    "Output is plain text; nothing extra needed."
+  ],
+  "related": [
+    "Money",
+    "DataTable"
+  ]
+}

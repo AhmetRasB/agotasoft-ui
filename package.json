@@ -12,7 +12,7 @@
     "build": "pnpm -r --filter './packages/*' build",
     "typecheck": "pnpm -r --filter './packages/*' typecheck",
     "test": "node --test 'scripts/*.test.mjs' && pnpm -r test",
-    "check": "pnpm lint && pnpm -r --filter @agotasoft/tokens build:check && pnpm build && pnpm test",
+    "check": "pnpm lint && pnpm -r --filter @agotasoft/tokens build:check && pnpm build && pnpm size && pnpm test",
     "storybook": "pnpm --filter agotasoft-storybook dev",
     "storybook:build": "pnpm --filter agotasoft-storybook build",
     "e2e": "pnpm --filter agotasoft-storybook e2e",
@@ -20,7 +20,8 @@
     "changeset": "changeset",
     "version-packages": "changeset version && pnpm install --lockfile-only",
     "release": "pnpm build && changeset publish",
-    "glyphs": "pnpm --filter glyph-test start"
+    "glyphs": "pnpm --filter glyph-test start",
+    "size": "node scripts/size-budget.mjs"
   },
   "devDependencies": {
     "@changesets/cli": "^3.1.0",

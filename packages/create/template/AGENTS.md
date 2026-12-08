@@ -1,0 +1,19 @@
+# Using @agotasoft/ui (for AI agents and new developers)
+
+Copy this file into a project that uses `@agotasoft/ui` (or reference it from your own AGENTS.md / CLAUDE.md). `npx @agotasoft/create` does this for you. The full API with props, guidance and examples is in `node_modules/@agotasoft/ui/llms.txt` (prose) and `node_modules/@agotasoft/ui/components.json` (JSON). Read the entry for a component before using it.
+
+## Rules
+
+- Use a component from `@agotasoft/ui` whenever one exists. Do not write your own button, badge, table, side panel, command menu or navigation.
+- If nothing fits, compose existing components first. If you still need a new one, write it in the product and note it for an RFC in agotasoft-ui; do not copy the package's internals.
+- Colors come only from tokens: classes like `bg-primary`, `text-muted-foreground`, `border-border`, `bg-success-bg`. No hex, `rgb()`, `hsl()`, `oklch()` values, arbitrary colors (`bg-[#…]`) or default Tailwind palette classes (`bg-blue-500`).
+- Cobalt (`primary`) is only for the one primary action of a region, links and AI highlights.
+- Money with `Money` or `formatMoney`: `₺1.234,56`, negatives `−₺1.234,56` with U+2212, never parentheses. No `toFixed` or `toLocaleString` for user-facing numbers.
+- Dates with `formatDate` / `formatDateTime`: `05.12.2026`, `05.12.2026 14:32`.
+- Sort and search Turkish text with `collator` and `searchKey`, not `localeCompare` or `toLowerCase`.
+- Status is dot + text (`StatusChip`); never color alone.
+- UI copy is Turkish; actions are imperative verbs ("Onayla", "Kaydet"). Built-in labels default to Turkish and can be overridden by props.
+- Icons are Lucide (`lucide-react`), 16 or 20 px, stroke 1.5.
+- Every table has a caption; every icon-only button has an `aria-label`; tables with `onRowClick` also have a link or button in the row.
+- Prefer components with status `stable` or `beta`; `alpha` components may change in any minor release.
+- Run `npx agotasoft-check src` (ships with this package) before finishing; it flags raw colors, hand-made buttons/tables/dialogs and hand-formatted numbers.

@@ -1,7 +1,7 @@
 {
   "name": "@agotasoft/ui",
   "version": "0.3.1",
-  "description": "AgotaSoft React components (Tailwind 4, @agotasoft/tokens): Button, StatusChip, DataTable, Sidebar, KpiCard, Banner, Sheet, Stepper, CommandPalette, EmptyState, MobileTabBar, Turkish formatters.",
+  "description": "AgotaSoft React components (Tailwind 4, @agotasoft/tokens) with a machine-readable catalog (components.json, llms.txt), agent rules (AGENTS.md) and a lint (agotasoft-check, ESLint plugin).",
   "type": "module",
   "license": "MIT",
   "sideEffects": [
@@ -13,18 +13,39 @@
       "default": "./dist/index.js"
     },
     "./styles.css": "./styles.css",
-    "./fonts.css": "./fonts.css"
+    "./fonts.css": "./fonts.css",
+    "./eslint": "./lint/eslint.mjs",
+    "./lint": "./lint/rules.mjs",
+    "./components.json": "./components.json",
+    "./llms.txt": "./llms.txt",
+    "./AGENTS.md": "./AGENTS.md",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "agotasoft-check": "./bin/agotasoft-check.mjs"
   },
   "files": [
     "dist",
     "styles.css",
-    "fonts.css"
+    "fonts.css",
+    "lint",
+    "bin",
+    "components.json",
+    "llms.txt",
+    "AGENTS.md"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.json",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "build": "tsc -p tsconfig.json && node scripts/catalog.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p examples/tsconfig.json",
     "test": "node --test 'test/*.test.mjs'"
   },
+  "browserslist": [
+    "chrome >= 111",
+    "edge >= 111",
+    "safari >= 16.4",
+    "ios_saf >= 16.4",
+    "firefox >= 128"
+  ],
   "dependencies": {
     "@agotasoft/tokens": "workspace:^",
     "@fontsource-variable/geist-mono": "^5.3.0",
@@ -32,7 +53,13 @@
     "lucide-react": "^1.88.0"
   },
   "peerDependencies": {
+    "eslint": ">=9",
     "react": "^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "eslint": {
+      "optional": true
+    }
   },
   "repository": {
     "type": "git",
@@ -42,5 +69,8 @@
   "publishConfig": {
     "access": "public",
     "provenance": true
+  },
+  "devDependencies": {
+    "eslint": "^10.16.0"
   }
 }

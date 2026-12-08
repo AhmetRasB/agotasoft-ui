@@ -1,0 +1,12 @@
+name: Bug
+description: A component behaves wrongly or looks wrong.
+labels: [bug]
+body:
+  - type: input
+    id: component
+    attributes: { label: Component and version, placeholder: "DataTable 0.4.0" }
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes: { label: What happens and what you expected, description: Steps, browser, density. A screenshot helps. }
+    validations: { required: true }
