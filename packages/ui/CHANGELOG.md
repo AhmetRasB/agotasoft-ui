@@ -1,5 +1,12 @@
 # @agotasoft/ui
 
+## 0.9.1
+
+### Patch Changes
+
+- 9a290ee: CommandPalette: the result list is no longer a Tab stop in Chrome and Firefox when it scrolls; focus stays in the search field.
+- @agotasoft/tokens@0.9.1
+
 ## 0.9.0
 
 ### Minor Changes
