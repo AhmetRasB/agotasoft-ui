@@ -8,7 +8,7 @@
   ],
   "whenNotToUse": [
     "2–5 options that fit on screen: RadioGroup shows them all.",
-    "Long or searchable lists (customers, products): Combobox (planned)."
+    "Long or searchable lists (customers, products): Combobox."
   ],
   "do": [
     "Use `placeholder` with `required` so the user has to choose consciously.",
@@ -22,6 +22,7 @@
   ],
   "related": [
     "FormField",
-    "RadioGroup"
+    "RadioGroup",
+    "Combobox"
   ]
 }

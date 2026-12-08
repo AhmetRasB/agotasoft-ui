@@ -17,7 +17,7 @@ export interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
   placeholder?: boolean | string;
 }
 
-/** Native select for short fixed lists (up to ~15 options). For long or searchable lists use Combobox (planned). */
+/** Native select for short fixed lists (up to ~15 options). For long or searchable lists use Combobox. */
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select({ options, placeholder, className, children, ...rest }, ref) {
   const props = useFieldProps(rest);
   const { messages } = useLocale();

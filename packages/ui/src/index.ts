@@ -38,6 +38,8 @@ export { Checkbox, Switch } from './Checkbox.js';
 export type { CheckboxProps, SwitchProps } from './Checkbox.js';
 export { RadioGroup } from './RadioGroup.js';
 export type { RadioGroupProps, RadioOption } from './RadioGroup.js';
+export { Combobox } from './Combobox.js';
+export type { ComboboxProps, ComboboxOption } from './Combobox.js';
 export { Tabs } from './Tabs.js';
 export type { TabsProps, TabItem } from './Tabs.js';
 export { ToastProvider, useToast } from './Toast.js';

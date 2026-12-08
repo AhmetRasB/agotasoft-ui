@@ -71,3 +71,16 @@ test('Select: built-in placeholder follows the locale; required placeholder is n
     /<option value="" disabled="" selected="">Select<\/option>/,
   );
 });
+
+test('Combobox: combobox + hidden listbox, FormField wiring, selected label and hidden form value', async () => {
+  const { Combobox } = await import('../dist/Combobox.js');
+  const opts = [{ value: 'c1', label: 'Çınar Yapı' }, { value: 'c2', label: 'İpek Tekstil' }];
+  const html = renderToStaticMarkup(h(FormField, { label: 'Cari', error: 'Seçin', required: true }, h(Combobox, { options: opts, defaultValue: 'c2', name: 'cari' })));
+  assert.match(html, /role="combobox" aria-expanded="false" aria-controls="([^"]+)"[\s\S]*value="İpek Tekstil"/);
+  assert.match(html, /aria-invalid="true"/);
+  assert.match(html, /required=""/);
+  assert.match(html, /<input type="hidden" name="cari" value="c2"\/>/);
+  assert.match(html, /role="listbox"[^>]*tabindex="-1" hidden=""/);
+  const en = renderToStaticMarkup(h(LocaleProvider, { locale: 'en-US' }, h(Combobox, { options: [] })));
+  assert.match(en, /No results/);
+});

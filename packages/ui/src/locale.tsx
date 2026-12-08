@@ -14,8 +14,10 @@ export interface Messages {
   commandMenu: string;
   /** CommandPalette search field. */
   commandPlaceholder: string;
-  /** CommandPalette without matches. */
+  /** CommandPalette and Combobox without matches. */
   noResults: string;
+  /** Combobox while options load. */
+  loading: string;
   /** Select empty first option. */
   selectPlaceholder: string;
   /** Visually hidden prefix of error text, read before the message. */
@@ -39,6 +41,7 @@ export const tr: Messages = {
   commandMenu: 'Komut menüsü',
   commandPlaceholder: 'Komut ya da sayfa ara…',
   noResults: 'Sonuç yok',
+  loading: 'Yükleniyor…',
   selectPlaceholder: 'Seçin',
   error: 'Hata',
   selectRow: 'Seç:',
@@ -56,6 +59,7 @@ export const en: Messages = {
   commandMenu: 'Command menu',
   commandPlaceholder: 'Search commands or pages…',
   noResults: 'No results',
+  loading: 'Loading…',
   selectPlaceholder: 'Select',
   error: 'Error',
   selectRow: 'Select:',
