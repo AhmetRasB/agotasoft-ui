@@ -1,0 +1,33 @@
+{
+  "name": "FileUpload",
+  "status": "alpha",
+  "category": "Forms",
+  "summary": "Drop zone with a real \"Dosya seçin\" button, client-side type and size checks, and a list with progress, errors and remove per file. The page does the uploading.",
+  "whenToUse": [
+    "Document attachments (fatura PDF, sözleşme), e-invoice XML import, bank statement files.",
+    "Any upload where users need to see progress or per-file errors."
+  ],
+  "whenNotToUse": [
+    "Pasting text or values: use TextArea.",
+    "Profile pictures with cropping: needs its own component."
+  ],
+  "do": [
+    "Set `accept` and `maxSize` and say them in `hint` (\"XML, en fazla 10 MB\").",
+    "Add files to `items` as `uploading` in `onFilesAdd`, update `progress`, then `done` or `error` with the server's message.",
+    "Wrap it in `FormField` for a label, hint and required state.",
+    "Validate again on the server; the client check is for fast feedback only."
+  ],
+  "dont": [
+    "Make drag and drop the only way: the button must stay.",
+    "Clear failed items automatically; let the user read the error and remove them."
+  ],
+  "accessibility": [
+    "A native file input (visually hidden) is the control: keyboard, screen readers and phones work as usual; its focus ring shows on the visible button.",
+    "Rejected files are announced (role alert) with the reason.",
+    "Uploading items have a progressbar named by the file; finished ones say \"Yüklendi\"; remove buttons are named \"Kaldır: <dosya>\"."
+  ],
+  "related": [
+    "FormField",
+    "ToastProvider"
+  ]
+}

@@ -24,3 +24,4 @@ An RFC is required before:
 | [0009](0009-pagination.md) | Pagination | Implemented |
 | [0010](0010-tooltip.md) | Tooltip | Implemented |
 | [0011](0011-skeleton.md) | Skeleton and DataTable loading | Implemented |
+| [0012](0012-file-upload.md) | FileUpload | Implemented |

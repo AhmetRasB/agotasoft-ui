@@ -25,9 +25,10 @@ export const RULES = [
     patterns: [
       [/<button\b/g, 'Hand-made <button>: use Button from @agotasoft/ui.'],
       [/<table\b/g, 'Hand-made <table>: use DataTable from @agotasoft/ui.'],
-      [/<dialog\b|role=["']dialog["']/g, 'Hand-made dialog: use Sheet from @agotasoft/ui.'],
-      [/\bwindow\.(?:alert|confirm)\(/g, 'Browser alert/confirm: use Banner or a Sheet with actions.'],
-      [/<input\b(?![^>]*\btype=["'](?:hidden|file)["'])/g, 'Hand-made <input>: use TextField, Checkbox, Switch or RadioGroup from @agotasoft/ui.'],
+      [/<dialog\b|role=["'](?:alert)?dialog["']/g, 'Hand-made dialog: use Sheet or ConfirmDialog from @agotasoft/ui.'],
+      [/\bwindow\.(?:alert|confirm)\(/g, 'Browser alert/confirm: use ConfirmDialog, Banner or a toast.'],
+      [/<input\b(?![^>]*\btype=["'](?:hidden|file)["'])/g, 'Hand-made <input>: use TextField, Combobox, DatePicker, Checkbox, Switch or RadioGroup from @agotasoft/ui.'],
+      [/<input\b(?=[^>]*\btype=["']file["'])/g, 'Hand-made file input: use FileUpload from @agotasoft/ui.'],
       [/<select\b/g, 'Hand-made <select>: use Select from @agotasoft/ui.'],
       [/<textarea\b/g, 'Hand-made <textarea>: use TextArea from @agotasoft/ui.'],
     ],

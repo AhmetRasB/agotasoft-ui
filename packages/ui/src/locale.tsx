@@ -30,6 +30,13 @@ export interface Messages {
   pageOf: string;
   recordRange: string;
   pageSize: string;
+  /** FileUpload drop zone, button, remove button prefix, status and rejections; `{…}` parts are replaced. */
+  dropFiles: string;
+  chooseFiles: string;
+  removeFile: string;
+  uploaded: string;
+  fileTooLarge: string;
+  fileTypeNotAllowed: string;
   /** DatePicker empty field. */
   datePlaceholder: string;
   /** DatePicker calendar button and month navigation. */
@@ -79,6 +86,12 @@ export const tr: Messages = {
   pageOf: 'Sayfa {page} / {count}',
   recordRange: '{total} kayıttan {from}–{to}',
   pageSize: 'Sayfa başına',
+  dropFiles: 'Dosyaları buraya sürükleyin ya da',
+  chooseFiles: 'Dosya seçin',
+  removeFile: 'Kaldır:',
+  uploaded: 'Yüklendi',
+  fileTooLarge: '{name}: {max} sınırını aşıyor',
+  fileTypeNotAllowed: '{name}: bu dosya türü kabul edilmiyor',
   datePlaceholder: 'GG.AA.YYYY',
   openCalendar: 'Takvimi aç',
   previousMonth: 'Önceki ay',
@@ -118,6 +131,12 @@ export const en: Messages = {
   pageOf: 'Page {page} of {count}',
   recordRange: '{from}–{to} of {total}',
   pageSize: 'Per page',
+  dropFiles: 'Drag files here or',
+  chooseFiles: 'Choose files',
+  removeFile: 'Remove:',
+  uploaded: 'Uploaded',
+  fileTooLarge: '{name}: larger than {max}',
+  fileTypeNotAllowed: '{name}: this file type is not allowed',
   datePlaceholder: 'MM/DD/YYYY',
   openCalendar: 'Open calendar',
   previousMonth: 'Previous month',

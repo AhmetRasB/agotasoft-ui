@@ -103,3 +103,19 @@ test('Tooltip: hidden role=tooltip linked by aria-describedby, skipped when it r
   const b = renderToStaticMarkup(h(Tooltip, { content: 'Yazdır' }, h('button', { 'aria-label': 'Yazdır' })));
   assert.doesNotMatch(b, /aria-describedby/);
 });
+
+test('FileUpload helpers and markup: bytes, accept rules, FormField label on the real input', async () => {
+  const { FileUpload, formatBytes, acceptsFile } = await import('../dist/FileUpload.js');
+  assert.equal(formatBytes(512), '512 B');
+  assert.equal(formatBytes(12_700), '12,4 KB');
+  assert.equal(formatBytes(1_258_291), '1,2 MB');
+  assert.equal(formatBytes(1_258_291, 'en-US'), '1.2 MB');
+  assert.ok(acceptsFile({ name: 'A.XML', type: '' }, '.xml,application/xml'));
+  assert.ok(acceptsFile({ name: 'a.png', type: 'image/png' }, 'image/*'));
+  assert.ok(!acceptsFile({ name: 'a.png', type: 'image/png' }, '.xml,application/xml'));
+  assert.ok(acceptsFile({ name: 'any', type: '' }));
+  const html = renderToStaticMarkup(h(FormField, { label: 'Ek', hint: 'PDF' }, h(FileUpload, { onFilesAdd: () => {}, items: [{ id: '1', name: 'a.pdf', size: 10, status: 'done' }], onRemove: () => {} })));
+  assert.match(html, /<label for="([^"]+)"[^>]*>Ek<\/label>[\s\S]*<input id="\1" type="file" aria-describedby="\1-hint"/);
+  assert.match(html, /aria-label="Kaldır: a\.pdf"/);
+  assert.match(html, />Yüklendi</);
+});
