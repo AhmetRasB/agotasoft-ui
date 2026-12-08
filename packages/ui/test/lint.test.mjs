@@ -34,6 +34,15 @@ test('prefer-components and use-formatters', () => {
   assert.deepEqual(ids('a.name.localeCompare(b.name)'), ['use-formatters']);
 });
 
+test('prefer-components: raw form controls, except hidden and file inputs', () => {
+  assert.deepEqual(ids('<input name="q" />'), ['prefer-components']);
+  assert.deepEqual(ids('<select name="c">'), ['prefer-components']);
+  assert.deepEqual(ids('<textarea rows={3} />'), ['prefer-components']);
+  assert.deepEqual(ids('<input type="hidden" name="id" />'), []);
+  assert.deepEqual(ids("<input type='file' />"), []);
+  assert.deepEqual(ids('<TextField name="q" /><Select /><TextArea />'), []);
+});
+
 test('agotasoft-allow silences one rule on the same or the next line', () => {
   assert.deepEqual(ids('<button>x</button> {/* agotasoft-allow prefer-components */}'), []);
   assert.deepEqual(ids('// agotasoft-allow use-formatters\nconst s = n.toFixed(1);'), []);

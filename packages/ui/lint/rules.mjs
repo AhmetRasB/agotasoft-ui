@@ -27,6 +27,9 @@ export const RULES = [
       [/<table\b/g, 'Hand-made <table>: use DataTable from @agotasoft/ui.'],
       [/<dialog\b|role=["']dialog["']/g, 'Hand-made dialog: use Sheet from @agotasoft/ui.'],
       [/\bwindow\.(?:alert|confirm)\(/g, 'Browser alert/confirm: use Banner or a Sheet with actions.'],
+      [/<input\b(?![^>]*\btype=["'](?:hidden|file)["'])/g, 'Hand-made <input>: use TextField, Checkbox, Switch or RadioGroup from @agotasoft/ui.'],
+      [/<select\b/g, 'Hand-made <select>: use Select from @agotasoft/ui.'],
+      [/<textarea\b/g, 'Hand-made <textarea>: use TextArea from @agotasoft/ui.'],
     ],
   },
   {

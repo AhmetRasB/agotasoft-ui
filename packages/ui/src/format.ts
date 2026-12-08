@@ -1,8 +1,14 @@
 // Turkish-first formatters (ADR-0001 D7, D8): ₺1.234,56, −₺1.234,56 (U+2212, no parentheses), 05.12.2026 14:32.
+// Every formatter takes an optional `locale` (RFC-0001); the default is tr-TR.
 const MINUS = '−';
 const LOCALE = 'tr-TR';
 
-export interface MoneyOptions {
+export interface LocaleOption {
+  /** BCP 47 tag. Default `tr-TR`. Components pass the `LocaleProvider` locale. */
+  locale?: string;
+}
+
+export interface MoneyOptions extends LocaleOption {
   /** ISO 4217 code. Default `TRY`. */
   currency?: string;
   /** Show cents. Default `true`; KPI cards pass `false` (D7). */
@@ -15,21 +21,21 @@ function withMinus(parts: Intl.NumberFormatPart[]): string {
 }
 
 /** `1234.56` → `₺1.234,56`; `-1234.56` → `−₺1.234,56`. */
-export function formatMoney(value: number, { currency = 'TRY', cents = true }: MoneyOptions = {}): string {
+export function formatMoney(value: number, { currency = 'TRY', cents = true, locale = LOCALE }: MoneyOptions = {}): string {
   const digits = cents ? 2 : 0;
-  const fmt = new Intl.NumberFormat(LOCALE, { style: 'currency', currency, minimumFractionDigits: digits, maximumFractionDigits: digits });
+  const fmt = new Intl.NumberFormat(locale, { style: 'currency', currency, currencyDisplay: 'narrowSymbol', minimumFractionDigits: digits, maximumFractionDigits: digits });
   return withMinus(fmt.formatToParts(value === 0 ? 0 : value));
 }
 
 /** `1234.5` → `1.234,5`; negative values use U+2212. */
-export function formatNumber(value: number, { digits }: { digits?: number } = {}): string {
-  const fmt = new Intl.NumberFormat(LOCALE, digits === undefined ? {} : { minimumFractionDigits: digits, maximumFractionDigits: digits });
+export function formatNumber(value: number, { digits, locale = LOCALE }: { digits?: number } & LocaleOption = {}): string {
+  const fmt = new Intl.NumberFormat(locale, digits === undefined ? {} : { minimumFractionDigits: digits, maximumFractionDigits: digits });
   return withMinus(fmt.formatToParts(value === 0 ? 0 : value));
 }
 
 /** Ratio to percent: `0.124` → `%12,4`; with `sign: true` → `+%12,4` / `−%3,1`. */
-export function formatPercent(ratio: number, { digits = 1, sign = false }: { digits?: number; sign?: boolean } = {}): string {
-  const fmt = new Intl.NumberFormat(LOCALE, {
+export function formatPercent(ratio: number, { digits = 1, sign = false, locale = LOCALE }: { digits?: number; sign?: boolean } & LocaleOption = {}): string {
+  const fmt = new Intl.NumberFormat(locale, {
     style: 'percent',
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
@@ -38,31 +44,44 @@ export function formatPercent(ratio: number, { digits = 1, sign = false }: { dig
   return withMinus(fmt.formatToParts(ratio === 0 ? 0 : ratio));
 }
 
-export interface DateOptions {
+export interface DateOptions extends LocaleOption {
   /** IANA time zone, e.g. `Europe/Istanbul`. Default: the runtime's zone. */
   timeZone?: string;
 }
 
+const isTurkish = (locale: string) => locale.toLowerCase().split('-')[0] === 'tr';
+
 const toDate = (d: Date | string | number) => (d instanceof Date ? d : new Date(d));
 
 /** `05.12.2026` */
-export function formatDate(date: Date | string | number, { timeZone }: DateOptions = {}): string {
-  return new Intl.DateTimeFormat(LOCALE, { day: '2-digit', month: '2-digit', year: 'numeric', timeZone }).format(toDate(date));
+export function formatDate(date: Date | string | number, { timeZone, locale = LOCALE }: DateOptions = {}): string {
+  return new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit', year: 'numeric', timeZone }).format(toDate(date));
 }
 
-/** `05.12.2026 14:32` */
-export function formatDateTime(date: Date | string | number, { timeZone }: DateOptions = {}): string {
-  const parts = new Intl.DateTimeFormat(LOCALE, {
+/** `05.12.2026 14:32`; other locales use their own order and separators. */
+export function formatDateTime(date: Date | string | number, { timeZone, locale = LOCALE }: DateOptions = {}): string {
+  const fmt = new Intl.DateTimeFormat(locale, {
     day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone,
-  }).formatToParts(toDate(date));
+  });
+  if (!isTurkish(locale)) return fmt.format(toDate(date));
+  const parts = fmt.formatToParts(toDate(date));
   const get = (t: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === t)?.value ?? '';
   return `${get('day')}.${get('month')}.${get('year')} ${get('hour')}:${get('minute')}`;
 }
 
 /** Lower-cases with Turkish rules and strips diacritics, for lenient search ("satis" matches "Satış", "i" matches "ı"). */
-export function searchKey(text: string): string {
-  return text.toLocaleLowerCase(LOCALE).replace(/ı/g, 'i').normalize('NFD').replace(/\p{M}/gu, '');
+export function searchKey(text: string, locale: string = LOCALE): string {
+  return text.toLocaleLowerCase(locale).replace(/ı/g, 'i').normalize('NFD').replace(/\p{M}/gu, '');
 }
 
 /** Turkish collation for sorting (numeric-aware: "Fatura 2" < "Fatura 10"). */
 export const collator = new Intl.Collator(LOCALE, { numeric: true, sensitivity: 'base' });
+
+const collators = new Map<string, Intl.Collator>([[LOCALE, collator]]);
+
+/** Numeric-aware collator for a locale; cached. `getCollator()` is the Turkish `collator`. */
+export function getCollator(locale: string = LOCALE): Intl.Collator {
+  let c = collators.get(locale);
+  if (!c) collators.set(locale, (c = new Intl.Collator(locale, { numeric: true, sensitivity: 'base' })));
+  return c;
+}

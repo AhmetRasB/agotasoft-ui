@@ -53,13 +53,16 @@ Density is chosen with `<html data-density="compact | default | comfortable">`.
 | `CommandPalette` | beta | ⌘K menu with accent-insensitive Turkish search. |
 | `EmptyState` | beta | What to show when there is nothing yet. |
 | `MobileTabBar` | beta | Bottom navigation for phones. |
+| `FormField`, `TextField`, `TextArea`, `Select` | alpha | Labelled form controls with hint, error and required state; height follows density. |
+| `Checkbox`, `Switch`, `RadioGroup` | alpha | Choices: submit-time yes/no, instant settings, one of a few. |
+| `LocaleProvider` | alpha | Locale and built-in labels for the whole app (Turkish by default, English built in). |
 | `Money`, `Code`, `formatMoney`, `formatDate`, … | beta | `₺1.234,56`, `−₺1.234,56`, `05.12.2026 14:32`, mono codes. |
 
 Status follows [ADR-0003](docs/adr/0003-governance-and-versioning.md): `alpha` may change in any minor, `beta` breaks only with a migration note, `stable` is proven in two or more products and breaks only after a deprecation period. Every component's when to use, when not, do/don't and accessibility notes are on its Storybook docs page.
 
 ## Recipes
 
-`npx @agotasoft/create` includes three ready screens in `src/recipes/`: a list with filters and a detail sheet, a dashboard, and a multi-step flow with a destructive confirm. They also appear in Storybook under *Recipes/Screens*.
+`npx @agotasoft/create` includes four ready screens in `src/recipes/`: a list with filters and a detail sheet, a dashboard, a form with validation, and a multi-step flow with a destructive confirm. They also appear in Storybook under *Recipes/Screens*.
 
 ## AI agents and lint
 
@@ -79,7 +82,21 @@ Browsers: Chrome and Edge 111+, Safari and iOS 16.4+, Firefox 128+ (OKLCH and `c
 
 Size: every `dist` file and the total have a gzip budget in [`size-budget.json`](size-budget.json); `pnpm size` fails when one is exceeded.
 
-Built-in labels (close buttons, "Toplam", empty texts) default to Turkish; every one can be overridden with a prop. Icons are [Lucide](https://lucide.dev).
+Built-in labels (close buttons, "Toplam", empty texts) default to Turkish; every one can be overridden with a prop.
+
+## Languages
+
+Without setup everything is Turkish with `tr-TR` formats. Multi-language products wrap the app once:
+
+```tsx
+import { LocaleProvider } from '@agotasoft/ui';
+
+<LocaleProvider locale="en-US" messages={{ close: t('Kapat') }}>   {/* messages: optional, e.g. from i18next */}
+  <App />
+</LocaleProvider>
+```
+
+`locale` drives number, money and date formats and sorting; English labels are built in, any label can come from your translations. Formatters take the same option: `formatMoney(v, { locale: 'en-US' })`. See [RFC-0001](docs/rfcs/0001-locale-provider.md). Icons are [Lucide](https://lucide.dev).
 
 ## Development
 

@@ -11,7 +11,7 @@ pnpm install
 pnpm dev
 ```
 
-You get a working shell: sidebar on desktop, tab bar on phones, and three recipe screens (`#/pano`, `#/faturalar`, `#/kapanis`).
+You get a working shell: sidebar on desktop, tab bar on phones, and four recipe screens (`#/pano`, `#/faturalar`, `#/cari`, `#/kapanis`).
 
 ## 2. Find the closest recipe (1 min)
 
@@ -19,6 +19,7 @@ You get a working shell: sidebar on desktop, tab bar on phones, and three recipe
 |---|---|
 | A list with filters and a detail panel | `src/recipes/ListWithDetail.tsx` |
 | A dashboard with numbers and alerts | `src/recipes/Dashboard.tsx` |
+| A form with validation | `src/recipes/FormWithValidation.tsx` |
 | A multi-step flow with a destructive confirm | `src/recipes/ConfirmAction.tsx` |
 
 Copy the file, rename it, add it to `src/App.tsx`.

@@ -9,5 +9,6 @@ export const examples = {
   date: formatDate('2026-12-05T11:32:00Z', tz), // "05.12.2026"
   dateTime: formatDateTime('2026-12-05T11:32:00Z', tz), // "05.12.2026 14:32"
   sorted: ['Fatura 10', 'Fatura 2', 'Çek'].sort(collator.compare),
+  english: formatMoney(-1234.56, { locale: 'en-US' }), // "−₺1,234.56"
   matches: searchKey('Satış Faturası').includes(searchKey('satis')), // true
 };

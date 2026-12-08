@@ -63,3 +63,42 @@ test('Sidebar: active page is marked and groups toggle', async ({ page }) => {
   await expect(sales).toHaveAttribute('aria-expanded', 'false');
   await expect(page.getByRole('link', { name: 'Invoices' })).toBeHidden();
 });
+
+test('Forms: labels focus controls, Switch and RadioGroup work by keyboard', async ({ page }) => {
+  await page.goto(story('forms-switch--default'));
+  const auto = page.getByRole('switch', { name: 'Otomatik gönder' });
+  await expect(auto).toBeChecked();
+  await auto.focus();
+  await page.keyboard.press('Space');
+  await expect(auto).not.toBeChecked();
+  await page.getByText('Günlük özet e-postası').click();
+  await expect(page.getByRole('switch', { name: 'Günlük özet e-postası' })).toBeChecked();
+
+  await page.goto(story('forms-radiogroup--default'));
+  const group = page.getByRole('group', { name: 'Fatura tipi' });
+  await group.getByRole('radio', { name: 'Satış' }).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(group.getByRole('radio', { name: 'İade' })).toBeChecked();
+  await expect(group.getByRole('radio', { name: 'İade' })).toBeFocused();
+
+  await page.goto(story('forms-formfield--states'));
+  await page.locator('label', { hasText: 'Vergi no' }).click();
+  const tax = page.getByRole('textbox', { name: 'Vergi no' });
+  await expect(tax).toBeFocused();
+  await expect(tax).toHaveAttribute('aria-invalid', 'true');
+  await expect(tax).toHaveAccessibleDescription(/10 haneli vergi kimlik numarası Hata: Vergi no 10 haneli olmalı/);
+});
+
+test('Recipe form: submit shows errors and focuses the first invalid field; valid data saves', async ({ page }) => {
+  await page.goto(story('recipes-screens--form-with-validation-page'));
+  await page.getByRole('button', { name: 'Kaydet' }).click();
+  await expect(page.getByRole('textbox', { name: 'Unvan' })).toBeFocused();
+  await expect(page.getByText('Vergi no 10 haneli olmalı')).toBeVisible();
+  await page.getByRole('textbox', { name: 'Unvan' }).fill('Demir Yapı Ltd. Şti.');
+  await page.getByRole('textbox', { name: 'Vergi no' }).fill('1234567890');
+  await page.getByRole('combobox', { name: 'Vergi dairesi' }).selectOption('kadikoy');
+  await page.getByRole('radio', { name: 'Müşteri' }).check();
+  await page.getByRole('button', { name: 'Kaydet' }).click();
+  await expect(page.getByText('Cari kaydedildi')).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Unvan' })).toHaveValue('');
+});

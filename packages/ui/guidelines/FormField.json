@@ -1,0 +1,32 @@
+{
+  "name": "FormField",
+  "status": "alpha",
+  "category": "Forms",
+  "summary": "Label, control, hint and error as one unit; wires id, `aria-describedby`, `aria-invalid` and `required` into its control.",
+  "whenToUse": [
+    "Every TextField, TextArea and Select in a form.",
+    "Custom controls that should look and behave like the others (use `useFieldProps`)."
+  ],
+  "whenNotToUse": [
+    "Checkbox, Switch and RadioGroup: they carry their own label.",
+    "Search boxes in toolbars: use a TextField with an `aria-label`."
+  ],
+  "do": [
+    "Keep labels short nouns (\"Unvan\", \"Vergi no\"); put format help in `hint`.",
+    "Write errors that say how to fix: \"Vergi no 10 haneli olmalı\".",
+    "Validate on submit or on blur, not on every keystroke."
+  ],
+  "dont": [
+    "Use `placeholder` as the label.",
+    "Show an error before the user has touched the field."
+  ],
+  "accessibility": [
+    "The label is a real `<label for>`; hint and error are linked with `aria-describedby`.",
+    "Errors have a hidden \"Hata:\" prefix and an icon, never color alone. On submit, move focus to the first invalid field."
+  ],
+  "related": [
+    "TextField",
+    "TextArea",
+    "Select"
+  ]
+}

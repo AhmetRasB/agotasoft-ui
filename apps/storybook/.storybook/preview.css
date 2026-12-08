@@ -9,3 +9,5 @@ body {
   font-size: var(--text-body);
   line-height: var(--text-body--line-height);
 }
+/* The recipe screens live in the starter template; scan them so their layout classes exist here too. */
+@source "../../../packages/create/template/src";

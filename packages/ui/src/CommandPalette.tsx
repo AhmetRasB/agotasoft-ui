@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'rea
 import { Search } from 'lucide-react';
 import { cn } from './cn.js';
 import { searchKey } from './format.js';
+import { useLocale } from './locale.js';
 import { useDialog } from './useDialog.js';
 
 export interface Command {
@@ -22,9 +23,11 @@ export interface CommandPaletteProps {
   commands: Command[];
   /** Toggle with ⌘K / Ctrl+K. Default `true`. */
   hotkey?: boolean;
+  /** Search field text. Default from `LocaleProvider`. */
   placeholder?: string;
+  /** Shown when nothing matches. Default from `LocaleProvider`. */
   emptyText?: ReactNode;
-  /** Accessible name of the dialog. */
+  /** Accessible name of the dialog. Default from `LocaleProvider`. */
   label?: string;
 }
 
@@ -34,10 +37,14 @@ export function CommandPalette({
   onOpenChange,
   commands,
   hotkey = true,
-  placeholder = 'Komut ya da sayfa ara…',
-  emptyText = 'Sonuç yok',
-  label = 'Komut menüsü',
+  placeholder: placeholderProp,
+  emptyText: emptyTextProp,
+  label: labelProp,
 }: CommandPaletteProps) {
+  const { locale, messages } = useLocale();
+  const placeholder = placeholderProp ?? messages.commandPlaceholder;
+  const emptyText = emptyTextProp ?? messages.noResults;
+  const label = labelProp ?? messages.commandMenu;
   const ref = useDialog(open, onOpenChange);
   const listId = useId();
   const [query, setQuery] = useState('');
@@ -64,13 +71,13 @@ export function CommandPalette({
   }, [open]);
 
   const results = useMemo(() => {
-    const terms = searchKey(query).split(/\s+/).filter(Boolean);
+    const terms = searchKey(query, locale).split(/\s+/).filter(Boolean);
     if (!terms.length) return commands;
     return commands.filter((c) => {
-      const haystack = searchKey([c.label, c.group ?? '', ...(c.keywords ?? [])].join(' '));
+      const haystack = searchKey([c.label, c.group ?? '', ...(c.keywords ?? [])].join(' '), locale);
       return terms.every((t) => haystack.includes(t));
     });
-  }, [commands, query]);
+  }, [commands, query, locale]);
 
   useEffect(() => setActive(0), [query]);
   useEffect(() => {

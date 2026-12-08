@@ -1,0 +1,27 @@
+{
+  "name": "Checkbox",
+  "status": "alpha",
+  "category": "Forms",
+  "summary": "A single yes/no choice that takes effect when the form is submitted.",
+  "whenToUse": [
+    "Opt-ins and flags in a form (\"e-Fatura mükellefi\").",
+    "Several independent choices from a list."
+  ],
+  "whenNotToUse": [
+    "Settings that apply immediately: Switch.",
+    "One choice from several: RadioGroup."
+  ],
+  "do": [
+    "Phrase the label positively so checked means yes."
+  ],
+  "dont": [
+    "Use a checkbox to trigger an action right away."
+  ],
+  "accessibility": [
+    "Native checkbox with its own `<label>`; the hint is linked with `aria-describedby`."
+  ],
+  "related": [
+    "Switch",
+    "RadioGroup"
+  ]
+}

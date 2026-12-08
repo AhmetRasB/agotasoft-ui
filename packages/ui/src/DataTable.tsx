@@ -1,7 +1,8 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { ArrowDown, ArrowUp, ChevronsUpDown } from 'lucide-react';
 import { cn } from './cn.js';
-import { collator, formatDate, formatMoney, formatNumber } from './format.js';
+import { formatDate, formatMoney, formatNumber, getCollator } from './format.js';
+import { useLocale } from './locale.js';
 
 export type ColumnType = 'text' | 'number' | 'money' | 'date';
 
@@ -38,31 +39,32 @@ export interface DataTableProps<T> {
   onRowClick?: (row: T) => void;
   /** Shown instead of the body when there are no rows, e.g. an EmptyState. */
   empty?: ReactNode;
-  /** Footer label of the totals row. Default `Toplam`. */
+  /** Footer label of the totals row. Default from `LocaleProvider` (`Toplam`). */
   totalLabel?: string;
   className?: string;
 }
 
 const isNumeric = (t?: ColumnType) => t === 'number' || t === 'money';
 
-export function formatCell(type: ColumnType | undefined, v: unknown): string {
+export function formatCell(type: ColumnType | undefined, v: unknown, locale?: string): string {
   if (v === null || v === undefined || v === '') return '';
-  if (type === 'money' && typeof v === 'number') return formatMoney(v);
-  if (type === 'number' && typeof v === 'number') return formatNumber(v);
-  if (type === 'date' && (v instanceof Date || typeof v === 'string' || typeof v === 'number')) return formatDate(v);
+  if (type === 'money' && typeof v === 'number') return formatMoney(v, { locale });
+  if (type === 'number' && typeof v === 'number') return formatNumber(v, { locale });
+  if (type === 'date' && (v instanceof Date || typeof v === 'string' || typeof v === 'number')) return formatDate(v, { locale });
   return String(v);
 }
 
-export function compareValues(a: unknown, b: unknown): number {
+export function compareValues(a: unknown, b: unknown, locale?: string): number {
   if (a === b) return 0;
   if (a === null || a === undefined || a === '') return 1;
   if (b === null || b === undefined || b === '') return -1;
   if (a instanceof Date && b instanceof Date) return a.getTime() - b.getTime();
   if (typeof a === 'number' && typeof b === 'number') return a - b;
-  return collator.compare(String(a), String(b));
+  return getCollator(locale).compare(String(a), String(b));
 }
 
-export function sortRows<T>(rows: T[], columns: Column<T>[], sort?: SortState): T[] {
+/** Stable sort; empty values last in both directions. `locale` picks the collation (default `tr-TR`). */
+export function sortRows<T>(rows: T[], columns: Column<T>[], sort?: SortState, locale?: string): T[] {
   const col = sort && columns.find((c) => c.id === sort.id);
   if (!col || !sort) return rows;
   const sign = sort.dir === 'asc' ? 1 : -1;
@@ -71,7 +73,7 @@ export function sortRows<T>(rows: T[], columns: Column<T>[], sort?: SortState): 
     .sort((x, y) => {
       const empty = (v: unknown) => v === null || v === undefined || v === '';
       if (empty(x.v) !== empty(y.v)) return empty(x.v) ? 1 : -1; // empties last in both directions
-      return sign * compareValues(x.v, y.v) || x.i - y.i;
+      return sign * compareValues(x.v, y.v, locale) || x.i - y.i;
     })
     .map((x) => x.row);
 }
@@ -87,10 +89,11 @@ export function columnTotal<T>(rows: T[], col: Column<T>): number {
 
 /** Data table for dense business screens. Row height and cell padding follow `data-density` (D11). */
 export function DataTable<T>({
-  columns, rows, rowId, caption, captionHidden, defaultSort, onRowClick, empty, totalLabel = 'Toplam', className,
+  columns, rows, rowId, caption, captionHidden, defaultSort, onRowClick, empty, totalLabel, className,
 }: DataTableProps<T>) {
+  const { locale, messages } = useLocale();
   const [sort, setSort] = useState<SortState | undefined>(defaultSort);
-  const sorted = useMemo(() => sortRows(rows, columns, sort), [rows, columns, sort]);
+  const sorted = useMemo(() => sortRows(rows, columns, sort, locale), [rows, columns, sort, locale]);
   const hasTotals = rows.length > 0 && columns.some((c) => c.total);
 
   const toggle = (id: string) =>
@@ -139,7 +142,7 @@ export function DataTable<T>({
         <tbody>
           {sorted.length === 0 && (
             <tr>
-              <td colSpan={columns.length}>{empty ?? <div className="px-(--cell-px) py-6 text-center text-muted-foreground">Kayıt yok</div>}</td>
+              <td colSpan={columns.length}>{empty ?? <div className="px-(--cell-px) py-6 text-center text-muted-foreground">{messages.noRecords}</div>}</td>
             </tr>
           )}
           {sorted.map((row) => (
@@ -150,7 +153,7 @@ export function DataTable<T>({
             >
               {columns.map((c) => (
                 <td key={c.id} className={cn(cellBase, align(c), c.className)}>
-                  {c.cell ? c.cell(row) : formatCell(c.type, c.value(row))}
+                  {c.cell ? c.cell(row) : formatCell(c.type, c.value(row), locale)}
                 </td>
               ))}
             </tr>
@@ -161,7 +164,7 @@ export function DataTable<T>({
             <tr className="border-t border-border bg-muted font-semibold">
               {columns.map((c, i) => (
                 <td key={c.id} className={cn(cellBase, align(c), c.className)}>
-                  {c.total ? formatCell(c.type, columnTotal(rows, c)) : i === 0 ? totalLabel : null}
+                  {c.total ? formatCell(c.type, columnTotal(rows, c), locale) : i === 0 ? (totalLabel ?? messages.total) : null}
                 </td>
               ))}
             </tr>

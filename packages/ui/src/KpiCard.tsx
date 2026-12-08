@@ -2,6 +2,7 @@ import type { HTMLAttributes, ReactNode } from 'react';
 import { TrendingDown, TrendingUp } from 'lucide-react';
 import { cn } from './cn.js';
 import { formatPercent } from './format.js';
+import { useLocale } from './locale.js';
 
 export interface KpiCardProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
   label: ReactNode;
@@ -17,6 +18,7 @@ export interface KpiCardProps extends Omit<HTMLAttributes<HTMLDivElement>, 'titl
 
 /** Headline number card: bordered, no shadow (D12). */
 export function KpiCard({ label, value, delta, goodWhen = 'up', hint, className, ...props }: KpiCardProps) {
+  const { locale } = useLocale();
   const good = delta === undefined || delta === 0 ? undefined : (delta > 0) === (goodWhen === 'up');
   const Trend = delta !== undefined && delta < 0 ? TrendingDown : TrendingUp;
   return (
@@ -34,7 +36,7 @@ export function KpiCard({ label, value, delta, goodWhen = 'up', hint, className,
               )}
             >
               {delta !== 0 && <Trend aria-hidden className="size-3.5" strokeWidth={1.5} />}
-              {formatPercent(delta, { sign: true })}
+              {formatPercent(delta, { sign: true, locale })}
             </span>
           )}
           {hint && <span>{hint}</span>}

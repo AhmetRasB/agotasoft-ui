@@ -1,0 +1,24 @@
+{
+  "name": "Switch",
+  "status": "alpha",
+  "category": "Forms",
+  "summary": "On/off for a setting that applies immediately.",
+  "whenToUse": [
+    "Settings pages where each change is saved at once (\"Otomatik gönder\")."
+  ],
+  "whenNotToUse": [
+    "Forms with a Save button: Checkbox."
+  ],
+  "do": [
+    "Save immediately and confirm with a status message; roll back if saving fails."
+  ],
+  "dont": [
+    "Put a switch inside a form that is submitted later."
+  ],
+  "accessibility": [
+    "`<input type=\"checkbox\" role=\"switch\">`: announced as a switch, toggled with Space."
+  ],
+  "related": [
+    "Checkbox"
+  ]
+}

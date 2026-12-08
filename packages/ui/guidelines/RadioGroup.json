@@ -1,0 +1,29 @@
+{
+  "name": "RadioGroup",
+  "status": "alpha",
+  "category": "Forms",
+  "summary": "One choice from 2–5 visible options, in a fieldset with legend, hint and error.",
+  "whenToUse": [
+    "Choices the user should compare at a glance (invoice type, delivery method)."
+  ],
+  "whenNotToUse": [
+    "More than about 5 options: Select.",
+    "Yes/no: Checkbox."
+  ],
+  "do": [
+    "Pre-select the most common option when there is a safe default.",
+    "Use option `hint` for a one-line explanation."
+  ],
+  "dont": [
+    "Mix unrelated options in one group."
+  ],
+  "accessibility": [
+    "`fieldset`/`legend` name the group; arrow keys move between options natively.",
+    "Errors are linked to the group and marked on every option."
+  ],
+  "related": [
+    "Select",
+    "Checkbox",
+    "FormField"
+  ]
+}

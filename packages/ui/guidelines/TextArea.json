@@ -1,0 +1,25 @@
+{
+  "name": "TextArea",
+  "status": "alpha",
+  "category": "Forms",
+  "summary": "Multi-line text input; 3 rows by default, resizable vertically.",
+  "whenToUse": [
+    "Notes, descriptions, reasons (e.g. a rejection reason)."
+  ],
+  "whenNotToUse": [
+    "Single values: TextField."
+  ],
+  "do": [
+    "Give a `maxLength` and say the limit in `hint` when there is one."
+  ],
+  "dont": [
+    "Use it for structured data such as addresses split into fields."
+  ],
+  "accessibility": [
+    "Same wiring as TextField inside FormField."
+  ],
+  "related": [
+    "FormField",
+    "TextField"
+  ]
+}

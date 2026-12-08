@@ -24,7 +24,7 @@ Before this ADR the knowledge lived in source code and in people's heads. Agents
 | A5 | Why inside `@agotasoft/ui` | A brand-new npm package cannot be first published through trusted publishing (OIDC). Shipping lint and catalog as subpath exports of `ui` keeps the release flow unchanged and keeps rules and components on the same version. |
 | A6 | Human docs | Storybook docs pages render the guidelines above each component's stories (status chip, import line, when/when not, do/don't, accessibility, related). `docs/getting-started.md` is the five-minute first-screen guide. |
 | A7 | Recipes | `@agotasoft/create` ships three recipe screens: list + filter + detail sheet, dashboard, multi-step flow with a destructive confirm. They are typechecked against the current `ui` source, pass `agotasoft-check`, and appear in Storybook under *Recipes/Screens*, where axe and visual regression cover them. |
-| A8 | Language | The repository, its docs and the catalog are English, because the repository is public. UI copy inside components and recipes is Turkish. A Turkish onboarding page, if wanted, lives in AgotaSoft's internal docs and links here. |
+| A8 | Language | The repository, its docs and the catalog are English: this is the official public documentation. UI copy inside components and recipes is Turkish. Turkish documentation for AgotaSoft developers lives in the ERP repository's UI docs and links here for the API (decided 2026-12-08). |
 
 ## Persona review
 
