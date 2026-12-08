@@ -2,10 +2,11 @@
   "name": "DataTable",
   "status": "beta",
   "category": "Data display",
-  "summary": "Dense business table: Turkish-aware sorting, typed columns, totals row, density-aware rows, CSV export.",
+  "summary": "Dense business table: Turkish-aware sorting, typed columns, totals row, keyboard rows, row selection with bulk actions, density-aware rows, CSV export.",
   "whenToUse": [
     "Lists of records: invoices, transactions, stock lines.",
-    "Any table with money, number or date columns."
+    "Any table with money, number or date columns.",
+    "Acting on several records at once (export, approve, send reminders): `selectedIds`, `onSelectionChange`, `bulkActions`."
   ],
   "whenNotToUse": [
     "Layout: never use a table to place things side by side.",
@@ -14,14 +15,20 @@
   "do": [
     "Give every table a `caption` (use `captionHidden` if the page heading already says it).",
     "Use `type: 'money'` and `total: true` instead of formatting cells yourself.",
-    "Pass an EmptyState to `empty`."
+    "Pass an EmptyState to `empty`.",
+    "Keep selection in the page state; it survives sorting and filtering. Clear it after a bulk action finishes.",
+    "Give `rowLabel` the record's human name (document number) so each checkbox is named."
   ],
   "dont": [
-    "Sum amounts on the client for anything legally relevant; totals are for display."
+    "Sum amounts on the client for anything legally relevant; totals are for display.",
+    "Put destructive bulk actions in the bar without a confirmation; use the ConfirmAction recipe."
   ],
   "accessibility": [
     "Sortable headers are buttons with `aria-sort`; the caption is the table's accessible name.",
-    "`onRowClick` is a mouse convenience only; rows are not focusable. Always put a link or button in the row (for example the document number) so keyboard and screen-reader users can open it."
+    "With `onRowClick` or selection, rows are one Tab stop: Up/Down, Home/End move, Enter opens, Space selects. Keys typed inside a cell's own button or link are left alone.",
+    "Row checkboxes are named \"Seç: <rowLabel>\" and skipped by Tab (the row takes Space); the header checkbox selects all shown rows and shows a mixed state.",
+    "The bulk bar's count is a polite live region (\"3 seçili\").",
+    "Still put a link or button in the row (for example the document number): screen-reader users in browse mode do not land on rows."
   ],
   "related": [
     "EmptyState",

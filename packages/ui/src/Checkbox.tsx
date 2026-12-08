@@ -1,9 +1,10 @@
 import { forwardRef, useId, type InputHTMLAttributes, type ReactNode } from 'react';
 import { cn } from './cn.js';
 
-const BOX =
+/** Box styles shared with DataTable's row selection. */
+export const BOX =
   'peer size-4 shrink-0 cursor-pointer appearance-none rounded-badge border border-input bg-card transition-colors duration-150 ' +
-  'checked:border-foreground checked:bg-foreground ' +
+  'checked:border-foreground checked:bg-foreground indeterminate:border-foreground indeterminate:bg-foreground ' +
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ' +
   'aria-invalid:border-danger-fg disabled:cursor-not-allowed disabled:opacity-50';
 

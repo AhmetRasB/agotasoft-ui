@@ -42,3 +42,22 @@ test('CSV for Turkish Excel: BOM, semicolons, tr numbers, quoted fields', () => 
   const lines = csv.slice(1).trimEnd().split('\r\n');
   assert.deepEqual(lines, ['Cari;Tutar;Tarih', `Cam Ltd.;0,2;${new Date('2026-11-30T09:00:00Z').toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' })}`, '"Çay; ""Rize""";-1.234,5;']);
 });
+
+test('DataTable selection: named checkboxes, mixed header, live bulk bar, one row tab stop', async () => {
+  const { createElement: h } = await import('react');
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  const { DataTable } = await import('../dist/DataTable.js');
+  const cols = [{ id: 'no', header: 'No', value: (r) => r.no }];
+  const rows = [{ no: 'A-1' }, { no: 'A-2' }, { no: 'A-3' }];
+  const html = renderToStaticMarkup(
+    h(DataTable, { caption: 'T', columns: cols, rows, rowId: (r) => r.no, selectedIds: ['A-2', 'gone'], onSelectionChange: () => {}, bulkActions: h('button', null, 'Gönder') }),
+  );
+  assert.match(html, /aria-live="polite"[^>]*><span[^>]*>1 seçili<\/span><button>Gönder<\/button>/);
+  assert.match(html, /aria-label="Tümünü seç"/);
+  assert.match(html, /aria-label="Seç: A-2"[^>]*tabindex="-1"[^>]*checked=""/);
+  assert.equal((html.match(/<tr tabindex="0"/g) ?? []).length, 1);
+  assert.equal((html.match(/<tr tabindex="-1"/g) ?? []).length, 2);
+
+  const plain = renderToStaticMarkup(h(DataTable, { caption: 'T', columns: cols, rows, rowId: (r) => r.no }));
+  assert.doesNotMatch(plain, /tabindex|checkbox|aria-live/);
+});

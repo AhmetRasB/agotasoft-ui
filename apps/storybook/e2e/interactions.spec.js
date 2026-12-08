@@ -156,3 +156,39 @@ test('Tabs: one tab stop, arrows wrap and skip disabled, Home/End, manual activa
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('selected')).toHaveText('Seçili: hareketler');
 });
+
+test('DataTable: rows by keyboard, Enter opens, Space and checkboxes select, bulk bar counts', async ({ page }) => {
+  await page.goto(story('core-datatable--selection'));
+  const table = page.getByRole('table', { name: 'Sales invoices' });
+  const rows = table.locator('tbody tr');
+  await expect(rows.first()).toHaveAttribute('tabindex', '0');
+  await expect(rows.nth(1)).toHaveAttribute('tabindex', '-1');
+  await expect(page.getByText('1 seçili')).toBeVisible();
+  const all = table.getByRole('checkbox', { name: 'Tümünü seç' });
+  await expect(all).toHaveJSProperty('indeterminate', true);
+
+  await rows.first().focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(rows.nth(1)).toBeFocused();
+  await page.keyboard.press('End');
+  await expect(rows.last()).toBeFocused();
+  await page.keyboard.press('Home');
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('opened')).toHaveText('Opened: FŞ-2026-0142');
+  await page.keyboard.press(' ');
+  await expect(table.getByRole('checkbox', { name: 'Seç: FŞ-2026-0142' })).toBeChecked();
+  await expect(page.getByText('2 seçili')).toBeVisible();
+
+  await table.getByRole('checkbox', { name: 'Seç: FŞ-2026-0139' }).click();
+  await expect(page.getByTestId('opened')).toHaveText('Opened: FŞ-2026-0142'); // checkbox click does not open
+  await all.click();
+  await expect(table.getByRole('checkbox', { checked: true })).toHaveCount(7);
+  await all.click();
+  await expect(table.getByRole('checkbox', { checked: true })).toHaveCount(0);
+  await expect(page.getByText(/seçili/)).toHaveCount(0);
+
+  await rows.nth(2).click();
+  await page.keyboard.press(' ');
+  await page.getByRole('button', { name: 'Seçimi kaldır' }).click();
+  await expect(table.getByRole('checkbox', { checked: true })).toHaveCount(0);
+});

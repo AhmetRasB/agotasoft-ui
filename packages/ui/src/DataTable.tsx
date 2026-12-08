@@ -1,5 +1,6 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { ArrowDown, ArrowUp, ChevronsUpDown } from 'lucide-react';
+import { BOX } from './Checkbox.js';
 import { cn } from './cn.js';
 import { formatDate, formatMoney, formatNumber, getCollator } from './format.js';
 import { useLocale } from './locale.js';
@@ -36,7 +37,15 @@ export interface DataTableProps<T> {
   caption: ReactNode;
   captionHidden?: boolean;
   defaultSort?: SortState;
+  /** Opens a row. Rows become focusable: one Tab stop, Up/Down/Home/End move, Enter opens. */
   onRowClick?: (row: T) => void;
+  /** Selected row ids (controlled). With `onSelectionChange`, adds a checkbox column; Space toggles the focused row. */
+  selectedIds?: string[];
+  onSelectionChange?: (ids: string[]) => void;
+  /** Buttons for the selected rows, shown in a bar above the table while something is selected. */
+  bulkActions?: ReactNode;
+  /** Row name for its checkbox ("Seç: FŞ-2026-0142"). Default: the first column's value. */
+  rowLabel?: (row: T) => string;
   /** Shown instead of the body when there are no rows, e.g. an EmptyState. */
   empty?: ReactNode;
   /** Footer label of the totals row. Default from `LocaleProvider` (`Toplam`). */
@@ -89,12 +98,37 @@ export function columnTotal<T>(rows: T[], col: Column<T>): number {
 
 /** Data table for dense business screens. Row height and cell padding follow `data-density` (D11). */
 export function DataTable<T>({
-  columns, rows, rowId, caption, captionHidden, defaultSort, onRowClick, empty, totalLabel, className,
+  columns, rows, rowId, caption, captionHidden, defaultSort, onRowClick, selectedIds, onSelectionChange, bulkActions, rowLabel,
+  empty, totalLabel, className,
 }: DataTableProps<T>) {
   const { locale, messages } = useLocale();
   const [sort, setSort] = useState<SortState | undefined>(defaultSort);
+  const [focusId, setFocusId] = useState<string>();
   const sorted = useMemo(() => sortRows(rows, columns, sort, locale), [rows, columns, sort, locale]);
   const hasTotals = rows.length > 0 && columns.some((c) => c.total);
+
+  const selectable = !!onSelectionChange;
+  const selected = useMemo(() => new Set(selectedIds), [selectedIds]);
+  const ids = sorted.map(rowId);
+  const shown = new Set(ids);
+  const count = ids.filter((id) => selected.has(id)).length;
+  const others = () => [...selected].filter((x) => !shown.has(x));
+  const toggleRow = (id: string) => onSelectionChange?.(selected.has(id) ? [...selected].filter((x) => x !== id) : [...selected, id]);
+  const toggleAll = () =>
+    onSelectionChange?.(count === ids.length ? others() : [...new Set([...selected, ...ids])]);
+  const label = (row: T) => rowLabel?.(row) ?? String(columns[0]?.value(row) ?? '');
+
+  const focusable = !!onRowClick || selectable;
+  const stop = focusId !== undefined && shown.has(focusId) ? focusId : ids[0];
+  const onRowKey = (e: KeyboardEvent<HTMLTableRowElement>, row: T, i: number) => {
+    if (e.target !== e.currentTarget) return; // keys inside a cell's own button or link
+    const to = e.key === 'ArrowDown' ? i + 1 : e.key === 'ArrowUp' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? ids.length - 1 : -1;
+    if (to >= 0 && to < ids.length) (e.currentTarget.parentElement?.children[to] as HTMLElement | undefined)?.focus();
+    else if (e.key === 'Enter' && onRowClick) onRowClick(row);
+    else if (e.key === ' ' && selectable) toggleRow(rowId(row));
+    else return;
+    e.preventDefault();
+  };
 
   const toggle = (id: string) =>
     setSort((s) => (s?.id !== id ? { id, dir: 'asc' } : s.dir === 'asc' ? { id, dir: 'desc' } : undefined));
@@ -104,10 +138,38 @@ export function DataTable<T>({
 
   return (
     <div className={cn('overflow-auto rounded-card border border-border bg-card', className)}>
+      {selectable && (
+        <div aria-live="polite" className={cn(count > 0 && 'flex flex-wrap items-center gap-2 border-b border-border bg-accent px-(--cell-px) py-2 text-body')}>
+          {count > 0 && (
+            <>
+              <span className="font-medium">{messages.selectedCount.replace('{count}', String(count))}</span>
+              {bulkActions}
+              <button
+                type="button"
+                onClick={() => onSelectionChange?.(others())}
+                className="ml-auto rounded-control px-2 py-1 text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+              >
+                {messages.clearSelection}
+              </button>
+            </>
+          )}
+        </div>
+      )}
       <table className="w-full border-collapse text-body">
         <caption className={cn('px-(--cell-px) py-2 text-left text-section font-semibold', captionHidden && 'sr-only')}>{caption}</caption>
         <thead className="sticky top-0 z-10 bg-card">
           <tr className="border-b border-border">
+            {selectable && (
+              <th scope="col" className={cn(cellBase, 'w-0')}>
+                <Box
+                  label={messages.selectAll}
+                  checked={ids.length > 0 && count === ids.length}
+                  indeterminate={count > 0 && count < ids.length}
+                  disabled={ids.length === 0}
+                  onChange={toggleAll}
+                />
+              </th>
+            )}
             {columns.map((c) => {
               const dir = sort?.id === c.id ? sort.dir : undefined;
               const Icon = dir === 'asc' ? ArrowUp : dir === 'desc' ? ArrowDown : ChevronsUpDown;
@@ -142,26 +204,44 @@ export function DataTable<T>({
         <tbody>
           {sorted.length === 0 && (
             <tr>
-              <td colSpan={columns.length}>{empty ?? <div className="px-(--cell-px) py-6 text-center text-muted-foreground">{messages.noRecords}</div>}</td>
+              <td colSpan={columns.length + (selectable ? 1 : 0)}>{empty ?? <div className="px-(--cell-px) py-6 text-center text-muted-foreground">{messages.noRecords}</div>}</td>
             </tr>
           )}
-          {sorted.map((row) => (
+          {sorted.map((row, i) => {
+            const id = ids[i]!;
+            const on = selected.has(id);
+            return (
             <tr
-              key={rowId(row)}
+              key={id}
+              tabIndex={focusable ? (id === stop ? 0 : -1) : undefined}
+              onFocus={focusable ? () => setFocusId(id) : undefined}
+              onKeyDown={focusable ? (e) => onRowKey(e, row, i) : undefined}
               onClick={onRowClick ? () => onRowClick(row) : undefined}
-              className={cn('border-b border-border last:border-b-0', onRowClick && 'cursor-pointer hover:bg-accent')}
+              className={cn(
+                'border-b border-border last:border-b-0',
+                focusable && 'focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring',
+                onRowClick && 'cursor-pointer hover:bg-accent',
+                on && 'bg-accent',
+              )}
             >
+              {selectable && (
+                <td className={cellBase} onClick={(e) => e.stopPropagation()}>
+                  <Box label={`${messages.selectRow} ${label(row)}`} checked={on} tabIndex={-1} onChange={() => toggleRow(id)} />
+                </td>
+              )}
               {columns.map((c) => (
                 <td key={c.id} className={cn(cellBase, align(c), c.className)}>
                   {c.cell ? c.cell(row) : formatCell(c.type, c.value(row), locale)}
                 </td>
               ))}
             </tr>
-          ))}
+            );
+          })}
         </tbody>
         {hasTotals && (
           <tfoot>
             <tr className="border-t border-border bg-muted font-semibold">
+              {selectable && <td className={cellBase} />}
               {columns.map((c, i) => (
                 <td key={c.id} className={cn(cellBase, align(c), c.className)}>
                   {c.total ? formatCell(c.type, columnTotal(rows, c), locale) : i === 0 ? (totalLabel ?? messages.total) : null}
@@ -172,6 +252,26 @@ export function DataTable<T>({
         )}
       </table>
     </div>
+  );
+}
+
+/** Bare checkbox for row selection; the name is in `aria-label`, the box looks like Checkbox. */
+function Box({ label, indeterminate = false, ...props }: { label: string; checked: boolean; indeterminate?: boolean; disabled?: boolean; tabIndex?: number; onChange: () => void }) {
+  return (
+    <span className="relative flex">
+      <input
+        type="checkbox"
+        aria-label={label}
+        ref={(el) => {
+          if (el) el.indeterminate = indeterminate;
+        }}
+        className={BOX}
+        {...props}
+      />
+      <svg aria-hidden viewBox="0 0 16 16" className="pointer-events-none absolute inset-0 hidden size-4 fill-none stroke-background stroke-2 peer-checked:block peer-indeterminate:block">
+        <path d={indeterminate ? 'M4.5 8h7' : 'M4 8.5l2.5 2.5L12 5.5'} />
+      </svg>
+    </span>
   );
 }
 

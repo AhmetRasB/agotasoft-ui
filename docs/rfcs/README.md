@@ -17,3 +17,4 @@ An RFC is required before:
 | [0002](0002-form-fields.md) | Form fields | Implemented |
 | [0003](0003-toast.md) | Toast | Implemented |
 | [0004](0004-tabs.md) | Tabs | Implemented |
+| [0005](0005-datatable-keyboard-selection.md) | DataTable rows by keyboard, selection | Implemented |
