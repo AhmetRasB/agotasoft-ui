@@ -1,0 +1,25 @@
+{
+  "name": "Code",
+  "status": "beta",
+  "category": "Data display",
+  "summary": "Identifiers in the mono face: document numbers, tax IDs, account codes.",
+  "whenToUse": [
+    "Values that are read character by character or copied: `SAT2026000000042`, `1234567890`, `120.01`."
+  ],
+  "whenNotToUse": [
+    "Code samples or long text blocks.",
+    "Names and descriptions."
+  ],
+  "do": [
+    "Keep the identifier unformatted so it can be copied as is."
+  ],
+  "dont": [
+    "Use Code for emphasis."
+  ],
+  "accessibility": [
+    "Renders `<code>`; no extra semantics needed."
+  ],
+  "related": [
+    "DataTable"
+  ]
+}

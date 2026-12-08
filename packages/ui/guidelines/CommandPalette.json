@@ -1,0 +1,25 @@
+{
+  "name": "CommandPalette",
+  "status": "beta",
+  "category": "Navigation",
+  "summary": "⌘K menu for jumping to pages and running commands, with Turkish accent-insensitive search.",
+  "whenToUse": [
+    "App-wide navigation and frequent actions for keyboard users."
+  ],
+  "whenNotToUse": [
+    "Searching records (invoices, customers) with server results: a search page or combobox (planned)."
+  ],
+  "do": [
+    "Group commands (`group`) and add `keywords` for synonyms and codes.",
+    "Show shortcuts with `shortcut` only if they really work."
+  ],
+  "dont": [
+    "Put destructive commands in the palette without a confirmation step."
+  ],
+  "accessibility": [
+    "Combobox + listbox pattern: arrow keys move, Enter runs, Esc closes; the active option is announced."
+  ],
+  "related": [
+    "Sidebar"
+  ]
+}

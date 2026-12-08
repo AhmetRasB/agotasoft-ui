@@ -9,6 +9,11 @@ export default defineConfig({
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: { baseURL: 'http://127.0.0.1:6007', locale: 'en-US' },
   expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.001, animations: 'disabled' } },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1024, height: 768 } } }],
+  // Visual baselines and axe run in Chromium; behaviour runs in all three engines of the browser support matrix (ADR-0003).
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1024, height: 768 } } },
+    { name: 'firefox', testMatch: /interactions\.spec\.js/, use: { ...devices['Desktop Firefox'], viewport: { width: 1024, height: 768 } } },
+    { name: 'webkit', testMatch: /interactions\.spec\.js/, use: { ...devices['Desktop Safari'], viewport: { width: 1024, height: 768 } } },
+  ],
   webServer: { command: 'node e2e/server.mjs', url: 'http://127.0.0.1:6007/index.json', reuseExistingServer: !process.env.CI },
 });

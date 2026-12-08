@@ -1,0 +1,27 @@
+{
+  "name": "EmptyState",
+  "status": "beta",
+  "category": "Feedback",
+  "summary": "Explains why a list or table is empty and offers the next step.",
+  "whenToUse": [
+    "A list with no records yet, or no results for the current filters."
+  ],
+  "whenNotToUse": [
+    "Loading states: show a skeleton or keep the previous rows.",
+    "Errors: use Banner with `danger`."
+  ],
+  "do": [
+    "Distinguish \"nothing yet\" (offer to create) from \"no matches\" (offer to clear filters).",
+    "One primary action at most."
+  ],
+  "dont": [
+    "Illustrations or decorative art; a Lucide icon is enough."
+  ],
+  "accessibility": [
+    "The title is plain text, not a heading level you have to fit; keep the page heading structure intact."
+  ],
+  "related": [
+    "DataTable",
+    "Button"
+  ]
+}

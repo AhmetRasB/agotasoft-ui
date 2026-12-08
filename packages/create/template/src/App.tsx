@@ -1,14 +1,41 @@
-import { Button } from '@agotasoft/ui';
+import { MobileTabBar, Sidebar, type SidebarSection, type TabBarItem } from '@agotasoft/ui';
+import { CalendarCheck, FileText, LayoutDashboard } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ConfirmAction } from './recipes/ConfirmAction';
+import { Dashboard } from './recipes/Dashboard';
+import { ListWithDetail } from './recipes/ListWithDetail';
+
+// Starter shell: Sidebar on desktop, MobileTabBar on phones, three recipe pages.
+// Keep the pages you need, delete the rest. With a router, pass its link through renderLink instead of the hash links below.
+const PAGES = {
+  pano: { label: 'Pano', icon: <LayoutDashboard />, page: <Dashboard /> },
+  faturalar: { label: 'Faturalar', icon: <FileText />, page: <ListWithDetail /> },
+  kapanis: { label: 'Ay sonu', icon: <CalendarCheck />, page: <ConfirmAction /> },
+} as const;
+type PageId = keyof typeof PAGES;
+
+const pageFromHash = (): PageId => {
+  const id = window.location.hash.replace('#/', '');
+  return id in PAGES ? (id as PageId) : 'pano';
+};
 
 export function App() {
+  const [page, setPage] = useState<PageId>(pageFromHash);
+  useEffect(() => {
+    const onHash = () => setPage(pageFromHash());
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  const ids = Object.keys(PAGES) as PageId[];
+  const sections: SidebarSection[] = [{ items: ids.map((id) => ({ id, label: PAGES[id].label, href: `#/${id}`, icon: PAGES[id].icon })) }];
+  const tabs: TabBarItem[] = ids.map((id) => ({ id, label: PAGES[id].label, href: `#/${id}`, icon: PAGES[id].icon }));
+
   return (
-    <main className="mx-auto max-w-2xl p-8">
-      <h1 className="text-page font-semibold">AgotaSoft app</h1>
-      <p className="mt-2 text-muted-foreground">Vite, React 19, Tailwind 4 and @agotasoft/ui are ready.</p>
-      <div className="mt-6 flex gap-2">
-        <Button>Approve</Button>
-        <Button variant="secondary">Save</Button>
-      </div>
-    </main>
+    <div className="flex min-h-dvh">
+      <Sidebar className="hidden w-60 shrink-0 border-r border-border md:flex" header={<span className="px-3 text-section font-semibold">AgotaSoft</span>} sections={sections} activeId={page} />
+      <main className="mx-auto w-full max-w-6xl flex-1 p-4 pb-24 md:p-8">{PAGES[page].page}</main>
+      <MobileTabBar className="md:hidden" items={tabs} activeId={page} />
+    </div>
   );
 }

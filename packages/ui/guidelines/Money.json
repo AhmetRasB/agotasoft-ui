@@ -1,0 +1,30 @@
+{
+  "name": "Money",
+  "status": "beta",
+  "category": "Data display",
+  "summary": "An amount as `₺1.234,56`, tabular figures, U+2212 for negatives.",
+  "whenToUse": [
+    "Any monetary amount shown to a user.",
+    "KPI values with `cents={false}`."
+  ],
+  "whenNotToUse": [
+    "Amounts inside DataTable money columns: the column formats them already.",
+    "Plain text contexts (CSV, emails): call `formatMoney` instead."
+  ],
+  "do": [
+    "Pass a number; let the component format it.",
+    "Show cents everywhere except KPI cards."
+  ],
+  "dont": [
+    "Write negatives in parentheses `(₺12,50)` or with a hyphen-minus.",
+    "Format money with `toFixed` or `toLocaleString`."
+  ],
+  "accessibility": [
+    "Screen readers read the formatted text; the U+2212 minus is announced as \"eksi\" in Turkish voices."
+  ],
+  "related": [
+    "KpiCard",
+    "DataTable",
+    "formatMoney"
+  ]
+}

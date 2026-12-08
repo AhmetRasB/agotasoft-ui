@@ -1,0 +1,75 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { Linter } from 'eslint';
+import { check } from '../lint/rules.mjs';
+import plugin from '../lint/eslint.mjs';
+
+const ids = (text) => check(text).map((v) => v.rule);
+
+test('no-raw-colors: hex, rgb, arbitrary and default palette classes', () => {
+  assert.deepEqual(ids('<div className="bg-[#3271e5]" />'), ['no-raw-colors']);
+  assert.deepEqual(ids('color: #fff;'), ['no-raw-colors']);
+  assert.deepEqual(ids("style={{ color: 'rgb(0 0 0)' }}"), ['no-raw-colors']);
+  assert.deepEqual(ids('<p className="text-red-500 hover:bg-sky-100" />'), ['no-raw-colors', 'no-raw-colors']);
+  assert.deepEqual(ids('color: oklch(0.5 0.1 260);'), ['no-raw-colors']);
+});
+
+test('no-raw-colors: token classes, anchors and ids pass', () => {
+  assert.deepEqual(ids('<div className="bg-primary text-muted-foreground border-border bg-success-bg" />'), []);
+  assert.deepEqual(ids('<a href="#add">x</a>'), []);
+  assert.deepEqual(ids('<Link to="#face" />'), []);
+  assert.deepEqual(ids('color: var(--color-primary);'), []);
+});
+
+test('prefer-components and use-formatters', () => {
+  assert.deepEqual(ids('<button onClick={f}>Kaydet</button>'), ['prefer-components']);
+  assert.deepEqual(ids('<Button onClick={f}>Kaydet</Button>'), []);
+  assert.deepEqual(ids('<table>'), ['prefer-components']);
+  assert.deepEqual(ids('total.toFixed(2)'), ['use-formatters']);
+  assert.deepEqual(ids("amount.toLocaleString('tr-TR')"), ['use-formatters']);
+  assert.deepEqual(ids('a.name.localeCompare(b.name)'), ['use-formatters']);
+});
+
+test('agotasoft-allow silences one rule on the same or the next line', () => {
+  assert.deepEqual(ids('<button>x</button> {/* agotasoft-allow prefer-components */}'), []);
+  assert.deepEqual(ids('// agotasoft-allow use-formatters\nconst s = n.toFixed(1);'), []);
+  assert.deepEqual(ids('// agotasoft-allow use-formatters\nconst c = "#fff";'), ['no-raw-colors']);
+});
+
+test('ESLint plugin reports the same findings with locations', () => {
+  const linter = new Linter();
+  const messages = linter.verify(
+    'const a = <button className="text-red-500">x</button>;\nconst b = n.toFixed(2);\n',
+    [{ files: ['**/*.jsx'], languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } } }, { files: ['**/*.jsx'], ...plugin.configs.recommended }],
+    'x.jsx',
+  );
+  assert.deepEqual(
+    messages.map((m) => [m.ruleId, m.line, m.severity]),
+    [
+      ['agotasoft/prefer-components', 1, 1],
+      ['agotasoft/no-raw-colors', 1, 2],
+      ['agotasoft/use-formatters', 2, 1],
+    ],
+  );
+});
+
+test('agotasoft-check CLI exits 1 with file:line output, 0 when clean', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'agota-check-'));
+  mkdirSync(join(dir, 'src'));
+  writeFileSync(join(dir, 'src/App.tsx'), 'export const A = () => <div className="bg-primary" />;\n');
+  const bin = new URL('../bin/agotasoft-check.mjs', import.meta.url).pathname;
+  assert.match(execFileSync(process.execPath, [bin], { cwd: dir, encoding: 'utf8' }), /no problems/);
+  writeFileSync(join(dir, 'src/Bad.tsx'), 'export const B = () => <button className="bg-blue-500" />;\n');
+  try {
+    execFileSync(process.execPath, [bin], { cwd: dir, encoding: 'utf8' });
+    assert.fail('expected exit 1');
+  } catch (e) {
+    assert.equal(e.status, 1);
+    assert.match(e.stdout, /src\/Bad\.tsx:1:\d+ {2}prefer-components/);
+    assert.match(e.stdout, /no-raw-colors/);
+  }
+});

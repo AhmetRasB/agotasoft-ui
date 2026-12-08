@@ -1,0 +1,11 @@
+name: Component request
+description: Something products need that the system lacks. Becomes an RFC if accepted.
+labels: [rfc-candidate]
+body:
+  - type: textarea
+    id: need
+    attributes: { label: Which screen needs it, description: Real usages, not hypotheticals. What do you do today instead? }
+    validations: { required: true }
+  - type: textarea
+    id: shape
+    attributes: { label: Rough shape, description: Props you would expect, similar components elsewhere. }

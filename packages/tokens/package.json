@@ -30,5 +30,12 @@
   "publishConfig": {
     "access": "public",
     "provenance": true
-  }
+  },
+  "browserslist": [
+    "chrome >= 111",
+    "edge >= 111",
+    "safari >= 16.4",
+    "ios_saf >= 16.4",
+    "firefox >= 128"
+  ]
 }

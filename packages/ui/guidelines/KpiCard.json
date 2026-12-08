@@ -1,0 +1,28 @@
+{
+  "name": "KpiCard",
+  "status": "beta",
+  "category": "Data display",
+  "summary": "A headline number with an optional change and context, for dashboards.",
+  "whenToUse": [
+    "Dashboard tops: revenue this month, open receivables, cash position.",
+    "At most 4 to 6 per row."
+  ],
+  "whenNotToUse": [
+    "Detailed numbers that need cents or comparison across many rows: use DataTable."
+  ],
+  "do": [
+    "Pass `delta` as a ratio and set `goodWhen=\"down\"` for costs and overdue amounts.",
+    "Say what the delta compares to with `hint`: \"geçen aya göre\"."
+  ],
+  "dont": [
+    "Show cents on KPI values.",
+    "Color the value itself; only the delta is colored."
+  ],
+  "accessibility": [
+    "The change is announced as text (`+%12,4`), with the arrow decorative."
+  ],
+  "related": [
+    "Money",
+    "DataTable"
+  ]
+}

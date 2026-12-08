@@ -1,0 +1,16 @@
+{
+  "$comment": "Typechecks the starter template against the workspace's @agotasoft/ui sources (pnpm typecheck).",
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "types": [],
+    "paths": { "@agotasoft/ui": ["../ui/src/index.ts"] }
+  },
+  "include": ["template/src", "types"]
+}

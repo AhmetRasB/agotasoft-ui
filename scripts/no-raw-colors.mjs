@@ -2,7 +2,7 @@
 // Raw-color lint (ADR-0001 D1–D4): colors come from @agotasoft/tokens only.
 // - Banned everywhere: hex colors (#abc, #aabbcc, #aabbccdd), rgb()/rgba()/hsl()/hsla(), arbitrary Tailwind colors (-[#…], -[rgb…], -[oklch…]).
 // - Also banned outside packages/tokens: raw oklch()/oklab()/lab()/lch() values (use a token instead).
-// Exempt: node_modules, test files, this script, the color conversion module. Allowlist: scripts/no-raw-colors.allow.json
+// Exempt: node_modules, test files, this script, the color conversion module, the consumer lint rules (they contain the patterns). Allowlist: scripts/no-raw-colors.allow.json
 import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
 import { join, relative, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const EXTENSIONS = new Set(['.css', '.scss', '.html', '.js', '.mjs', '.cjs', '.jsx', '.ts', '.tsx', '.mdx', '.svg', '.vue']);
 const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', 'build', 'storybook-static', '.turbo', 'coverage', 'playwright-report', 'test-results']);
-const EXEMPT = [/\.test\.[cm]?[jt]sx?$/, /^scripts\/no-raw-colors\.mjs$/, /^packages\/tokens\/scripts\/color\.mjs$/];
+const EXEMPT = [/\.test\.[cm]?[jt]sx?$/, /^scripts\/no-raw-colors\.mjs$/, /^packages\/tokens\/scripts\/color\.mjs$/, /^packages\/ui\/lint\/rules\.mjs$/];
 
 const EVERYWHERE = [
   [/#[0-9a-fA-F]{3,8}\b/g, 'hex color'],

@@ -1,0 +1,32 @@
+{
+  "name": "Button",
+  "status": "beta",
+  "category": "Actions",
+  "summary": "Triggers an action. `primary` is the only cobalt button on a screen region.",
+  "whenToUse": [
+    "Submitting, approving, saving or starting an action.",
+    "Opening a Sheet or CommandPalette from a visible control."
+  ],
+  "whenNotToUse": [
+    "Navigating to another page: use a link (Sidebar item, `<a>`, the router's link).",
+    "Toggling a filter on and off: a toggle-button pattern with `aria-pressed` (planned) or a checkbox."
+  ],
+  "do": [
+    "One `primary` per form or panel; the rest `secondary` or `ghost`.",
+    "Short imperative labels: \"Onayla\", \"Kaydet\", \"Faturayı kes\".",
+    "`destructive` for irreversible actions, and confirm them in a Sheet."
+  ],
+  "dont": [
+    "Two primary buttons side by side.",
+    "Icon-only buttons without an `aria-label`.",
+    "Custom-colored buttons through className."
+  ],
+  "accessibility": [
+    "Native `<button>`: Enter and Space activate it; `type` defaults to the browser's (`submit` inside forms), so pass `type=\"button\"` outside submit contexts.",
+    "Disabled buttons are skipped by Tab; explain why an action is unavailable in nearby text."
+  ],
+  "related": [
+    "Sheet",
+    "Banner"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "name": "Sheet",
+  "status": "beta",
+  "category": "Overlays",
+  "summary": "Side panel on a native modal `<dialog>` for details and edit forms.",
+  "whenToUse": [
+    "Opening a record from a list without leaving the list.",
+    "Short edit forms and confirmations that need context."
+  ],
+  "whenNotToUse": [
+    "Long forms with many sections: give them a page.",
+    "Simple yes/no questions where a small confirm dialog (planned) fits."
+  ],
+  "do": [
+    "Put the actions in `footer`; primary on the right.",
+    "Keep the list's state (scroll, filters) when the sheet closes."
+  ],
+  "dont": [
+    "Open a sheet from a sheet."
+  ],
+  "accessibility": [
+    "Focus moves into the sheet and returns to the opener on close; Esc and the backdrop close it.",
+    "The page behind is inert (native modal dialog)."
+  ],
+  "related": [
+    "DataTable",
+    "Button"
+  ]
+}

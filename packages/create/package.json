@@ -15,7 +15,8 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test 'test/*.test.mjs'"
+    "test": "node --test 'test/*.test.mjs'",
+    "typecheck": "tsc -p tsconfig.template.json"
   },
   "repository": {
     "type": "git",
@@ -25,5 +26,8 @@
   "publishConfig": {
     "access": "public",
     "provenance": true
+  },
+  "devDependencies": {
+    "lucide-react": "^1.88.0"
   }
 }

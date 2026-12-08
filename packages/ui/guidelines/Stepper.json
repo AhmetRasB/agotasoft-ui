@@ -1,0 +1,25 @@
+{
+  "name": "Stepper",
+  "status": "beta",
+  "category": "Navigation",
+  "summary": "Progress through a multi-step flow, horizontal or vertical.",
+  "whenToUse": [
+    "Wizards with 3 to 6 known steps: onboarding, month-end close, import."
+  ],
+  "whenNotToUse": [
+    "Two-step flows: a title and a back button are enough.",
+    "Free navigation between sections: use tabs (planned)."
+  ],
+  "do": [
+    "Use short step labels; put detail in `description`."
+  ],
+  "dont": [
+    "Use cobalt for steps; the primary action owns cobalt."
+  ],
+  "accessibility": [
+    "Rendered as an ordered list; the current step has `aria-current=\"step\"`."
+  ],
+  "related": [
+    "Button"
+  ]
+}

@@ -1,0 +1,16 @@
+# RFCs
+
+An RFC is required before:
+- adding a component or hook;
+- making a breaking change;
+- adding or renaming a token;
+- adding a runtime dependency (ADR-0003).
+
+1. Copy [`0000-template.md`](0000-template.md) to `NNNN-short-name.md` (next free number) and fill it in.
+2. Open a pull request containing only the RFC. Discussion happens on that PR.
+3. The maintainer merges it as **Accepted** or closes it as **Rejected**.
+4. The implementation is a separate PR that links the RFC and sets its status to **Implemented**.
+
+| RFC | Title | Status |
+|---|---|---|
+| — | none yet | — |

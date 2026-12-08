@@ -8,7 +8,9 @@ AgotaSoft's design system: OKLCH design tokens, React components and a project s
 | [`@agotasoft/ui`](packages/ui) | React 19 components (Tailwind 4). |
 | [`@agotasoft/create`](packages/create) | `npx @agotasoft/create <dir>`: Vite + React 19 + Tailwind 4 + `@agotasoft/ui` starter. |
 
-Decisions: [ADR-0001 core decisions](docs/adr/0001-core-decisions.md), [ADR-0002 open source and release](docs/adr/0002-open-source-and-release.md).
+Decisions: [ADR-0001 core decisions](docs/adr/0001-core-decisions.md), [ADR-0002 open source and release](docs/adr/0002-open-source-and-release.md), [ADR-0003 governance and versioning](docs/adr/0003-governance-and-versioning.md), [ADR-0004 access for people and agents](docs/adr/0004-access-for-people-and-agents.md), [ADR-0005 component roadmap](docs/adr/0005-component-roadmap.md).
+
+New here? [Your first screen in five minutes](docs/getting-started.md). Working on the system itself? [CONTRIBUTING](CONTRIBUTING.md).
 
 > **Contributions and support:** This repository is developed for AgotaSoft's own needs and is open to everyone under the MIT license. Issues and pull requests from outside are not accepted and no support is provided. Releases may contain breaking changes throughout 0.x.
 
@@ -38,20 +40,44 @@ Density is chosen with `<html data-density="compact | default | comfortable">`.
 
 ## Components
 
-| Component | Use |
-|---|---|
-| `Button` | Actions; `primary` is the only cobalt one. |
-| `StatusChip` | Dot + text status badge (success, warning, danger, idle, info, ai). |
-| `DataTable` | Dense tables: Turkish-aware sorting, money/number/date columns, totals row, density-aware rows; `toCsv()` for Excel. |
-| `Sidebar` | App navigation, two levels, router-agnostic via `renderLink`. |
-| `KpiCard` | Headline number with a colored change. |
-| `Banner` | Inline info, success, warning, danger and AI messages. |
-| `Sheet` | Side panel on a native modal `<dialog>`. |
-| `Stepper` | Progress through multi-step flows. |
-| `CommandPalette` | ⌘K menu with accent-insensitive Turkish search. |
-| `EmptyState` | What to show when there is nothing yet. |
-| `MobileTabBar` | Bottom navigation for phones. |
-| `Money`, `Code`, `formatMoney`, `formatDate`, … | `₺1.234,56`, `−₺1.234,56`, `05.12.2026 14:32`, mono codes. |
+| Component | Status | Use |
+|---|---|---|
+| `Button` | beta | Actions; `primary` is the only cobalt one. |
+| `StatusChip` | beta | Dot + text status badge (success, warning, danger, idle, info, ai). |
+| `DataTable` | beta | Dense tables: Turkish-aware sorting, money/number/date columns, totals row, density-aware rows; `toCsv()` for Excel. |
+| `Sidebar` | beta | App navigation, two levels, router-agnostic via `renderLink`. |
+| `KpiCard` | beta | Headline number with a colored change. |
+| `Banner` | beta | Inline info, success, warning, danger and AI messages. |
+| `Sheet` | beta | Side panel on a native modal `<dialog>`. |
+| `Stepper` | beta | Progress through multi-step flows. |
+| `CommandPalette` | beta | ⌘K menu with accent-insensitive Turkish search. |
+| `EmptyState` | beta | What to show when there is nothing yet. |
+| `MobileTabBar` | beta | Bottom navigation for phones. |
+| `Money`, `Code`, `formatMoney`, `formatDate`, … | beta | `₺1.234,56`, `−₺1.234,56`, `05.12.2026 14:32`, mono codes. |
+
+Status follows [ADR-0003](docs/adr/0003-governance-and-versioning.md): `alpha` may change in any minor, `beta` breaks only with a migration note, `stable` is proven in two or more products and breaks only after a deprecation period. Every component's when to use, when not, do/don't and accessibility notes are on its Storybook docs page.
+
+## Recipes
+
+`npx @agotasoft/create` includes three ready screens in `src/recipes/`: a list with filters and a detail sheet, a dashboard, and a multi-step flow with a destructive confirm. They also appear in Storybook under *Recipes/Screens*.
+
+## AI agents and lint
+
+- `@agotasoft/ui/AGENTS.md`: the rules in short bullets. The starter copies it and imports it from `CLAUDE.md`; copy it into existing projects.
+- `@agotasoft/ui/components.json` and `@agotasoft/ui/llms.txt`: the full catalog (props, types, guidelines, examples) generated at build.
+- `npx agotasoft-check src`: flags raw colors, hand-made versions of existing components and hand-formatted money or dates.
+- ESLint (flat config):
+
+```js
+import agotasoft from '@agotasoft/ui/eslint';
+export default [agotasoft.configs.recommended];
+```
+
+## Support and budgets
+
+Browsers: Chrome and Edge 111+, Safari and iOS 16.4+, Firefox 128+ (OKLCH and `color-mix()`). Interaction tests run in Chromium, Firefox and WebKit.
+
+Size: every `dist` file and the total have a gzip budget in [`size-budget.json`](size-budget.json); `pnpm size` fails when one is exceeded.
 
 Built-in labels (close buttons, "Toplam", empty texts) default to Turkish; every one can be overridden with a prop. Icons are [Lucide](https://lucide.dev).
 
@@ -59,8 +85,8 @@ Built-in labels (close buttons, "Toplam", empty texts) default to Turkish; every
 
 ```bash
 pnpm install
-pnpm check            # raw-color lint, generated-file check, build, tests
-pnpm typecheck
+pnpm check            # raw-color lint, generated-file check, build, size budget, tests
+pnpm typecheck        # packages, examples and the starter template
 pnpm storybook        # http://localhost:6006
 pnpm e2e              # Storybook: axe and visual regression (run pnpm storybook:build first)
 pnpm e2e:update       # regenerate visual baselines in the Playwright Linux Docker image
