@@ -1,0 +1,193 @@
+import { useMemo, useState, type ReactNode } from 'react';
+import { ArrowDown, ArrowUp, ChevronsUpDown } from 'lucide-react';
+import { cn } from './cn.js';
+import { collator, formatDate, formatMoney, formatNumber } from './format.js';
+
+export type ColumnType = 'text' | 'number' | 'money' | 'date';
+
+export interface Column<T> {
+  id: string;
+  header: ReactNode;
+  /** Raw value used for sorting, totals and CSV. */
+  value: (row: T) => string | number | Date | null | undefined;
+  /** Custom cell; defaults to the formatted value. */
+  cell?: (row: T) => ReactNode;
+  /** number and money are right-aligned with tabular figures (D7). */
+  type?: ColumnType;
+  sortable?: boolean;
+  /** Show the column sum in the footer (number and money). */
+  total?: boolean;
+  /** Plain-text header for CSV and the sort button's name when `header` is not a string. */
+  label?: string;
+  className?: string;
+}
+
+export interface SortState {
+  id: string;
+  dir: 'asc' | 'desc';
+}
+
+export interface DataTableProps<T> {
+  columns: Column<T>[];
+  rows: T[];
+  rowId: (row: T) => string;
+  /** Table caption, also its accessible name. Use `captionHidden` to keep it for screen readers only. */
+  caption: ReactNode;
+  captionHidden?: boolean;
+  defaultSort?: SortState;
+  onRowClick?: (row: T) => void;
+  /** Shown instead of the body when there are no rows, e.g. an EmptyState. */
+  empty?: ReactNode;
+  /** Footer label of the totals row. Default `Toplam`. */
+  totalLabel?: string;
+  className?: string;
+}
+
+const isNumeric = (t?: ColumnType) => t === 'number' || t === 'money';
+
+export function formatCell(type: ColumnType | undefined, v: unknown): string {
+  if (v === null || v === undefined || v === '') return '';
+  if (type === 'money' && typeof v === 'number') return formatMoney(v);
+  if (type === 'number' && typeof v === 'number') return formatNumber(v);
+  if (type === 'date' && (v instanceof Date || typeof v === 'string' || typeof v === 'number')) return formatDate(v);
+  return String(v);
+}
+
+export function compareValues(a: unknown, b: unknown): number {
+  if (a === b) return 0;
+  if (a === null || a === undefined || a === '') return 1;
+  if (b === null || b === undefined || b === '') return -1;
+  if (a instanceof Date && b instanceof Date) return a.getTime() - b.getTime();
+  if (typeof a === 'number' && typeof b === 'number') return a - b;
+  return collator.compare(String(a), String(b));
+}
+
+export function sortRows<T>(rows: T[], columns: Column<T>[], sort?: SortState): T[] {
+  const col = sort && columns.find((c) => c.id === sort.id);
+  if (!col || !sort) return rows;
+  const sign = sort.dir === 'asc' ? 1 : -1;
+  return rows
+    .map((row, i) => ({ row, i, v: col.value(row) }))
+    .sort((x, y) => {
+      const empty = (v: unknown) => v === null || v === undefined || v === '';
+      if (empty(x.v) !== empty(y.v)) return empty(x.v) ? 1 : -1; // empties last in both directions
+      return sign * compareValues(x.v, y.v) || x.i - y.i;
+    })
+    .map((x) => x.row);
+}
+
+/** Sums in cents to avoid floating-point drift (0.1 + 0.2). */
+export function columnTotal<T>(rows: T[], col: Column<T>): number {
+  const cents = rows.reduce((s, r) => {
+    const v = col.value(r);
+    return typeof v === 'number' ? s + Math.round(v * 100) : s;
+  }, 0);
+  return cents / 100;
+}
+
+/** Data table for dense business screens. Row height and cell padding follow `data-density` (D11). */
+export function DataTable<T>({
+  columns, rows, rowId, caption, captionHidden, defaultSort, onRowClick, empty, totalLabel = 'Toplam', className,
+}: DataTableProps<T>) {
+  const [sort, setSort] = useState<SortState | undefined>(defaultSort);
+  const sorted = useMemo(() => sortRows(rows, columns, sort), [rows, columns, sort]);
+  const hasTotals = rows.length > 0 && columns.some((c) => c.total);
+
+  const toggle = (id: string) =>
+    setSort((s) => (s?.id !== id ? { id, dir: 'asc' } : s.dir === 'asc' ? { id, dir: 'desc' } : undefined));
+
+  const cellBase = 'h-(--row-h) px-(--cell-px) whitespace-nowrap';
+  const align = (c: Column<T>) => (isNumeric(c.type) ? 'text-right tabular-nums' : 'text-left');
+
+  return (
+    <div className={cn('overflow-auto rounded-card border border-border bg-card', className)}>
+      <table className="w-full border-collapse text-body">
+        <caption className={cn('px-(--cell-px) py-2 text-left text-section font-semibold', captionHidden && 'sr-only')}>{caption}</caption>
+        <thead className="sticky top-0 z-10 bg-card">
+          <tr className="border-b border-border">
+            {columns.map((c) => {
+              const dir = sort?.id === c.id ? sort.dir : undefined;
+              const Icon = dir === 'asc' ? ArrowUp : dir === 'desc' ? ArrowDown : ChevronsUpDown;
+              return (
+                <th
+                  key={c.id}
+                  scope="col"
+                  aria-sort={dir === 'asc' ? 'ascending' : dir === 'desc' ? 'descending' : undefined}
+                  className={cn(cellBase, 'text-label font-medium text-muted-foreground', align(c), c.className)}
+                >
+                  {c.sortable ? (
+                    <button
+                      type="button"
+                      onClick={() => toggle(c.id)}
+                      className={cn(
+                        'inline-flex items-center gap-1 rounded-control hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring',
+                        isNumeric(c.type) && 'flex-row-reverse',
+                        dir && 'text-foreground',
+                      )}
+                    >
+                      {c.header}
+                      <Icon aria-hidden className={cn('size-3.5', !dir && 'opacity-50')} strokeWidth={1.5} />
+                    </button>
+                  ) : (
+                    c.header
+                  )}
+                </th>
+              );
+            })}
+          </tr>
+        </thead>
+        <tbody>
+          {sorted.length === 0 && (
+            <tr>
+              <td colSpan={columns.length}>{empty ?? <div className="px-(--cell-px) py-6 text-center text-muted-foreground">Kayıt yok</div>}</td>
+            </tr>
+          )}
+          {sorted.map((row) => (
+            <tr
+              key={rowId(row)}
+              onClick={onRowClick ? () => onRowClick(row) : undefined}
+              className={cn('border-b border-border last:border-b-0', onRowClick && 'cursor-pointer hover:bg-accent')}
+            >
+              {columns.map((c) => (
+                <td key={c.id} className={cn(cellBase, align(c), c.className)}>
+                  {c.cell ? c.cell(row) : formatCell(c.type, c.value(row))}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+        {hasTotals && (
+          <tfoot>
+            <tr className="border-t border-border bg-muted font-semibold">
+              {columns.map((c, i) => (
+                <td key={c.id} className={cn(cellBase, align(c), c.className)}>
+                  {c.total ? formatCell(c.type, columnTotal(rows, c)) : i === 0 ? totalLabel : null}
+                </td>
+              ))}
+            </tr>
+          </tfoot>
+        )}
+      </table>
+    </div>
+  );
+}
+
+/**
+ * Rows to CSV that Turkish Excel opens correctly: `;` separator, tr-TR numbers (1.234,56), dates as 05.12.2026, UTF-8 BOM.
+ * Values are the raw `value()`s, not the custom cells.
+ */
+export function toCsv<T>(columns: Column<T>[], rows: T[], { bom = true }: { bom?: boolean } = {}): string {
+  const esc = (s: string) => (/[";\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s);
+  const num = (v: number) => formatNumber(v).replace('−', '-');
+  const head = columns.map((c) => esc(c.label ?? (typeof c.header === 'string' ? c.header : c.id))).join(';');
+  const body = rows.map((r) =>
+    columns
+      .map((c) => {
+        const v = c.value(r);
+        if (typeof v === 'number') return esc(num(v));
+        return esc(formatCell(c.type === 'date' ? 'date' : 'text', v));
+      })
+      .join(';'),
+  );
+  return (bom ? '﻿' : '') + [head, ...body].join('\r\n') + '\r\n';
+}

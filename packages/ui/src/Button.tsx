@@ -15,7 +15,8 @@ const BASE =
   'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-control font-medium select-none ' +
   'transition-colors duration-150 ease-out ' +
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ' +
-  'disabled:pointer-events-none disabled:opacity-50';
+  'disabled:pointer-events-none disabled:opacity-50 ' +
+  '[&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:stroke-[1.5]';
 
 const VARIANT: Record<ButtonVariant, string> = {
   primary: 'bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-pressed',
@@ -29,7 +30,7 @@ const SIZE: Record<ButtonSize, string> = {
   md: 'h-(--control-h) px-3 text-form',
 };
 
-/** Action button. Use short imperative labels: "Approve", "Save" (D16). */
+/** Action button. Use short imperative labels: "Approve", "Save" (D16). Lucide icons inside are sized automatically. */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   { variant = 'primary', size = 'md', className, type = 'button', ...props },
   ref,
