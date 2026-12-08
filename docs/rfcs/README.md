@@ -21,3 +21,4 @@ An RFC is required before:
 | [0006](0006-combobox.md) | Combobox | Implemented |
 | [0007](0007-datepicker.md) | DatePicker and DateRangePicker | Implemented |
 | [0008](0008-confirm-dialog.md) | ConfirmDialog | Implemented |
+| [0009](0009-pagination.md) | Pagination | Implemented |

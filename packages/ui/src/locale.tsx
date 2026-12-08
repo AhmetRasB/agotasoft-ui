@@ -22,6 +22,14 @@ export interface Messages {
   cancel: string;
   /** ConfirmDialog type-to-confirm label; `{text}` is replaced. */
   typeToConfirm: string;
+  /** Pagination navigation name, buttons and texts; `{…}` parts are replaced. */
+  pagination: string;
+  previousPage: string;
+  nextPage: string;
+  page: string;
+  pageOf: string;
+  recordRange: string;
+  pageSize: string;
   /** DatePicker empty field. */
   datePlaceholder: string;
   /** DatePicker calendar button and month navigation. */
@@ -64,6 +72,13 @@ export const tr: Messages = {
   loading: 'Yükleniyor…',
   cancel: 'Vazgeç',
   typeToConfirm: 'Onaylamak için {text} yazın',
+  pagination: 'Sayfalama',
+  previousPage: 'Önceki sayfa',
+  nextPage: 'Sonraki sayfa',
+  page: 'Sayfa {page}',
+  pageOf: 'Sayfa {page} / {count}',
+  recordRange: '{total} kayıttan {from}–{to}',
+  pageSize: 'Sayfa başına',
   datePlaceholder: 'GG.AA.YYYY',
   openCalendar: 'Takvimi aç',
   previousMonth: 'Önceki ay',
@@ -96,6 +111,13 @@ export const en: Messages = {
   loading: 'Loading…',
   cancel: 'Cancel',
   typeToConfirm: 'Type {text} to confirm',
+  pagination: 'Pagination',
+  previousPage: 'Previous page',
+  nextPage: 'Next page',
+  page: 'Page {page}',
+  pageOf: 'Page {page} of {count}',
+  recordRange: '{from}–{to} of {total}',
+  pageSize: 'Per page',
   datePlaceholder: 'MM/DD/YYYY',
   openCalendar: 'Open calendar',
   previousMonth: 'Previous month',

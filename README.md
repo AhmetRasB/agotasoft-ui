@@ -58,6 +58,7 @@ Density is chosen with `<html data-density="compact | default | comfortable">`.
 | `ConfirmDialog` | alpha | Asks before destructive actions: question, consequences, a named action; async and type-to-confirm. |
 | `Combobox` | alpha | Searchable picker for long lists (customers, products, accounts); local or server search. |
 | `Checkbox`, `Switch`, `RadioGroup` | alpha | Choices: submit-time yes/no, instant settings, one of a few. |
+| `Pagination` | alpha | Server-side list navigation: record range, page numbers with gaps, page size. |
 | `Tabs` | alpha | In-page sections of a record or settings page; arrow keys, Home/End. |
 | `ToastProvider`, `useToast` | alpha | Short confirmations after an action, with optional undo (10 s countdown). |
 | `LocaleProvider` | alpha | Locale and built-in labels for the whole app (Turkish by default, English built in). |
