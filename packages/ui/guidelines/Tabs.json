@@ -1,0 +1,36 @@
+{
+  "name": "Tabs",
+  "status": "alpha",
+  "category": "Navigation",
+  "summary": "In-page sections of one record or settings page: Özet, Hareketler, Belgeler. Only the selected panel is rendered.",
+  "whenToUse": [
+    "A detail page or Sheet with 2–7 parallel sections of the same record.",
+    "Settings grouped by topic where users switch back and forth."
+  ],
+  "whenNotToUse": [
+    "Moving between pages with their own URL: use Sidebar or links with `aria-current`.",
+    "Steps the user must go through in order: use Stepper.",
+    "Filtering one list (Tümü / Açık / Kapalı): use a Select or filter chips (planned); the content is the same list."
+  ],
+  "do": [
+    "Use short nouns as labels; put counts in `badge`, not in the label.",
+    "Give `label` the record's name so screen readers say which tabs these are.",
+    "Keep the selected tab in the URL (`?sekme=`) with `value` and `onValueChange` when users share or reload the page.",
+    "Use `activation=\"manual\"` when a panel loads slowly."
+  ],
+  "dont": [
+    "Nest tabs inside tabs.",
+    "Put a form's required fields across several tabs; errors in a hidden tab are missed.",
+    "Hide a tab the user can't use; disable it and say why elsewhere, or leave it out for everyone."
+  ],
+  "accessibility": [
+    "WAI-ARIA tabs: one Tab stop for the list; Left/Right arrows, Home and End move between enabled tabs.",
+    "Automatic activation selects on arrow keys; manual moves focus and selects with Enter or Space.",
+    "The panel is focusable (Tab from the list reaches it) and is labelled by its tab."
+  ],
+  "related": [
+    "Sheet",
+    "Stepper",
+    "Sidebar"
+  ]
+}

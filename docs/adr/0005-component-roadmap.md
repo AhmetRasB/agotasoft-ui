@@ -15,7 +15,7 @@ Product-specific components (finance, e-invoice) stay in product repositories.
 |---|---|---|---|
 | 1 | ✅ **Form fields** (0.5, [RFC-0002](../rfcs/0002-form-fields.md)): `TextField`, `TextArea`, `Select` (native), `Checkbox`, `RadioGroup`, `Switch`, `FormField` (label, hint, error) | Every product needs them; biggest source of one-off UI today. | Native elements first; error text linked with `aria-describedby`; money and date inputs follow tr-TR formats. Unlocks a *form + confirm* recipe. |
 | 2 | ✅ **Toast** (0.6, [RFC-0003](../rfcs/0003-toast.md)): `ToastProvider`, `useToast` | Feedback after save; undo for destructive actions (ADR-0001 D14: 10 s countdown). | `role="status"`, pausable, one region per app. |
-| 3 | **Tabs** | Detail pages and settings. | WAI-ARIA tabs pattern, arrow keys. |
+| 3 | ✅ **Tabs** (0.7, [RFC-0004](../rfcs/0004-tabs.md)) | Detail pages and settings. | WAI-ARIA tabs pattern, arrow keys. |
 | 4 | **DataTable rows by keyboard, selection** | Rows are mouse-only today (a11y gap). | Focusable rows, Enter opens, checkbox selection with a bulk-action bar. |
 | 5 | **Combobox** | Customer, product and account pickers with Turkish search. | Reuses the collator/searchKey from `CommandPalette`; async loading. |
 | 6 | **DatePicker / date range** | Reports and filters. | `05.12.2026` input with typing; range presets (this month, last month, quarter). |
