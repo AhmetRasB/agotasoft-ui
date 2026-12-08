@@ -10,6 +10,7 @@ export const Shapes = {
           <Skeleton className="h-3.5 w-24" label={i === 0} />
           <Skeleton className="h-8 w-36" />
           <Skeleton lines={2} />
+          <Skeleton />
         </div>
       ))}
     </div>

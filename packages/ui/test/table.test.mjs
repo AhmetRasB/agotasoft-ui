@@ -86,3 +86,13 @@ test('DataTable loading: aria-busy, placeholder rows, one status, no empty text 
   assert.match(renderToStaticMarkup(h(Skeleton, { lines: 3 })), /^<span aria-hidden="true"[^>]*>(<span[^>]*><\/span>){3}<\/span>$/);
   assert.doesNotMatch(renderToStaticMarkup(h(Skeleton)), /status/);
 });
+
+test('Skeleton: a given className replaces the default size (cn does not merge classes)', async () => {
+  const { createElement: h } = await import('react');
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  const { Skeleton } = await import('../dist/Skeleton.js');
+  const sized = renderToStaticMarkup(h(Skeleton, { className: 'h-8 w-40' }));
+  assert.match(sized, /h-8 w-40/);
+  assert.doesNotMatch(sized, /h-3\.5|w-full/);
+  assert.match(renderToStaticMarkup(h(Skeleton)), /h-3\.5 w-full/);
+});
