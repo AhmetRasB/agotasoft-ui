@@ -21,7 +21,7 @@
   ],
   "dont": [
     "Sum amounts on the client for anything legally relevant; totals are for display.",
-    "Put destructive bulk actions in the bar without a confirmation; use the ConfirmAction recipe."
+    "Put destructive bulk actions in the bar without a confirmation; ask with ConfirmDialog."
   ],
   "accessibility": [
     "Sortable headers are buttons with `aria-sort`; the caption is the table's accessible name.",

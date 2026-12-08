@@ -20,7 +20,7 @@
   ],
   "dont": [
     "Put the only way to reach something in a toast; it disappears.",
-    "Ask a question or require a decision; use a dialog or `ConfirmAction` recipe.",
+    "Ask a question or require a decision; use ConfirmDialog.",
     "Show more than one toast per action."
   ],
   "accessibility": [

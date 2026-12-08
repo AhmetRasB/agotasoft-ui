@@ -18,6 +18,10 @@ export interface Messages {
   noResults: string;
   /** Combobox while options load. */
   loading: string;
+  /** ConfirmDialog cancel button. */
+  cancel: string;
+  /** ConfirmDialog type-to-confirm label; `{text}` is replaced. */
+  typeToConfirm: string;
   /** DatePicker empty field. */
   datePlaceholder: string;
   /** DatePicker calendar button and month navigation. */
@@ -58,6 +62,8 @@ export const tr: Messages = {
   commandPlaceholder: 'Komut ya da sayfa ara…',
   noResults: 'Sonuç yok',
   loading: 'Yükleniyor…',
+  cancel: 'Vazgeç',
+  typeToConfirm: 'Onaylamak için {text} yazın',
   datePlaceholder: 'GG.AA.YYYY',
   openCalendar: 'Takvimi aç',
   previousMonth: 'Önceki ay',
@@ -88,6 +94,8 @@ export const en: Messages = {
   commandPlaceholder: 'Search commands or pages…',
   noResults: 'No results',
   loading: 'Loading…',
+  cancel: 'Cancel',
+  typeToConfirm: 'Type {text} to confirm',
   datePlaceholder: 'MM/DD/YYYY',
   openCalendar: 'Open calendar',
   previousMonth: 'Previous month',

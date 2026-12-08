@@ -14,7 +14,7 @@
   "do": [
     "One `primary` per form or panel; the rest `secondary` or `ghost`.",
     "Short imperative labels: \"Onayla\", \"Kaydet\", \"Faturayı kes\".",
-    "`destructive` for irreversible actions, and confirm them in a Sheet."
+    "`destructive` for irreversible actions, and confirm them with ConfirmDialog."
   ],
   "dont": [
     "Two primary buttons side by side.",

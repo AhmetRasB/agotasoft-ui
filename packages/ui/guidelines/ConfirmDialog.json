@@ -1,0 +1,37 @@
+{
+  "name": "ConfirmDialog",
+  "status": "alpha",
+  "category": "Overlays",
+  "summary": "Asks before a destructive or hard-to-undo action: a question, the consequences, and a button that names the action. Native modal dialog.",
+  "whenToUse": [
+    "Deleting records, closing a period, cancelling a sent e-invoice, bulk actions that change many records.",
+    "Actions whose effect the user should review first (amounts, counts) — put them in `children`."
+  ],
+  "whenNotToUse": [
+    "Actions that can be undone: do them and offer undo in a toast instead.",
+    "Collecting more than a confirmation: use a Sheet with a form.",
+    "Routine saves: no confirmation at all."
+  ],
+  "do": [
+    "Write the title as a question naming the object: \"FŞ-2026-0142 silinsin mi?\".",
+    "Name the action on the button (\"Faturayı sil\"), never \"Evet\" or \"Tamam\".",
+    "Return a promise from `onConfirm` for server calls; show the API message in `error` if it fails.",
+    "Use `requireText` (the document number) only for irreversible actions on important records."
+  ],
+  "dont": [
+    "Use `window.confirm`.",
+    "Stack a ConfirmDialog on top of another dialog's confirm; one question at a time.",
+    "Use `tone=\"default\"` for destructive actions."
+  ],
+  "accessibility": [
+    "Native modal `<dialog>` with role alertdialog: focus is trapped, the page is inert, Escape cancels.",
+    "Focus starts on Vazgeç (or the type-to-confirm field), so Enter never confirms by accident; focus returns to the opener on close.",
+    "The title and description are its name and description; an `error` is announced (role alert).",
+    "While a returned promise is pending, both buttons are disabled, the confirm button is `aria-busy` and Escape does nothing."
+  ],
+  "related": [
+    "Button",
+    "Sheet",
+    "ToastProvider"
+  ]
+}

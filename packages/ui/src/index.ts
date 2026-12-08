@@ -38,6 +38,8 @@ export { Checkbox, Switch } from './Checkbox.js';
 export type { CheckboxProps, SwitchProps } from './Checkbox.js';
 export { RadioGroup } from './RadioGroup.js';
 export type { RadioGroupProps, RadioOption } from './RadioGroup.js';
+export { ConfirmDialog } from './ConfirmDialog.js';
+export type { ConfirmDialogProps } from './ConfirmDialog.js';
 export { DatePicker } from './DatePicker.js';
 export type { DatePickerProps } from './DatePicker.js';
 export { DateRangePicker } from './DateRangePicker.js';

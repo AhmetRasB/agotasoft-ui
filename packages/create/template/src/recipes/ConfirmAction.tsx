@@ -1,7 +1,8 @@
-import { Banner, Button, Code, Money, Sheet, Stepper } from '@agotasoft/ui';
+import { Banner, Button, Code, ConfirmDialog, Money, Stepper } from '@agotasoft/ui';
 import { useState } from 'react';
 
-// Recipe: review and confirm an irreversible action. Summary first, consequences in a banner, destructive action last.
+// Recipe: review and confirm an irreversible action. ConfirmDialog asks a question, shows the summary and consequences,
+// and names the action on its button. Focus starts on "Vazgeç".
 export function ConfirmAction({ onConfirm }: { onConfirm?: () => void }) {
   const [open, setOpen] = useState(false);
   const [done, setDone] = useState(false);
@@ -29,47 +30,30 @@ export function ConfirmAction({ onConfirm }: { onConfirm?: () => void }) {
         </div>
       )}
 
-      <Sheet
+      <ConfirmDialog
         open={open}
         onOpenChange={setOpen}
         title="Kasım 2026 dönemi kapatılsın mı?"
-        footer={
-          <>
-            <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
-              Vazgeç
-            </Button>
-            <Button
-              type="button"
-              variant="destructive"
-              onClick={() => {
-                setOpen(false);
-                setDone(true);
-                onConfirm?.();
-              }}
-            >
-              Dönemi kapat
-            </Button>
-          </>
-        }
+        description="Kapalı döneme belge eklemek için dönemi yeniden açmak ve gerekçe yazmak gerekir."
+        confirmLabel="Dönemi kapat"
+        onConfirm={() => {
+          setDone(true);
+          onConfirm?.();
+        }}
       >
-        <div className="flex flex-col gap-4">
-          <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-body">
-            <dt className="text-muted-foreground">Yevmiye kaydı</dt>
-            <dd>412</dd>
-            <dt className="text-muted-foreground">KDV mahsup fişi</dt>
-            <dd>
-              <Code>KDV2026000000011</Code>
-            </dd>
-            <dt className="text-muted-foreground">Devreden KDV</dt>
-            <dd>
-              <Money value={18240.6} />
-            </dd>
-          </dl>
-          <Banner tone="danger" title="Geri alınamaz">
-            Kapalı döneme belge eklemek için dönemi yeniden açmak ve gerekçe yazmak gerekir.
-          </Banner>
-        </div>
-      </Sheet>
+        <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-body">
+          <dt className="text-muted-foreground">Yevmiye kaydı</dt>
+          <dd>412</dd>
+          <dt className="text-muted-foreground">KDV mahsup fişi</dt>
+          <dd>
+            <Code>KDV2026000000011</Code>
+          </dd>
+          <dt className="text-muted-foreground">Devreden KDV</dt>
+          <dd>
+            <Money value={18240.6} />
+          </dd>
+        </dl>
+      </ConfirmDialog>
     </section>
   );
 }
