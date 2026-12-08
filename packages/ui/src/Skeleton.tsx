@@ -2,7 +2,7 @@ import { cn } from './cn.js';
 import { useLocale } from './locale.js';
 
 export interface SkeletonProps {
-  /** Shape and size with classes, e.g. `h-8 w-40` or `size-10 rounded-full`. Default: one text line. */
+  /** Shape and size with classes, e.g. `h-8 w-40` or `size-10 rounded-full`; give both height and width. Default: one full-width text line. */
   className?: string;
   /** Text lines instead of one block; the last line is shorter. */
   lines?: number;
@@ -26,7 +26,7 @@ export function Skeleton({ className, lines, label }: SkeletonProps) {
       ))}
     </span>
   ) : (
-    <span aria-hidden className={cn(BAR, 'h-3.5 w-full', className)} />
+    <span aria-hidden className={cn(BAR, className ?? 'h-3.5 w-full')} />
   );
   if (!text) return shape;
   return (

@@ -213,7 +213,7 @@ export function DataTable<T>({
                 {selectable && <td className={cellBase} />}
                 {columns.map((c, i) => (
                   <td key={c.id} className={cn(cellBase, c.className)}>
-                    <Skeleton className={isNumeric(c.type) ? 'ml-auto w-20' : 'w-3/4'} label={r === 0 && i === 0} />
+                    <Skeleton className={isNumeric(c.type) ? 'ml-auto h-3.5 w-20' : 'h-3.5 w-3/4'} label={r === 0 && i === 0} />
                   </td>
                 ))}
               </tr>
