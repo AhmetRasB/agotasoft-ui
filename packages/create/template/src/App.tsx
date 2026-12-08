@@ -1,4 +1,4 @@
-import { MobileTabBar, Sidebar, type SidebarSection, type TabBarItem } from '@agotasoft/ui';
+import { MobileTabBar, Sidebar, ToastProvider, type SidebarSection, type TabBarItem } from '@agotasoft/ui';
 import { CalendarCheck, FileText, LayoutDashboard, UserPlus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { ConfirmAction } from './recipes/ConfirmAction';
@@ -34,10 +34,12 @@ export function App() {
   const tabs: TabBarItem[] = ids.map((id) => ({ id, label: PAGES[id].label, href: `#/${id}`, icon: PAGES[id].icon }));
 
   return (
+    <ToastProvider regionClassName="max-md:bottom-[calc(4.5rem+env(safe-area-inset-bottom))]">
     <div className="flex min-h-dvh">
       <Sidebar className="hidden w-60 shrink-0 border-r border-border md:flex" header={<span className="px-3 text-section font-semibold">AgotaSoft</span>} sections={sections} activeId={page} />
       <main className="mx-auto w-full max-w-6xl flex-1 p-4 pb-24 md:p-8">{PAGES[page].page}</main>
       <MobileTabBar className="md:hidden" items={tabs} activeId={page} />
     </div>
+    </ToastProvider>
   );
 }

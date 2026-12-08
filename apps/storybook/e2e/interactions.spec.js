@@ -102,3 +102,27 @@ test('Recipe form: submit shows errors and focuses the first invalid field; vali
   await expect(page.getByText('Cari kaydedildi')).toBeVisible();
   await expect(page.getByRole('textbox', { name: 'Unvan' })).toHaveValue('');
 });
+
+test('Toast: undo runs and closes, Escape closes, timed toasts close and replace by id', async ({ page }) => {
+  await page.goto(story('feedback-toast--default'));
+  const region = page.getByRole('list', { name: 'Bildirimler' });
+  await expect(region).toHaveAttribute('aria-live', 'polite');
+  await page.getByRole('button', { name: 'Sil' }).click();
+  await expect(page.getByTestId('rows')).toHaveText('Kayıt: 0');
+  await expect(region.getByText('3 kayıt silindi')).toBeVisible();
+  await region.getByRole('button', { name: 'Geri al' }).click();
+  await expect(page.getByTestId('rows')).toHaveText('Kayıt: 3');
+  await expect(region.getByRole('listitem')).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Kaydet' }).click();
+  await region.getByRole('button', { name: 'Kapat' }).focus();
+  await page.keyboard.press('Escape');
+  await expect(region.getByRole('listitem')).toHaveCount(0);
+
+  const autosave = page.getByRole('button', { name: 'Otomatik kayıt' });
+  await autosave.click();
+  await autosave.click();
+  await expect(region.getByRole('listitem')).toHaveCount(1);
+  await page.mouse.move(0, 0);
+  await expect(region.getByRole('listitem')).toHaveCount(0, { timeout: 5000 });
+});

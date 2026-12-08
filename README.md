@@ -55,6 +55,7 @@ Density is chosen with `<html data-density="compact | default | comfortable">`.
 | `MobileTabBar` | beta | Bottom navigation for phones. |
 | `FormField`, `TextField`, `TextArea`, `Select` | alpha | Labelled form controls with hint, error and required state; height follows density. |
 | `Checkbox`, `Switch`, `RadioGroup` | alpha | Choices: submit-time yes/no, instant settings, one of a few. |
+| `ToastProvider`, `useToast` | alpha | Short confirmations after an action, with optional undo (10 s countdown). |
 | `LocaleProvider` | alpha | Locale and built-in labels for the whole app (Turkish by default, English built in). |
 | `Money`, `Code`, `formatMoney`, `formatDate`, … | beta | `₺1.234,56`, `−₺1.234,56`, `05.12.2026 14:32`, mono codes. |
 

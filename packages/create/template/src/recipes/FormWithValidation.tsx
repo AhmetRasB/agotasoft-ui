@@ -1,8 +1,8 @@
-import { Banner, Button, Checkbox, FormField, RadioGroup, Select, TextArea, TextField } from '@agotasoft/ui';
+import { Button, Checkbox, FormField, RadioGroup, Select, TextArea, TextField, useToast } from '@agotasoft/ui';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 
 // Recipe: a form with validation on submit. Errors appear only after the first submit, under each field,
-// and focus moves to the first invalid field. Replace `save` with your API call.
+// and focus moves to the first invalid field; success is a toast. Replace `save` with your API call.
 type Errors = Partial<Record<'title' | 'taxNo' | 'office' | 'email' | 'kind', string>>;
 
 const OFFICES = [
@@ -29,8 +29,8 @@ export function FormWithValidation({ save }: { save?: (data: FormData) => Promis
   const formRef = useRef<HTMLFormElement>(null);
   const [errors, setErrors] = useState<Errors>({});
   const [attempt, setAttempt] = useState(0);
-  const [saved, setSaved] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const toast = useToast();
 
   // After a failed submit, move focus to the first invalid field.
   useEffect(() => {
@@ -50,18 +50,13 @@ export function FormWithValidation({ save }: { save?: (data: FormData) => Promis
     setPending(true);
     await save?.(data);
     setPending(false);
-    setSaved(String(data.get('title')));
+    toast.show({ tone: 'success', title: 'Cari kaydedildi', description: `${String(data.get('title'))} cari listesine eklendi.` });
     form.reset();
   }
 
   return (
     <section className="flex max-w-xl flex-col gap-4">
       <h1 className="text-page font-semibold">Yeni cari</h1>
-      {saved && (
-        <Banner tone="success" title="Cari kaydedildi" onDismiss={() => setSaved(null)}>
-          {saved} cari listesine eklendi.
-        </Banner>
-      )}
       <form ref={formRef} noValidate onSubmit={onSubmit} className="flex flex-col gap-5 rounded-card border border-border bg-card p-5">
         <FormField label="Unvan" hint="Faturada görünen ad" error={errors.title} required>
           <TextField name="title" autoComplete="organization" />
