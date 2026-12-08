@@ -1,0 +1,36 @@
+{
+  "name": "Combobox",
+  "status": "alpha",
+  "category": "Forms",
+  "summary": "Searchable picker for long lists: customers, products, accounts. Turkish- and accent-insensitive search, local or from the server (`loadOptions`).",
+  "whenToUse": [
+    "Picking one record from dozens to thousands: cari, stok kartı, hesap planı.",
+    "Lists users search by code or tax number as much as by name: put those in `description` or `keywords`."
+  ],
+  "whenNotToUse": [
+    "Short fixed lists (up to ~15): use Select; it is native and works best on phones.",
+    "Several values: a multi-select is not supported yet.",
+    "Free text with suggestions: Combobox only accepts listed options."
+  ],
+  "do": [
+    "Wrap it in `FormField` like other controls; pass `name` to submit the value with a form.",
+    "Show the distinguishing detail in `description` (\"VKN 1234567890\", \"770.01\") when names repeat.",
+    "With `loadOptions`, include the currently selected option in `options` so its label shows before the first search.",
+    "Return at most ~50 options from the server; users type to narrow."
+  ],
+  "dont": [
+    "Load the whole customer table into `options`; above a few thousand rows use `loadOptions`.",
+    "Use it as a command menu; that is CommandPalette."
+  ],
+  "accessibility": [
+    "WAI-ARIA combobox with listbox popup: Down opens, Up/Down move, Enter selects, Escape closes and restores the selected label.",
+    "The active option is announced through `aria-activedescendant`; focus stays in the input.",
+    "Label, hint, error and required come from `FormField` like the native controls.",
+    "Leaving the field after clearing the text clears the value; leaving after typing without choosing keeps the previous value."
+  ],
+  "related": [
+    "Select",
+    "FormField",
+    "CommandPalette"
+  ]
+}

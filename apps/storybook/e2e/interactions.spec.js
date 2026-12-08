@@ -192,3 +192,47 @@ test('DataTable: rows by keyboard, Enter opens, Space and checkboxes select, bul
   await page.getByRole('button', { name: 'Seçimi kaldır' }).click();
   await expect(table.getByRole('checkbox', { checked: true })).toHaveCount(0);
 });
+
+test('Combobox: Turkish search, arrows and Enter select, Escape restores, emptied field clears', async ({ page }) => {
+  await page.goto(story('forms-combobox--default'));
+  const input = page.getByRole('combobox', { name: 'Cari' });
+  await expect(input).toHaveValue('Şimşek Gıda A.Ş.');
+  await expect(input).toHaveAccessibleDescription('Unvan ya da vergi no');
+  await input.click();
+  await expect(page.getByRole('listbox')).toBeVisible();
+  await input.fill('cinar');
+  await expect(page.getByRole('option')).toHaveCount(1);
+  await input.press('Enter');
+  await expect(input).toHaveValue('Çınar Yapı Ltd.');
+  await expect(page.getByTestId('value')).toHaveText('Değer: c1');
+  await expect(page.getByRole('listbox')).toBeHidden();
+
+  await input.fill('4444');
+  await expect(page.getByRole('option', { selected: true })).toContainText('İpek Tekstil');
+  await input.press('Escape');
+  await expect(input).toHaveValue('Çınar Yapı Ltd.');
+
+  await input.fill(''); // typing opens the list on the first option
+  await input.press('ArrowDown');
+  await expect(page.getByRole('option', { selected: true })).toContainText('Şimşek');
+  await input.press('ArrowUp');
+  await expect(page.getByRole('option', { selected: true })).toContainText('Çınar');
+  await page.getByRole('option', { name: /Ilgaz/ }).click();
+  await expect(page.getByTestId('value')).toHaveText('Değer: c3');
+  await expect(input).toBeFocused();
+
+  await input.fill('');
+  await input.press('Tab'); // leave the field (the open list covers the text below)
+  await expect(page.getByTestId('value')).toHaveText('Değer: —');
+  await expect(page.locator('input[type=hidden][name=customer]')).toHaveValue('');
+});
+
+test('Combobox: server search shows results after typing', async ({ page }) => {
+  await page.goto(story('forms-combobox--server-search'));
+  const input = page.getByRole('combobox', { name: 'Cari (sunucu)' });
+  await expect(input).toHaveAttribute('aria-invalid', 'true');
+  await input.fill('ipek');
+  await expect(page.getByRole('option', { name: /İpek Tekstil/ })).toBeVisible();
+  await input.press('Enter');
+  await expect(input).toHaveValue('İpek Tekstil');
+});

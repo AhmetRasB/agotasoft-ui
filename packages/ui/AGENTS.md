@@ -5,7 +5,7 @@ Copy this file into a project that uses `@agotasoft/ui` (or reference it from yo
 ## Rules
 
 - Use a component from `@agotasoft/ui` whenever one exists. Do not write your own button, badge, table, side panel, command menu, navigation or form control.
-- Forms: wrap every TextField, TextArea and Select in `FormField` (label, hint, error, required). Checkbox, Switch and RadioGroup carry their own labels. Use Switch only for settings that apply immediately. On submit, focus the first invalid field.
+- Forms: wrap every TextField, TextArea, Select and Combobox in `FormField` (label, hint, error, required). Checkbox, Switch and RadioGroup carry their own labels. Use Select for short fixed lists, Combobox for long or searchable ones (customers, products, accounts). Use Switch only for settings that apply immediately. On submit, focus the first invalid field.
 - Feedback: confirm finished actions with a toast (`useToast().show`, one `ToastProvider` at the root); undo goes in its `action`. Errors and lasting state go in a `Banner` or next to the field, never only in a toast.
 - If nothing fits, compose existing components first. If you still need a new one, write it in the product and note it for an RFC in agotasoft-ui; do not copy the package's internals.
 - Colors come only from tokens: classes like `bg-primary`, `text-muted-foreground`, `border-border`, `bg-success-bg`. No hex, `rgb()`, `hsl()`, `oklch()` values, arbitrary colors (`bg-[#…]`) or default Tailwind palette classes (`bg-blue-500`).
