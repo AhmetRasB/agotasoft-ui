@@ -1,6 +1,6 @@
 {
   "name": "@agotasoft/ui",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "AgotaSoft React components (Tailwind 4, @agotasoft/tokens): Button, StatusChip, DataTable, Sidebar, KpiCard, Banner, Sheet, Stepper, CommandPalette, EmptyState, MobileTabBar, Turkish formatters.",
   "type": "module",
   "license": "MIT",

@@ -1,5 +1,11 @@
 # @agotasoft/ui
 
+## 0.3.0
+
+### Minor Changes
+
+- 2d1a749: Core components: StatusChip, DataTable (with `toCsv`, `sortRows`, `columnTotal`), Sidebar, KpiCard, Banner, Sheet, Stepper, CommandPalette, EmptyState, MobileTabBar, Money and Code, plus Turkish formatters (`formatMoney`, `formatNumber`, `formatPercent`, `formatDate`, `formatDateTime`, `searchKey`, `collator`). Button now sizes Lucide icons inside it. Adds `lucide-react` as a dependency.
+
 ## 0.2.0
 
 ### Minor Changes
