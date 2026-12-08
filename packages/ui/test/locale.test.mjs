@@ -84,3 +84,14 @@ test('Combobox: combobox + hidden listbox, FormField wiring, selected label and 
   const en = renderToStaticMarkup(h(LocaleProvider, { locale: 'en-US' }, h(Combobox, { options: [] })));
   assert.match(en, /No results/);
 });
+
+test('ConfirmDialog: alertdialog named by title, cancel before confirm, type-to-confirm label', async () => {
+  const { ConfirmDialog } = await import('../dist/ConfirmDialog.js');
+  const base = { open: true, onOpenChange: () => {}, onConfirm: () => {}, title: 'Silinsin mi?', description: 'Geri alınamaz.', confirmLabel: 'Sil' };
+  const html = renderToStaticMarkup(h(ConfirmDialog, { ...base, requireText: 'FŞ-1' }));
+  assert.match(html, /<dialog role="alertdialog" aria-labelledby="([^"]+)" aria-describedby="([^"]+)"[\s\S]*id="\1"[^>]*>Silinsin mi\?/);
+  assert.match(html, />Onaylamak için FŞ-1 yazın</);
+  assert.match(html, />Vazgeç<\/button><button type="submit"[^>]*disabled=""[^>]*>Sil</);
+  const en = renderToStaticMarkup(h(LocaleProvider, { locale: 'en-US' }, h(ConfirmDialog, base)));
+  assert.match(en, />Cancel</);
+});

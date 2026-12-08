@@ -285,3 +285,35 @@ test('DateRangePicker: presets set both ends; end cannot be before start', async
   await end.press('Enter');
   await expect(end).toHaveValue(`31.12.${year}`);
 });
+
+test('ConfirmDialog: focus on cancel, Escape cancels, pending then closes, type-to-confirm, server error keeps it open', async ({ page }) => {
+  await page.goto(story('overlays-confirmdialog--default'));
+  const dialog = page.getByRole('alertdialog', { name: 'FŞ-2026-0142 silinsin mi?' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toHaveAccessibleDescription('Silinen fatura geri getirilemez.');
+  await expect(dialog.getByRole('button', { name: 'Vazgeç' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  const opener = page.getByRole('button', { name: 'Faturayı sil' });
+  await opener.click();
+  const confirm = dialog.getByRole('button', { name: 'Faturayı sil' });
+  await confirm.click();
+  await expect(confirm).toBeDisabled();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByTestId('result')).toHaveText('Silindi');
+  await expect(opener).toBeFocused();
+
+  await page.goto(story('overlays-confirmdialog--type-to-confirm'));
+  const field = page.getByRole('textbox', { name: 'Onaylamak için FŞ-2026-0142 yazın' });
+  await expect(field).toBeFocused();
+  await expect(page.getByRole('alertdialog').getByRole('button', { name: 'Faturayı sil' })).toBeDisabled();
+  await field.fill('fş-2026-0142');
+  await field.press('Enter');
+  await expect(page.getByTestId('result')).toHaveText('Silindi');
+
+  await page.goto(story('overlays-confirmdialog--server-error'));
+  await page.getByRole('button', { name: 'Faturayı sil' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Faturayı sil' }).click();
+  await expect(page.getByRole('alertdialog').getByRole('alert')).toHaveText(/e-Arşiv portalına gönderilmiş/);
+  await expect(page.getByRole('alertdialog')).toBeVisible();
+});
