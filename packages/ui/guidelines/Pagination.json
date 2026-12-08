@@ -1,0 +1,31 @@
+{
+  "name": "Pagination",
+  "status": "alpha",
+  "category": "Navigation",
+  "summary": "Page navigation for server-side lists: \"312 kayıttan 26–50\", page numbers with gaps, previous/next and an optional page-size select.",
+  "whenToUse": [
+    "Lists the server returns page by page: invoices, transactions, audit logs.",
+    "Under a DataTable whose rows come from a paged API."
+  ],
+  "whenNotToUse": [
+    "Lists that fit on one screen or are loaded whole: let DataTable show them all.",
+    "Feeds that only grow at the end (activity, notifications): a \"Daha fazla göster\" button is simpler."
+  ],
+  "do": [
+    "Keep `page` and `pageSize` in the URL so reload and back keep the place.",
+    "Go back to page 1 when filters or page size change.",
+    "Keep DataTable sorting on the server for paged lists; client sorting only sorts the current page."
+  ],
+  "dont": [
+    "Show it when there is a single page and no page-size choice.",
+    "Change the page without moving focus or scrolling to the top of the list."
+  ],
+  "accessibility": [
+    "A `nav` landmark named \"Sayfalama\"; the current page button has `aria-current=\"page\"`.",
+    "Page buttons are named \"Sayfa 3\"; previous/next are disabled at the ends.",
+    "On narrow screens page numbers are replaced by \"Sayfa 3 / 13\"."
+  ],
+  "related": [
+    "DataTable"
+  ]
+}

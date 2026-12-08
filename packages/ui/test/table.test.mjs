@@ -61,3 +61,12 @@ test('DataTable selection: named checkboxes, mixed header, live bulk bar, one ro
   const plain = renderToStaticMarkup(h(DataTable, { caption: 'T', columns: cols, rows, rowId: (r) => r.no }));
   assert.doesNotMatch(plain, /tabindex|checkbox|aria-live/);
 });
+
+test('pageItems: first, last, neighbours and gaps', async () => {
+  const { pageItems } = await import('../dist/Pagination.js');
+  assert.deepEqual(pageItems(1, 5), [1, 2, 3, 4, 5]);
+  assert.deepEqual(pageItems(1, 20), [1, 2, 3, 4, 5, '…', 20]);
+  assert.deepEqual(pageItems(10, 20), [1, '…', 9, 10, 11, '…', 20]);
+  assert.deepEqual(pageItems(20, 20), [1, '…', 16, 17, 18, 19, 20]);
+  assert.deepEqual(pageItems(4, 8), [1, 2, 3, 4, 5, '…', 8]);
+});

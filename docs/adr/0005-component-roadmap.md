@@ -20,7 +20,7 @@ Product-specific components (finance, e-invoice) stay in product repositories.
 | 5 | ✅ **Combobox** (0.9, [RFC-0006](../rfcs/0006-combobox.md)) | Customer, product and account pickers with Turkish search. | Reuses the collator/searchKey from `CommandPalette`; async loading. |
 | 6 | ✅ **DatePicker / date range** (0.9, [RFC-0007](../rfcs/0007-datepicker.md)): `DatePicker`, `DateRangePicker` | Reports and filters. | `05.12.2026` input with typing; range presets (this month, last month, quarter). |
 | 7 | ✅ **ConfirmDialog** (0.9, [RFC-0008](../rfcs/0008-confirm-dialog.md)) | Destructive confirms are hand-built in a Sheet today. | Built on the native `<dialog>` like `Sheet`. |
-| 8 | **Pagination** | Server-side lists. | Page size, total count, Turkish labels. |
+| 8 | ✅ **Pagination** (0.9, [RFC-0009](../rfcs/0009-pagination.md)) | Server-side lists. | Page size, total count, Turkish labels. |
 | 9 | **Tooltip** | Icon-only buttons and truncated cells. | Never the only place for essential information. |
 | 10 | **Skeleton** | Loading states without layout jump. | Respects `prefers-reduced-motion`. |
 | 11 | **FileUpload** | Document attachments, e-invoice XML import. | Drag and drop plus a real button; progress and error per file. |

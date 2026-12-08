@@ -317,3 +317,19 @@ test('ConfirmDialog: focus on cancel, Escape cancels, pending then closes, type-
   await expect(page.getByRole('alertdialog').getByRole('alert')).toHaveText(/e-Arşiv portalına gönderilmiş/);
   await expect(page.getByRole('alertdialog')).toBeVisible();
 });
+
+test('Pagination: range text, current page, gaps, previous/next, page size resets to page 1', async ({ page }) => {
+  await page.goto(story('navigation-pagination--default'));
+  const nav = page.getByRole('navigation', { name: 'Sayfalama' });
+  await expect(nav).toContainText('1.312 kayıttan 101–125');
+  await expect(nav.getByRole('button', { name: 'Sayfa 5', exact: true })).toHaveAttribute('aria-current', 'page');
+  await expect(nav.getByRole('button', { name: /^Sayfa \d/ })).toHaveText(['1', '4', '5', '6', '53']);
+  await nav.getByRole('button', { name: 'Sonraki sayfa' }).click();
+  await expect(page.getByTestId('state')).toHaveText('page 6, size 25');
+  await nav.getByRole('button', { name: 'Sayfa 53' }).click();
+  await expect(nav.getByRole('button', { name: 'Sonraki sayfa' })).toBeDisabled();
+  await expect(nav).toContainText('1.312 kayıttan 1.301–1.312');
+  await nav.getByRole('combobox', { name: 'Sayfa başına' }).selectOption('100');
+  await expect(page.getByTestId('state')).toHaveText('page 1, size 100');
+  await expect(nav.getByRole('button', { name: 'Önceki sayfa' })).toBeDisabled();
+});
