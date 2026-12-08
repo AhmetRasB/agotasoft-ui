@@ -22,6 +22,15 @@ test('CommandPalette: Turkish-insensitive search, arrows and Enter run a command
   await expect(page.getByRole('dialog')).toBeHidden();
 });
 
+test('CommandPalette: a scrollable list is not a Tab stop', async ({ page }) => {
+  await page.goto(story('core-commandpalette--open'));
+  const list = page.getByRole('listbox');
+  await list.evaluate((el) => { el.style.maxHeight = '60px'; }); // force overflow with the story's five commands
+  await expect.poll(() => list.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+  await page.getByRole('combobox').press('Tab');
+  await expect(list).not.toBeFocused();
+});
+
 test('Sheet: Escape closes and focus returns to the opener', async ({ page }) => {
   await page.goto(story('core-sheet--open'));
   const dialog = page.getByRole('dialog', { name: 'FŞ-2026-0142' });
