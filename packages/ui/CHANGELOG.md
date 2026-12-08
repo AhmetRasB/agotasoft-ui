@@ -1,5 +1,18 @@
 # @agotasoft/ui
 
+## 0.6.0
+
+### Minor Changes
+
+- d292d09: **Added**
+  - `ToastProvider` and `useToast`: new component (alpha). Short confirmations with optional undo; one polite live region per app. See RFC-0003.
+  - `Messages`: new `notifications` label (`Bildirimler` / `Notifications`). Code that builds a complete `Messages` object must add it.
+  - Starter: `App` wraps in `ToastProvider`; the "Yeni cari" recipe confirms with a toast.
+
+### Patch Changes
+
+- @agotasoft/tokens@0.6.0
+
 ## 0.5.0
 
 ### Minor Changes
