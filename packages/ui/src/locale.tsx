@@ -1,0 +1,79 @@
+import { createContext, useContext, useMemo, type ReactNode } from 'react';
+
+/** Every built-in label in the package. Override any of them with `LocaleProvider messages` or a component prop. */
+export interface Messages {
+  /** Close buttons (Sheet, Banner). */
+  close: string;
+  /** DataTable totals row. */
+  total: string;
+  /** DataTable without rows. */
+  noRecords: string;
+  /** CommandPalette accessible name. */
+  commandMenu: string;
+  /** CommandPalette search field. */
+  commandPlaceholder: string;
+  /** CommandPalette without matches. */
+  noResults: string;
+  /** Select empty first option. */
+  selectPlaceholder: string;
+  /** Visually hidden prefix of error text, read before the message. */
+  error: string;
+}
+
+/** Built-in Turkish labels (the default). */
+export const tr: Messages = {
+  close: 'Kapat',
+  total: 'Toplam',
+  noRecords: 'Kayıt yok',
+  commandMenu: 'Komut menüsü',
+  commandPlaceholder: 'Komut ya da sayfa ara…',
+  noResults: 'Sonuç yok',
+  selectPlaceholder: 'Seçin',
+  error: 'Hata',
+};
+
+/** Built-in English labels; the base for every locale whose language is not Turkish. */
+export const en: Messages = {
+  close: 'Close',
+  total: 'Total',
+  noRecords: 'No records',
+  commandMenu: 'Command menu',
+  commandPlaceholder: 'Search commands or pages…',
+  noResults: 'No results',
+  selectPlaceholder: 'Select',
+  error: 'Error',
+};
+
+export const DEFAULT_LOCALE = 'tr-TR';
+
+export interface LocaleValue {
+  /** BCP 47 tag used by formatters and sorting, e.g. `tr-TR`, `en-US`. */
+  locale: string;
+  messages: Messages;
+}
+
+const LocaleContext = createContext<LocaleValue>({ locale: DEFAULT_LOCALE, messages: tr });
+
+/** The built-in label set for a locale: Turkish for `tr`, English for everything else. */
+export function messagesFor(locale: string): Messages {
+  return locale.toLowerCase().split('-')[0] === 'tr' ? tr : en;
+}
+
+export interface LocaleProviderProps {
+  /** BCP 47 tag. Default `tr-TR`. Keep `<html lang>` in sync with it. */
+  locale?: string;
+  /** Overrides for built-in labels, e.g. from i18next: `{ close: t('Kapat') }`. */
+  messages?: Partial<Messages>;
+  children?: ReactNode;
+}
+
+/** Sets the locale and built-in labels for every component below it. Without it: Turkish labels, `tr-TR` formats. */
+export function LocaleProvider({ locale = DEFAULT_LOCALE, messages, children }: LocaleProviderProps) {
+  const value = useMemo<LocaleValue>(() => ({ locale, messages: { ...messagesFor(locale), ...messages } }), [locale, messages]);
+  return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;
+}
+
+/** Current locale and labels, for product components that want the same strings as the package. */
+export function useLocale(): LocaleValue {
+  return useContext(LocaleContext);
+}

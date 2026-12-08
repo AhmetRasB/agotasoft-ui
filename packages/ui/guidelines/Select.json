@@ -1,0 +1,27 @@
+{
+  "name": "Select",
+  "status": "alpha",
+  "category": "Forms",
+  "summary": "Native select for short fixed lists; optional empty first option.",
+  "whenToUse": [
+    "One choice from a fixed list of about 4–15 options (tax office group, unit, currency)."
+  ],
+  "whenNotToUse": [
+    "2–5 options that fit on screen: RadioGroup shows them all.",
+    "Long or searchable lists (customers, products): Combobox (planned)."
+  ],
+  "do": [
+    "Use `placeholder` with `required` so the user has to choose consciously.",
+    "Order options by frequency or alphabetically with `collator`."
+  ],
+  "dont": [
+    "Use a select for yes/no: Checkbox or Switch."
+  ],
+  "accessibility": [
+    "Native `<select>`: keyboard, type-ahead and the mobile picker work as the platform expects."
+  ],
+  "related": [
+    "FormField",
+    "RadioGroup"
+  ]
+}

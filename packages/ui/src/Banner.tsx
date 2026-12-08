@@ -1,6 +1,7 @@
 import type { HTMLAttributes, ReactNode } from 'react';
 import { CircleCheck, CircleX, Info, Sparkles, TriangleAlert, X } from 'lucide-react';
 import { cn } from './cn.js';
+import { useLocale } from './locale.js';
 
 export type BannerTone = 'info' | 'success' | 'warning' | 'danger' | 'ai';
 
@@ -27,12 +28,13 @@ export interface BannerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title
   actions?: ReactNode;
   /** Shows a close button. */
   onDismiss?: () => void;
-  /** Accessible name of the close button. Default `Kapat`. */
+  /** Accessible name of the close button. Default from `LocaleProvider` (`Kapat`). */
   dismissLabel?: string;
 }
 
 /** Inline message. warning and danger are announced immediately (role="alert"), others politely (role="status"). */
-export function Banner({ tone = 'info', title, actions, onDismiss, dismissLabel = 'Kapat', className, children, ...props }: BannerProps) {
+export function Banner({ tone = 'info', title, actions, onDismiss, dismissLabel, className, children, ...props }: BannerProps) {
+  const { messages } = useLocale();
   const Icon = ICON[tone];
   return (
     <div
@@ -50,7 +52,7 @@ export function Banner({ tone = 'info', title, actions, onDismiss, dismissLabel 
         <button
           type="button"
           onClick={onDismiss}
-          aria-label={dismissLabel}
+          aria-label={dismissLabel ?? messages.close}
           className="-m-1 flex size-6 shrink-0 items-center justify-center rounded-control text-muted-foreground hover:bg-foreground/5 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
         >
           <X aria-hidden className="size-4" strokeWidth={1.5} />

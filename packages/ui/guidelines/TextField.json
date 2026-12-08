@@ -1,0 +1,30 @@
+{
+  "name": "TextField",
+  "status": "alpha",
+  "category": "Forms",
+  "summary": "Single-line text input with optional leading/trailing icon or unit; height follows density.",
+  "whenToUse": [
+    "Names, codes, numbers, amounts, e-mail, phone.",
+    "A search box (with a Search icon in `leading` and an `aria-label`)."
+  ],
+  "whenNotToUse": [
+    "Multi-line text: TextArea.",
+    "Picking from a fixed list: Select or RadioGroup."
+  ],
+  "do": [
+    "Set `type`, `inputMode` and `autoComplete` so mobile keyboards and autofill help (`inputMode=\"decimal\"` for amounts, `\"numeric\"` for tax numbers).",
+    "Put units in the label too (\"Tutar (₺)\"); `leading`/`trailing` are decorative."
+  ],
+  "dont": [
+    "Format amounts while the user types; format on blur or display.",
+    "Disable paste."
+  ],
+  "accessibility": [
+    "Inside FormField it gets its label, description and invalid state automatically; outside, give it `aria-label`.",
+    "`leading` and `trailing` are hidden from screen readers."
+  ],
+  "related": [
+    "FormField",
+    "TextArea"
+  ]
+}

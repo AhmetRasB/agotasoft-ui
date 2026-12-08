@@ -13,4 +13,5 @@ An RFC is required before:
 
 | RFC | Title | Status |
 |---|---|---|
-| — | none yet | — |
+| [0001](0001-locale-provider.md) | LocaleProvider and locale-aware formatters | Implemented |
+| [0002](0002-form-fields.md) | Form fields | Implemented |

@@ -1,0 +1,31 @@
+{
+  "name": "LocaleProvider",
+  "status": "alpha",
+  "category": "Foundations",
+  "summary": "Sets the locale and built-in labels for every component below it. Without it: Turkish labels and `tr-TR` formats.",
+  "whenToUse": [
+    "Products that ship more than one language (e.g. Turkish and English).",
+    "Feeding built-in labels from i18next or another translation source."
+  ],
+  "whenNotToUse": [
+    "Turkish-only products: the defaults already are Turkish; no provider needed.",
+    "Changing one label on one screen: pass the component's label prop instead."
+  ],
+  "do": [
+    "Put one provider at the app root and keep `<html lang>` in sync with `locale`.",
+    "Pass translated labels as `messages`, e.g. `{ close: t('Kapat') }`.",
+    "Use `useLocale()` in product components to format with the same locale."
+  ],
+  "dont": [
+    "Change the currency through the locale: currency is data; pass `currency` to Money.",
+    "Nest providers to translate parts of a page."
+  ],
+  "accessibility": [
+    "Screen readers pick pronunciation from `<html lang>`; update it when the locale changes."
+  ],
+  "related": [
+    "Money",
+    "DataTable",
+    "FormField"
+  ]
+}

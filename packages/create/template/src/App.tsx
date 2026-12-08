@@ -1,15 +1,17 @@
 import { MobileTabBar, Sidebar, type SidebarSection, type TabBarItem } from '@agotasoft/ui';
-import { CalendarCheck, FileText, LayoutDashboard } from 'lucide-react';
+import { CalendarCheck, FileText, LayoutDashboard, UserPlus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { ConfirmAction } from './recipes/ConfirmAction';
 import { Dashboard } from './recipes/Dashboard';
+import { FormWithValidation } from './recipes/FormWithValidation';
 import { ListWithDetail } from './recipes/ListWithDetail';
 
-// Starter shell: Sidebar on desktop, MobileTabBar on phones, three recipe pages.
+// Starter shell: Sidebar on desktop, MobileTabBar on phones, four recipe pages.
 // Keep the pages you need, delete the rest. With a router, pass its link through renderLink instead of the hash links below.
 const PAGES = {
   pano: { label: 'Pano', icon: <LayoutDashboard />, page: <Dashboard /> },
   faturalar: { label: 'Faturalar', icon: <FileText />, page: <ListWithDetail /> },
+  cari: { label: 'Yeni cari', icon: <UserPlus />, page: <FormWithValidation /> },
   kapanis: { label: 'Ay sonu', icon: <CalendarCheck />, page: <ConfirmAction /> },
 } as const;
 type PageId = keyof typeof PAGES;
