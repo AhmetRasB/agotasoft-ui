@@ -1,5 +1,16 @@
 # @agotasoft/ui
 
+## 0.7.0
+
+### Minor Changes
+
+- 95d2ba5: **Added**
+  - `Tabs`: new component (alpha). In-page sections with the WAI-ARIA tabs pattern; automatic or manual activation. See RFC-0004.
+
+### Patch Changes
+
+- @agotasoft/tokens@0.7.0
+
 ## 0.6.0
 
 ### Minor Changes
