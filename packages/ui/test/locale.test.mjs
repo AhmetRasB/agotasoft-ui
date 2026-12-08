@@ -80,7 +80,7 @@ test('Combobox: combobox + hidden listbox, FormField wiring, selected label and 
   assert.match(html, /aria-invalid="true"/);
   assert.match(html, /required=""/);
   assert.match(html, /<input type="hidden" name="cari" value="c2"\/>/);
-  assert.match(html, /role="listbox" hidden=""/);
+  assert.match(html, /role="listbox"[^>]*tabindex="-1" hidden=""/);
   const en = renderToStaticMarkup(h(LocaleProvider, { locale: 'en-US' }, h(Combobox, { options: [] })));
   assert.match(en, /No results/);
 });
