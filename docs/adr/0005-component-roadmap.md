@@ -23,7 +23,7 @@ Product-specific components (finance, e-invoice) stay in product repositories.
 | 8 | ✅ **Pagination** (0.9, [RFC-0009](../rfcs/0009-pagination.md)) | Server-side lists. | Page size, total count, Turkish labels. |
 | 9 | ✅ **Tooltip** (0.9, [RFC-0010](../rfcs/0010-tooltip.md)) | Icon-only buttons and truncated cells. | Never the only place for essential information. |
 | 10 | ✅ **Skeleton** (0.9, [RFC-0011](../rfcs/0011-skeleton.md)), plus `DataTable loading` | Loading states without layout jump. | Respects `prefers-reduced-motion`. |
-| 11 | **FileUpload** | Document attachments, e-invoice XML import. | Drag and drop plus a real button; progress and error per file. |
+| 11 | ✅ **FileUpload** (0.9, [RFC-0012](../rfcs/0012-file-upload.md)) | Document attachments, e-invoice XML import. | Drag and drop plus a real button; progress and error per file. |
 
 Each lands as `alpha`, moves to `beta` once docs, tests and an example are complete, and to `stable` after use in two products (ADR-0003).
 

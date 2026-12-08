@@ -40,6 +40,8 @@ export { RadioGroup } from './RadioGroup.js';
 export type { RadioGroupProps, RadioOption } from './RadioGroup.js';
 export { ConfirmDialog } from './ConfirmDialog.js';
 export type { ConfirmDialogProps } from './ConfirmDialog.js';
+export { FileUpload, formatBytes } from './FileUpload.js';
+export type { FileUploadProps, UploadItem } from './FileUpload.js';
 export { Skeleton } from './Skeleton.js';
 export type { SkeletonProps } from './Skeleton.js';
 export { Tooltip } from './Tooltip.js';

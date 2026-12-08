@@ -354,3 +354,22 @@ test('Tooltip: focus shows at once, Escape hides, hover shows after delay and st
   await page.mouse.move(600, 400);
   await expect(exportTip).toBeHidden();
 });
+
+test('FileUpload: button picks files, type and size are checked, list shows progress, errors and remove', async ({ page }) => {
+  await page.goto(story('forms-fileupload--default'));
+  const input = page.getByLabel('e-Fatura XML');
+  await expect(page.getByRole('progressbar', { name: 'FŞ-2026-0143.xml' })).toHaveAttribute('aria-valuenow', '42');
+  await expect(page.getByText('UBL şemasına uymuyor')).toBeVisible();
+  await input.setInputFiles([
+    { name: 'yeni.xml', mimeType: 'application/xml', buffer: Buffer.from('<Invoice/>') },
+    { name: 'resim.png', mimeType: 'image/png', buffer: Buffer.from('x') },
+    { name: 'buyuk.xml', mimeType: 'application/xml', buffer: Buffer.alloc(3 * 1024 * 1024) },
+  ]);
+  await expect(page.getByRole('alert')).toContainText('resim.png: bu dosya türü kabul edilmiyor');
+  await expect(page.getByRole('alert')).toContainText('buyuk.xml: 2,0 MB sınırını aşıyor');
+  await expect(page.getByText('yeni.xml')).toBeVisible();
+  await page.getByRole('button', { name: 'Kaldır: FŞ-2026-0144.xml' }).click();
+  await expect(page.getByText('FŞ-2026-0144.xml')).toHaveCount(0);
+  await input.focus();
+  await expect(input).toBeFocused();
+});
