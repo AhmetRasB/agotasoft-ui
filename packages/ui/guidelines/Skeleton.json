@@ -1,0 +1,32 @@
+{
+  "name": "Skeleton",
+  "status": "alpha",
+  "category": "Feedback",
+  "summary": "Placeholder in the shape of content that is loading, so the layout does not jump. For tables use `DataTable loading`.",
+  "whenToUse": [
+    "First load of cards, KPI rows, detail panels and lists whose shape is known.",
+    "Reloading one region while the rest of the page stays usable."
+  ],
+  "whenNotToUse": [
+    "Actions in progress (saving, sending): disable the button and show progress there.",
+    "Loads under ~300 ms: show nothing, or the skeleton flashes.",
+    "Tables: use `DataTable loading`, which keeps the header and column widths."
+  ],
+  "do": [
+    "Match the real layout: same heights and widths as the content that replaces it.",
+    "Set `label` on one skeleton per region so screen readers hear \"Yükleniyor…\" once."
+  ],
+  "dont": [
+    "Animate anything else while loading; the pulse is enough and stops with reduced motion.",
+    "Leave skeletons on screen after an error; show the error instead."
+  ],
+  "accessibility": [
+    "Shapes are `aria-hidden`; `label` adds one visually hidden status text.",
+    "The pulse animation is off with `prefers-reduced-motion` (ADR-0001 D14)."
+  ],
+  "related": [
+    "DataTable",
+    "KpiCard",
+    "EmptyState"
+  ]
+}

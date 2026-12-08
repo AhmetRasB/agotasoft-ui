@@ -23,3 +23,4 @@ An RFC is required before:
 | [0008](0008-confirm-dialog.md) | ConfirmDialog | Implemented |
 | [0009](0009-pagination.md) | Pagination | Implemented |
 | [0010](0010-tooltip.md) | Tooltip | Implemented |
+| [0011](0011-skeleton.md) | Skeleton and DataTable loading | Implemented |
