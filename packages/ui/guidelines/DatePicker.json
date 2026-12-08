@@ -1,0 +1,35 @@
+{
+  "name": "DatePicker",
+  "status": "alpha",
+  "category": "Forms",
+  "summary": "Single date: type `05.12.2026` (or `05122026`) or pick from a calendar. The value is an ISO date string (`2026-12-05`) with no time zone.",
+  "whenToUse": [
+    "Document, due and delivery dates in forms.",
+    "A single date filter (as-of date for a balance)."
+  ],
+  "whenNotToUse": [
+    "Periods with a start and an end: use DateRangePicker.",
+    "Date and time together: not supported yet; add a time field next to it.",
+    "Birth dates and other far-away dates: typing is faster; the calendar still works but needs many PageUp presses."
+  ],
+  "do": [
+    "Wrap it in `FormField`; pass `name` to submit the ISO value with a form.",
+    "Store and send the ISO string; format for display with `formatIsoDate` or `formatDate`.",
+    "Use `min` / `max` for closed periods and due dates that cannot be in the past."
+  ],
+  "dont": [
+    "Convert the value with `new Date(iso)` for display: that is UTC midnight and shows the previous day west of Greenwich. Use `formatIsoDate`.",
+    "Rely on the calendar alone: the typed field is the main input."
+  ],
+  "accessibility": [
+    "Typing is first-class: digits keyboard on phones, the locale's order (tr: day.month.year).",
+    "The calendar is a non-modal dialog with a grid: arrows by day and week, Home/End to the week's ends, PageUp/PageDown by month (Shift: year), Enter selects, Escape closes and returns focus to the button.",
+    "Alt+Down in the field opens the calendar. Each day is named in full (\"5 Aralık 2026 Cumartesi\"); today is `aria-current=\"date\"`.",
+    "Unparseable or out-of-range text is not accepted: the field shows the last valid date again when you leave it."
+  ],
+  "related": [
+    "DateRangePicker",
+    "FormField",
+    "formatters"
+  ]
+}

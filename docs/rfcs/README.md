@@ -19,3 +19,4 @@ An RFC is required before:
 | [0004](0004-tabs.md) | Tabs | Implemented |
 | [0005](0005-datatable-keyboard-selection.md) | DataTable rows by keyboard, selection | Implemented |
 | [0006](0006-combobox.md) | Combobox | Implemented |
+| [0007](0007-datepicker.md) | DatePicker and DateRangePicker | Implemented |

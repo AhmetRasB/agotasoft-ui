@@ -3,10 +3,11 @@
   "kind": "utilities",
   "status": "beta",
   "category": "Formatting",
-  "summary": "Turkish formatting and search helpers: formatMoney, formatNumber, formatPercent, formatDate, formatDateTime, searchKey, collator.",
+  "summary": "Turkish formatting and search helpers: formatMoney, formatNumber, formatPercent, formatDate, formatDateTime, searchKey, collator; ISO calendar-date helpers: formatIsoDate, parseDateInput, dateRangePreset, todayIso, addDays, addMonths.",
   "whenToUse": [
     "Any number, amount, percent or date shown as text outside the components.",
-    "Sorting (`collator`) and lenient search (`searchKey`) of Turkish text."
+    "Sorting (`collator`) and lenient search (`searchKey`) of Turkish text.",
+    "Calendar dates without time (`2026-12-05`) from DatePicker and APIs: `formatIsoDate`, `parseDateInput`, `dateRangePreset`."
   ],
   "whenNotToUse": [
     "Inside DataTable columns and Money, which format already."
@@ -16,13 +17,16 @@
   ],
   "dont": [
     "`toFixed`, `toLocaleString` or hand-written separators.",
-    "`localeCompare` without the Turkish collator."
+    "`localeCompare` without the Turkish collator.",
+    "`new Date('2026-12-05')` for calendar dates: it is UTC midnight. Use the ISO helpers."
   ],
   "accessibility": [
     "Output is plain text; nothing extra needed."
   ],
   "related": [
     "Money",
-    "DataTable"
+    "DataTable",
+    "DatePicker",
+    "DateRangePicker"
   ]
 }

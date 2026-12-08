@@ -1,4 +1,4 @@
-import { collator, formatDate, formatDateTime, formatMoney, formatPercent, searchKey } from '@agotasoft/ui';
+import { collator, dateRangePreset, formatDate, formatDateTime, formatIsoDate, formatMoney, formatPercent, parseDateInput, searchKey } from '@agotasoft/ui';
 
 const tz = { timeZone: 'Europe/Istanbul' };
 
@@ -11,4 +11,7 @@ export const examples = {
   sorted: ['Fatura 10', 'Fatura 2', 'Çek'].sort(collator.compare),
   english: formatMoney(-1234.56, { locale: 'en-US' }), // "−₺1,234.56"
   matches: searchKey('Satış Faturası').includes(searchKey('satis')), // true
+  isoDate: formatIsoDate('2026-12-05'), // "05.12.2026"
+  typed: parseDateInput('5.12.26'), // "2026-12-05"
+  lastMonth: dateRangePreset('lastMonth', '2026-12-05'), // { from: "2026-11-01", to: "2026-11-30" }
 };

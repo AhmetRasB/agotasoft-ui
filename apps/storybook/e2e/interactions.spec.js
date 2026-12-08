@@ -236,3 +236,52 @@ test('Combobox: server search shows results after typing', async ({ page }) => {
   await input.press('Enter');
   await expect(input).toHaveValue('İpek Tekstil');
 });
+
+test('DatePicker: typing parses, invalid reverts, calendar by keyboard selects and Escape returns focus', async ({ page }) => {
+  await page.goto(story('forms-datepicker--default'));
+  const input = page.getByRole('textbox', { name: 'Vade tarihi' });
+  await expect(input).toHaveValue('05.12.2026');
+  await input.fill('17012027');
+  await input.press('Tab');
+  await expect(input).toHaveValue('17.01.2027');
+  await expect(page.getByTestId('value')).toHaveText('Değer: 2027-01-17');
+  await input.fill('31.04.2027');
+  await input.press('Enter');
+  await expect(input).toHaveValue('17.01.2027'); // not a real day
+  await input.fill('01.01.2030');
+  await input.press('Enter');
+  await expect(input).toHaveValue('17.01.2027'); // after max
+
+  const toggle = page.getByRole('button', { name: 'Takvimi aç' });
+  await toggle.click();
+  const dialog = page.getByRole('dialog', { name: /Ocak 2027/i });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('button', { name: /17 Ocak 2027/ })).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowDown');
+  await expect(dialog.getByRole('button', { name: /25 Ocak 2027/ })).toBeFocused();
+  await page.keyboard.press('PageDown');
+  await expect(page.getByRole('dialog', { name: /Şubat 2027/i })).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('value')).toHaveText('Değer: 2027-02-25');
+  await expect(input).toHaveValue('25.02.2027');
+  await expect(input).toBeFocused();
+
+  await toggle.click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(toggle).toBeFocused();
+});
+
+test('DateRangePicker: presets set both ends; end cannot be before start', async ({ page }) => {
+  await page.goto(story('forms-datepicker--range-with-presets'));
+  const group = page.getByRole('group', { name: 'Dönem' });
+  await group.getByRole('button', { name: 'Bu yıl' }).click();
+  await expect(group.getByRole('button', { name: 'Bu yıl' })).toHaveAttribute('aria-pressed', 'true');
+  const year = new Date().getFullYear();
+  await expect(page.getByTestId('range')).toHaveText(`${year}-01-01 → ${year}-12-31`);
+  const end = group.getByRole('textbox', { name: 'Bitiş' });
+  await end.fill(`01.01.${year - 1}`);
+  await end.press('Enter');
+  await expect(end).toHaveValue(`31.12.${year}`);
+});

@@ -1,0 +1,31 @@
+{
+  "name": "DateRangePicker",
+  "status": "alpha",
+  "category": "Forms",
+  "summary": "Start and end date with report presets (this month, last month, this quarter, this year). The end cannot be before the start.",
+  "whenToUse": [
+    "Report and list filters: \"Dönem\", \"Fatura tarihi aralığı\".",
+    "Any period the user often picks as a calendar month, quarter or year."
+  ],
+  "whenNotToUse": [
+    "One date: use DatePicker.",
+    "Fiscal periods that are closed or numbered (2026/11): use a Select of periods."
+  ],
+  "do": [
+    "Give it a short `legend` that names the period.",
+    "Pick presets that match the screen: `['thisMonth', 'lastMonth', 'lastQuarter', 'lastYear']` for closed reports.",
+    "Allow an open end (`to: null`) only when the query supports it."
+  ],
+  "dont": [
+    "Add a separate \"Uygula\" step for presets; they apply immediately like the fields."
+  ],
+  "accessibility": [
+    "A fieldset with legend; each date has its own label (\"Başlangıç\", \"Bitiş\").",
+    "Preset buttons use `aria-pressed` to show which period is active.",
+    "Each field's calendar disables days outside the allowed range."
+  ],
+  "related": [
+    "DatePicker",
+    "DataTable"
+  ]
+}

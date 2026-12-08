@@ -1,0 +1,231 @@
+import { useEffect, useId, useRef, useState, type InputHTMLAttributes, type KeyboardEvent } from 'react';
+import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
+import { cn } from './cn.js';
+import { addDays, addMonths, formatIsoDate, isoToDate, parseDateInput, todayIso } from './dates.js';
+import { CONTROL, useFieldProps } from './FormField.js';
+import { useLocale } from './locale.js';
+
+export interface DatePickerProps
+  extends Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'defaultValue' | 'onChange' | 'type' | 'min' | 'max'> {
+  /** ISO date `YYYY-MM-DD` (controlled); `null` for empty. */
+  value?: string | null;
+  defaultValue?: string | null;
+  onValueChange?: (value: string | null) => void;
+  /** Earliest and latest ISO dates that can be chosen. */
+  min?: string;
+  max?: string;
+}
+
+const ICON_BUTTON =
+  'flex size-7 items-center justify-center rounded-control text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50 [&_svg]:size-4 [&_svg]:stroke-[1.5]';
+
+/** Date input: type `05.12.2026` (or `05122026`) or pick from a keyboard-operable calendar. The value is an ISO date. */
+export function DatePicker({ value, defaultValue = null, onValueChange, min, max, name, className, placeholder, ...rest }: DatePickerProps) {
+  const props = useFieldProps(rest);
+  const { locale, messages } = useLocale();
+  const [own, setOwn] = useState(defaultValue);
+  const current = value === undefined ? own : value;
+  const [text, setText] = useState<string | null>(null); // null: show the formatted value
+  const [open, setOpen] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const dialogId = useId();
+
+  const inRange = (iso: string) => (!min || iso >= min) && (!max || iso <= max);
+  const set = (iso: string | null) => {
+    if (value === undefined) setOwn(iso);
+    if (iso !== current) onValueChange?.(iso);
+  };
+  const commit = () => {
+    if (text === null) return;
+    const iso = text.trim() === '' ? null : parseDateInput(text, locale);
+    if (iso === null && text.trim() !== '') return setText(null); // not a date: show the last valid value again
+    if (iso && !inRange(iso)) return setText(null);
+    set(iso);
+    setText(null);
+  };
+
+  return (
+    <div
+      className={cn('relative', className)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+      }}
+    >
+      <input
+        {...props}
+        ref={inputRef}
+        type="text"
+        inputMode="numeric"
+        autoComplete="off"
+        placeholder={placeholder ?? messages.datePlaceholder}
+        value={text ?? (current ? formatIsoDate(current, locale) : '')}
+        onChange={(e) => setText(e.target.value)}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') commit();
+          if (e.key === 'ArrowDown' && e.altKey) {
+            e.preventDefault();
+            setOpen(true);
+          }
+        }}
+        className={cn(CONTROL, 'h-(--control-h) pr-9 pl-2.5 tabular-nums')}
+      />
+      <button
+        ref={toggleRef}
+        type="button"
+        aria-label={messages.openCalendar}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-controls={open ? dialogId : undefined}
+        disabled={props.disabled}
+        onClick={() => setOpen((o) => !o)}
+        className={cn(ICON_BUTTON, 'absolute top-1/2 right-1 -translate-y-1/2')}
+      >
+        <CalendarDays aria-hidden />
+      </button>
+      {name && <input type="hidden" name={name} value={current ?? ''} />}
+      {open && (
+        <Calendar
+          id={dialogId}
+          locale={locale}
+          value={current}
+          inRange={inRange}
+          labels={messages}
+          onSelect={(iso) => {
+            set(iso);
+            setText(null);
+            setOpen(false);
+            inputRef.current?.focus();
+          }}
+          onClose={() => {
+            setOpen(false);
+            toggleRef.current?.focus();
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+interface CalendarProps {
+  id: string;
+  locale: string;
+  value: string | null;
+  inRange: (iso: string) => boolean;
+  labels: { previousMonth: string; nextMonth: string };
+  onSelect: (iso: string) => void;
+  onClose: () => void;
+}
+
+/** Month grid in a non-modal dialog (WAI-ARIA date picker dialog pattern). Weeks start on Monday. */
+function Calendar({ id, locale, value, inRange, labels, onSelect, onClose }: CalendarProps) {
+  const today = todayIso();
+  const [focus, setFocus] = useState(() => (value && isoToDate(value) ? value : today));
+  const grid = useRef<HTMLTableElement>(null);
+  const moved = useRef(false);
+
+  useEffect(() => {
+    grid.current?.querySelector<HTMLButtonElement>(`[data-iso="${focus}"]`)?.focus({ preventScroll: !moved.current });
+    moved.current = true;
+  }, [focus]);
+
+  const first = `${focus.slice(0, 7)}-01`;
+  const lead = (isoToDate(first)!.getUTCDay() + 6) % 7; // days before the 1st, Monday first
+  const start = addDays(first, -lead);
+  const days = Array.from({ length: 42 }, (_, i) => addDays(start, i));
+  const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, { ...o, timeZone: 'UTC' });
+  const monthName = fmt({ month: 'long', year: 'numeric' }).format(isoToDate(first)!);
+  const weekdayShort = fmt({ weekday: 'short' });
+  const weekdayLong = fmt({ weekday: 'long' });
+  const full = fmt({ dateStyle: 'full' });
+
+  const onKey = (e: KeyboardEvent) => {
+    const k = e.key;
+    const dow = (isoToDate(focus)!.getUTCDay() + 6) % 7;
+    const next =
+      k === 'ArrowRight' ? addDays(focus, 1)
+      : k === 'ArrowLeft' ? addDays(focus, -1)
+      : k === 'ArrowDown' ? addDays(focus, 7)
+      : k === 'ArrowUp' ? addDays(focus, -7)
+      : k === 'Home' ? addDays(focus, -dow)
+      : k === 'End' ? addDays(focus, 6 - dow)
+      : k === 'PageUp' ? (e.shiftKey ? addMonths(focus, -12) : addMonths(focus, -1))
+      : k === 'PageDown' ? (e.shiftKey ? addMonths(focus, 12) : addMonths(focus, 1))
+      : null;
+    if (!next) return;
+    e.preventDefault();
+    setFocus(next);
+  };
+
+  return (
+    <div
+      id={id}
+      role="dialog"
+      aria-modal="false"
+      aria-label={monthName}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          e.stopPropagation(); // do not close a surrounding Sheet
+          onClose();
+        }
+      }}
+      className="absolute top-full left-0 z-50 mt-1 w-72 rounded-card border border-border bg-popover p-3 text-popover-foreground shadow-popover"
+    >
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <button type="button" aria-label={labels.previousMonth} onClick={() => setFocus(addMonths(focus, -1))} className={ICON_BUTTON}>
+          <ChevronLeft aria-hidden />
+        </button>
+        <h2 aria-live="polite" className="text-body font-semibold first-letter:uppercase">
+          {monthName}
+        </h2>
+        <button type="button" aria-label={labels.nextMonth} onClick={() => setFocus(addMonths(focus, 1))} className={ICON_BUTTON}>
+          <ChevronRight aria-hidden />
+        </button>
+      </div>
+      <table ref={grid} role="grid" aria-label={monthName} onKeyDown={onKey} className="w-full border-collapse text-center text-body">
+        <thead>
+          <tr>
+            {days.slice(0, 7).map((d) => (
+              <th key={d} scope="col" abbr={weekdayLong.format(isoToDate(d)!)} className="pb-1 text-label font-medium text-muted-foreground">
+                {weekdayShort.format(isoToDate(d)!)}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {[0, 1, 2, 3, 4, 5].map((w) => (
+            <tr key={w}>
+              {days.slice(w * 7, w * 7 + 7).map((d) => {
+                const outside = d.slice(0, 7) !== first.slice(0, 7);
+                const selected = d === value;
+                return (
+                  <td key={d} role="gridcell" aria-selected={selected} className="p-0.5">
+                    <button
+                      type="button"
+                      data-iso={d}
+                      tabIndex={d === focus ? 0 : -1}
+                      aria-label={full.format(isoToDate(d)!)}
+                      aria-current={d === today ? 'date' : undefined}
+                      disabled={!inRange(d)}
+                      onClick={() => onSelect(d)}
+                      className={cn(
+                        'size-8 rounded-control tabular-nums focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-40',
+                        selected ? 'bg-foreground font-semibold text-background' : 'hover:bg-accent',
+                        !selected && outside && 'text-muted-foreground',
+                        d === today && !selected && 'font-semibold underline underline-offset-4',
+                      )}
+                    >
+                      {+d.slice(8)}
+                    </button>
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}

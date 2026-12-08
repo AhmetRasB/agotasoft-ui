@@ -54,6 +54,7 @@ Density is chosen with `<html data-density="compact | default | comfortable">`.
 | `EmptyState` | beta | What to show when there is nothing yet. |
 | `MobileTabBar` | beta | Bottom navigation for phones. |
 | `FormField`, `TextField`, `TextArea`, `Select` | alpha | Labelled form controls with hint, error and required state; height follows density. |
+| `DatePicker`, `DateRangePicker` | alpha | Typed `05.12.2026` dates with a keyboard calendar; periods with report presets. ISO date values. |
 | `Combobox` | alpha | Searchable picker for long lists (customers, products, accounts); local or server search. |
 | `Checkbox`, `Switch`, `RadioGroup` | alpha | Choices: submit-time yes/no, instant settings, one of a few. |
 | `Tabs` | alpha | In-page sections of a record or settings page; arrow keys, Home/End. |
