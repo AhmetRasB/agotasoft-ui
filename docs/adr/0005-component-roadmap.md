@@ -18,7 +18,7 @@ Product-specific components (finance, e-invoice) stay in product repositories.
 | 3 | ✅ **Tabs** (0.7, [RFC-0004](../rfcs/0004-tabs.md)) | Detail pages and settings. | WAI-ARIA tabs pattern, arrow keys. |
 | 4 | ✅ **DataTable rows by keyboard, selection** (0.8, [RFC-0005](../rfcs/0005-datatable-keyboard-selection.md)) | Rows are mouse-only today (a11y gap). | Focusable rows, Enter opens, checkbox selection with a bulk-action bar. |
 | 5 | ✅ **Combobox** (0.9, [RFC-0006](../rfcs/0006-combobox.md)) | Customer, product and account pickers with Turkish search. | Reuses the collator/searchKey from `CommandPalette`; async loading. |
-| 6 | **DatePicker / date range** | Reports and filters. | `05.12.2026` input with typing; range presets (this month, last month, quarter). |
+| 6 | ✅ **DatePicker / date range** (0.9, [RFC-0007](../rfcs/0007-datepicker.md)): `DatePicker`, `DateRangePicker` | Reports and filters. | `05.12.2026` input with typing; range presets (this month, last month, quarter). |
 | 7 | **ConfirmDialog** | Destructive confirms are hand-built in a Sheet today. | Built on the native `<dialog>` like `Sheet`. |
 | 8 | **Pagination** | Server-side lists. | Page size, total count, Turkish labels. |
 | 9 | **Tooltip** | Icon-only buttons and truncated cells. | Never the only place for essential information. |

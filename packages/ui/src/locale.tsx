@@ -18,6 +18,22 @@ export interface Messages {
   noResults: string;
   /** Combobox while options load. */
   loading: string;
+  /** DatePicker empty field. */
+  datePlaceholder: string;
+  /** DatePicker calendar button and month navigation. */
+  openCalendar: string;
+  previousMonth: string;
+  nextMonth: string;
+  /** DateRangePicker field labels. */
+  rangeFrom: string;
+  rangeTo: string;
+  /** DateRangePicker presets. */
+  thisMonth: string;
+  lastMonth: string;
+  thisQuarter: string;
+  lastQuarter: string;
+  thisYear: string;
+  lastYear: string;
   /** Select empty first option. */
   selectPlaceholder: string;
   /** Visually hidden prefix of error text, read before the message. */
@@ -42,6 +58,18 @@ export const tr: Messages = {
   commandPlaceholder: 'Komut ya da sayfa ara…',
   noResults: 'Sonuç yok',
   loading: 'Yükleniyor…',
+  datePlaceholder: 'GG.AA.YYYY',
+  openCalendar: 'Takvimi aç',
+  previousMonth: 'Önceki ay',
+  nextMonth: 'Sonraki ay',
+  rangeFrom: 'Başlangıç',
+  rangeTo: 'Bitiş',
+  thisMonth: 'Bu ay',
+  lastMonth: 'Geçen ay',
+  thisQuarter: 'Bu çeyrek',
+  lastQuarter: 'Geçen çeyrek',
+  thisYear: 'Bu yıl',
+  lastYear: 'Geçen yıl',
   selectPlaceholder: 'Seçin',
   error: 'Hata',
   selectRow: 'Seç:',
@@ -60,6 +88,18 @@ export const en: Messages = {
   commandPlaceholder: 'Search commands or pages…',
   noResults: 'No results',
   loading: 'Loading…',
+  datePlaceholder: 'MM/DD/YYYY',
+  openCalendar: 'Open calendar',
+  previousMonth: 'Previous month',
+  nextMonth: 'Next month',
+  rangeFrom: 'From',
+  rangeTo: 'To',
+  thisMonth: 'This month',
+  lastMonth: 'Last month',
+  thisQuarter: 'This quarter',
+  lastQuarter: 'Last quarter',
+  thisYear: 'This year',
+  lastYear: 'Last year',
   selectPlaceholder: 'Select',
   error: 'Error',
   selectRow: 'Select:',
