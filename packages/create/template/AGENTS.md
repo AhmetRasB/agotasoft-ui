@@ -18,6 +18,6 @@ Copy this file into a project that uses `@agotasoft/ui` (or reference it from yo
 - UI copy is Turkish; actions are imperative verbs ("Onayla", "Kaydet"). Built-in labels default to Turkish and can be overridden by props.
 - Multi-language products wrap the app in `LocaleProvider` (`locale`, translated `messages`) and keep `<html lang>` in sync; formatters take a `locale` option. Do not translate by passing a label prop to every component.
 - Icons are Lucide (`lucide-react`), 16 or 20 px, stroke 1.5.
-- Every table has a caption; every icon-only button has an `aria-label`; tables with `onRowClick` also have a link or button in the row.
+- Every table has a caption; every icon-only button has an `aria-label` (wrap it in `Tooltip` with the same text for sighted users); tables with `onRowClick` also have a link or button in the row.
 - Prefer components with status `stable` or `beta`; `alpha` components may change in any minor release.
 - Run `npx agotasoft-check src` (ships with this package) before finishing; it flags raw colors, hand-made buttons/tables/dialogs/form controls and hand-formatted numbers.

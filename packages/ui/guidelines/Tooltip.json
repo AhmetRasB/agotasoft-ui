@@ -1,0 +1,31 @@
+{
+  "name": "Tooltip",
+  "status": "alpha",
+  "category": "Overlays",
+  "summary": "Short hint on hover and keyboard focus: what an icon-only button does, the full text of a truncated cell, a keyboard shortcut.",
+  "whenToUse": [
+    "Icon-only buttons in toolbars and table rows (with the same text as their `aria-label`).",
+    "Truncated text whose full value helps but is also available elsewhere (detail panel)."
+  ],
+  "whenNotToUse": [
+    "Essential information or errors: show them on the page; tooltips are invisible on touch and easy to miss.",
+    "Anything with a link or button inside: use a Sheet or a Banner.",
+    "Labels for form fields: use FormField's label and hint."
+  ],
+  "do": [
+    "Keep it to a few words: \"Excel'e aktar\", \"Kopyala (⌘C)\".",
+    "Give icon-only buttons an `aria-label`; a Tooltip with the same text is not read twice."
+  ],
+  "dont": [
+    "Wrap disabled buttons: they get no focus or pointer events. Explain why it is disabled next to it.",
+    "Put a tooltip on every button with a visible label."
+  ],
+  "accessibility": [
+    "`role=\"tooltip\"` linked with `aria-describedby` (skipped when it repeats the `aria-label`).",
+    "Shows on keyboard focus immediately and on hover after 400 ms; Escape hides it; it stays while the pointer is over it (WCAG 1.4.13).",
+    "Not shown on touch: never the only place for information."
+  ],
+  "related": [
+    "Button"
+  ]
+}

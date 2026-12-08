@@ -333,3 +333,24 @@ test('Pagination: range text, current page, gaps, previous/next, page size reset
   await expect(page.getByTestId('state')).toHaveText('page 1, size 100');
   await expect(nav.getByRole('button', { name: 'Önceki sayfa' })).toBeDisabled();
 });
+
+test('Tooltip: focus shows at once, Escape hides, hover shows after delay and stays over the tooltip, no double reading', async ({ page }) => {
+  await page.goto(story('overlays-tooltip--icon-buttons'));
+  const print = page.getByRole('button', { name: 'Yazdır' });
+  await print.focus();
+  const tip = page.getByRole('tooltip', { name: 'Yazdır (⌘P)' });
+  await expect(tip).toBeVisible();
+  await expect(print).toHaveAccessibleDescription('Yazdır (⌘P)');
+  await page.keyboard.press('Escape');
+  await expect(tip).toBeHidden();
+
+  const exportBtn = page.getByRole('button', { name: "Excel'e aktar" });
+  await expect(exportBtn).not.toHaveAttribute('aria-describedby');
+  await exportBtn.hover();
+  const exportTip = page.getByRole('tooltip').filter({ hasText: "Excel'e aktar" });
+  await expect(exportTip).toBeVisible();
+  await exportTip.hover();
+  await expect(exportTip).toBeVisible();
+  await page.mouse.move(600, 400);
+  await expect(exportTip).toBeHidden();
+});
