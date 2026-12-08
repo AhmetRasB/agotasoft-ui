@@ -40,6 +40,8 @@ export { RadioGroup } from './RadioGroup.js';
 export type { RadioGroupProps, RadioOption } from './RadioGroup.js';
 export { ConfirmDialog } from './ConfirmDialog.js';
 export type { ConfirmDialogProps } from './ConfirmDialog.js';
+export { Tooltip } from './Tooltip.js';
+export type { TooltipProps } from './Tooltip.js';
 export { Pagination } from './Pagination.js';
 export type { PaginationProps } from './Pagination.js';
 export { DatePicker } from './DatePicker.js';

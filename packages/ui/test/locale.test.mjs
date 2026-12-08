@@ -95,3 +95,11 @@ test('ConfirmDialog: alertdialog named by title, cancel before confirm, type-to-
   const en = renderToStaticMarkup(h(LocaleProvider, { locale: 'en-US' }, h(ConfirmDialog, base)));
   assert.match(en, />Cancel</);
 });
+
+test('Tooltip: hidden role=tooltip linked by aria-describedby, skipped when it repeats aria-label', async () => {
+  const { Tooltip } = await import('../dist/Tooltip.js');
+  const a = renderToStaticMarkup(h(Tooltip, { content: 'Yazdır (⌘P)' }, h('button', { 'aria-label': 'Yazdır' })));
+  assert.match(a, /<button aria-label="Yazdır" aria-describedby="([^"]+)"><\/button><span id="\1" role="tooltip" hidden=""/);
+  const b = renderToStaticMarkup(h(Tooltip, { content: 'Yazdır' }, h('button', { 'aria-label': 'Yazdır' })));
+  assert.doesNotMatch(b, /aria-describedby/);
+});
