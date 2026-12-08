@@ -1,5 +1,13 @@
 # @agotasoft/ui
 
+## 0.3.1
+
+### Patch Changes
+
+- a376435: `@agotasoft/create` no longer writes a version range that matches no published `@agotasoft/ui`. The three packages now share one version, so `create` always points at the matching `ui` and `tokens`.
+- Updated dependencies [a376435]
+  - @agotasoft/tokens@0.3.1
+
 ## 0.3.0
 
 ### Minor Changes
