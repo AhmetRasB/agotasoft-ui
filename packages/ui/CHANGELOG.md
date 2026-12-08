@@ -1,5 +1,46 @@
 # @agotasoft/ui
 
+## 0.9.0
+
+### Minor Changes
+
+- 7a85e52: **Added**
+  - `Combobox`: new component (alpha). Searchable picker with Turkish-aware matching, local `options` or server `loadOptions`. See RFC-0006.
+  - `Messages`: new `loading` label. Code that builds a complete `Messages` object must add it.
+  - `AGENTS.md`: use Select for short lists and Combobox for long ones.
+- b3c1aa8: **Added**
+  - `ConfirmDialog`: new component (alpha). Asks before destructive actions; async `onConfirm`, `error`, `requireText`. See RFC-0008.
+  - `Messages`: new `cancel` and `typeToConfirm` labels. Code that builds a complete `Messages` object must add them.
+  - Starter: the month-end recipe confirms with ConfirmDialog.
+- 4686c5f: **Added**
+  - `DatePicker`: new component (alpha). Typed `05.12.2026` dates with a keyboard-operable calendar; ISO date value. See RFC-0007.
+  - `DateRangePicker`: new component (alpha). Start and end dates with presets (this/last month, quarter, year).
+  - Date helpers: `parseDateInput`, `formatIsoDate`, `dateRangePreset`, `todayIso`, `addDays`, `addMonths`.
+  - `Messages`: twelve new labels for dates. Code that builds a complete `Messages` object must add them.
+- db68cbf: **Added**
+  - `FileUpload`: new component (alpha). Drop zone plus a real button, type and size checks, per-file progress, errors and remove. See RFC-0012.
+  - `formatBytes` helper.
+  - `Messages`: six new file labels. Code that builds a complete `Messages` object must add them.
+  
+  **Changed**
+  - Lint `prefer-components` flags raw `<input type="file">` (use FileUpload) and `role="alertdialog"`; dialog and `window.confirm` findings point to ConfirmDialog. Projects with raw file inputs get new findings.
+- 7373115: **Added**
+  - `Pagination`: new component (alpha). Record range, page numbers with gaps, previous/next and page size for server-side lists. See RFC-0009.
+  - `Messages`: seven new pagination labels. Code that builds a complete `Messages` object must add them.
+- 4d2ac14: **Added**
+  - `Skeleton`: new component (alpha). Loading placeholders in the content's shape; `label` announces once. See RFC-0011.
+  - `DataTable`: `loading` and `loadingRows` show placeholder rows with the header kept and `aria-busy`.
+  - `AGENTS.md`: loading rule (Skeleton or `DataTable loading`, not page spinners).
+- 9ba9379: **Added**
+  - `Tooltip`: new component (alpha). Hint on hover and focus; hoverable, dismissible with Escape. See RFC-0010.
+  - `AGENTS.md`: icon-only buttons may add a Tooltip with the same text as their `aria-label`.
+
+### Patch Changes
+
+- 7f28eed: **Fixed**
+  - `Skeleton`: a `className` with a size now replaces the default one-line size instead of competing with it; `DataTable loading` placeholders get their intended widths.
+- @agotasoft/tokens@0.9.0
+
 ## 0.8.0
 
 ### Minor Changes
