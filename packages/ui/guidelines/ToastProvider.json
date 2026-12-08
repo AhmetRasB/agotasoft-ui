@@ -1,0 +1,36 @@
+{
+  "name": "ToastProvider",
+  "status": "alpha",
+  "category": "Feedback",
+  "summary": "Short, temporary confirmation after an action, bottom right. `useToast().show()` opens one; one region per app.",
+  "whenToUse": [
+    "Confirming an action the user just took: \"Fatura kaydedildi\", \"3 kayıt silindi\".",
+    "Offering undo for a destructive action that already happened (`action`, 10 s countdown)."
+  ],
+  "whenNotToUse": [
+    "Errors the user must fix or read: show them in the form or a Banner.",
+    "State that lasts (period closed, read-only): use a Banner.",
+    "Field-level validation: show it next to the field."
+  ],
+  "do": [
+    "Put one `ToastProvider` at the app root and call `useToast()` where actions happen.",
+    "Say what happened in a few words, past tense: \"Cari kaydedildi\".",
+    "Pass an `id` for repeated actions (autosave) so they replace each other instead of stacking.",
+    "Make undo work for the full 10 s; finish the destructive work only after the toast closes or confirm on the server."
+  ],
+  "dont": [
+    "Put the only way to reach something in a toast; it disappears.",
+    "Ask a question or require a decision; use a dialog or `ConfirmAction` recipe.",
+    "Show more than one toast per action."
+  ],
+  "accessibility": [
+    "The region is a polite live region named \"Bildirimler\"; it exists from the first render so new toasts are announced.",
+    "Hovering or focusing the region pauses every timer; it also pauses while the tab is hidden.",
+    "Escape closes the focused toast; the close button is named \"Kapat\" (LocaleProvider).",
+    "The countdown bar is decorative and hidden with reduced motion; the timer still runs."
+  ],
+  "related": [
+    "Banner",
+    "LocaleProvider"
+  ]
+}

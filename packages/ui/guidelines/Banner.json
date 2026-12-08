@@ -9,7 +9,7 @@
   ],
   "whenNotToUse": [
     "Field-level errors: show them next to the field.",
-    "Transient confirmations: a toast (planned) is lighter."
+    "Transient confirmations: use a toast (`useToast`)."
   ],
   "do": [
     "Say what happened and what to do next; put the action in `actions`.",
@@ -25,6 +25,7 @@
   ],
   "related": [
     "StatusChip",
-    "EmptyState"
+    "EmptyState",
+    "ToastProvider"
   ]
 }

@@ -2,8 +2,10 @@ import { createContext, useContext, useMemo, type ReactNode } from 'react';
 
 /** Every built-in label in the package. Override any of them with `LocaleProvider messages` or a component prop. */
 export interface Messages {
-  /** Close buttons (Sheet, Banner). */
+  /** Close buttons (Sheet, Banner, Toast). */
   close: string;
+  /** Toast region accessible name. */
+  notifications: string;
   /** DataTable totals row. */
   total: string;
   /** DataTable without rows. */
@@ -23,6 +25,7 @@ export interface Messages {
 /** Built-in Turkish labels (the default). */
 export const tr: Messages = {
   close: 'Kapat',
+  notifications: 'Bildirimler',
   total: 'Toplam',
   noRecords: 'Kayıt yok',
   commandMenu: 'Komut menüsü',
@@ -35,6 +38,7 @@ export const tr: Messages = {
 /** Built-in English labels; the base for every locale whose language is not Turkish. */
 export const en: Messages = {
   close: 'Close',
+  notifications: 'Notifications',
   total: 'Total',
   noRecords: 'No records',
   commandMenu: 'Command menu',
