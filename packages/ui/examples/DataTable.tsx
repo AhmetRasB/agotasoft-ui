@@ -1,4 +1,5 @@
-import { DataTable, EmptyState, StatusChip, type Column } from '@agotasoft/ui';
+import { useState } from 'react';
+import { Button, DataTable, EmptyState, StatusChip, type Column } from '@agotasoft/ui';
 
 interface Invoice {
   id: string;
@@ -27,6 +28,27 @@ export function Example({ rows }: { rows: Invoice[] }) {
       rowId={(r) => r.id}
       defaultSort={{ id: 'date', dir: 'desc' }}
       empty={<EmptyState title="Fatura bulunamadı" description="Filtreleri temizleyip tekrar deneyin." />}
+    />
+  );
+}
+
+// Selection with a bulk action. The page owns the selected ids; Space selects the focused row.
+export function SelectableExample({ rows, send }: { rows: Invoice[]; send: (ids: string[]) => void }) {
+  const [ids, setIds] = useState<string[]>([]);
+  return (
+    <DataTable
+      caption="Açık faturalar"
+      columns={columns}
+      rows={rows}
+      rowId={(r) => r.id}
+      rowLabel={(r) => r.number}
+      selectedIds={ids}
+      onSelectionChange={setIds}
+      bulkActions={
+        <Button size="sm" variant="secondary" onClick={() => { send(ids); setIds([]); }}>
+          Hatırlatma gönder
+        </Button>
+      }
     />
   );
 }

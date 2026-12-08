@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { FileX } from 'lucide-react';
-import { Code, DataTable, EmptyState, StatusChip, formatDate } from '@agotasoft/ui';
+import { Button, Code, DataTable, EmptyState, StatusChip, formatDate } from '@agotasoft/ui';
 import { invoices, statusLabel } from './data/invoices.js';
 
 export default { title: 'Core/DataTable', component: DataTable };
@@ -31,3 +32,27 @@ export const Empty = {
     />
   ),
 };
+
+function SelectableTable() {
+  const [ids, setIds] = useState(['FŞ-2026-0141']);
+  const [opened, setOpened] = useState('');
+  return (
+    <div className="flex max-w-4xl flex-col gap-2">
+      <DataTable
+        caption="Sales invoices"
+        columns={columns}
+        rows={invoices}
+        rowId={(r) => r.id}
+        totalLabel="Total"
+        onRowClick={(r) => setOpened(r.id)}
+        selectedIds={ids}
+        onSelectionChange={setIds}
+        bulkActions={<Button size="sm" variant="secondary">Send reminders</Button>}
+      />
+      <p className="text-label text-muted-foreground" data-testid="opened">Opened: {opened}</p>
+    </div>
+  );
+}
+
+/** Rows are one Tab stop: arrows move, Enter opens, Space selects. */
+export const Selection = { render: () => <SelectableTable /> };

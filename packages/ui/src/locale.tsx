@@ -20,6 +20,14 @@ export interface Messages {
   selectPlaceholder: string;
   /** Visually hidden prefix of error text, read before the message. */
   error: string;
+  /** DataTable row checkbox, followed by the row's name. */
+  selectRow: string;
+  /** DataTable header checkbox. */
+  selectAll: string;
+  /** DataTable bulk bar; `{count}` is replaced. */
+  selectedCount: string;
+  /** DataTable bulk bar button. */
+  clearSelection: string;
 }
 
 /** Built-in Turkish labels (the default). */
@@ -33,6 +41,10 @@ export const tr: Messages = {
   noResults: 'Sonuç yok',
   selectPlaceholder: 'Seçin',
   error: 'Hata',
+  selectRow: 'Seç:',
+  selectAll: 'Tümünü seç',
+  selectedCount: '{count} seçili',
+  clearSelection: 'Seçimi kaldır',
 };
 
 /** Built-in English labels; the base for every locale whose language is not Turkish. */
@@ -46,6 +58,10 @@ export const en: Messages = {
   noResults: 'No results',
   selectPlaceholder: 'Select',
   error: 'Error',
+  selectRow: 'Select:',
+  selectAll: 'Select all',
+  selectedCount: '{count} selected',
+  clearSelection: 'Clear selection',
 };
 
 export const DEFAULT_LOCALE = 'tr-TR';

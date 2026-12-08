@@ -1,10 +1,11 @@
-import { Button, Code, DataTable, EmptyState, Money, Sheet, formatDate, type Column } from '@agotasoft/ui';
-import { Plus } from 'lucide-react';
+import { Button, Code, DataTable, EmptyState, Money, Sheet, formatDate, toCsv, type Column } from '@agotasoft/ui';
+import { Download, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { INVOICES, type Invoice } from './data';
 import { INVOICE_STATUS, InvoiceStatus } from './status';
 
-// Recipe: list + filter + detail sheet. The list keeps its filter and sort while the sheet is open.
+// Recipe: list + filter + detail sheet + selection with a bulk action. The list keeps its filter, sort and selection
+// while the sheet is open. Rows open with Enter; Space selects.
 const FILTERS = [
   { id: 'all', label: 'Tümü' },
   { id: 'open', label: 'Açık' },
@@ -15,6 +16,7 @@ const FILTERS = [
 export function ListWithDetail({ invoices = INVOICES }: { invoices?: Invoice[] }) {
   const [filter, setFilter] = useState<(typeof FILTERS)[number]['id']>('all');
   const [selected, setSelected] = useState<Invoice | null>(null);
+  const [checked, setChecked] = useState<string[]>([]);
   const rows = filter === 'all' ? invoices : invoices.filter((i) => i.status === filter);
 
   const columns: Column<Invoice>[] = [
@@ -35,6 +37,15 @@ export function ListWithDetail({ invoices = INVOICES }: { invoices?: Invoice[] }
     { id: 'status', header: 'Durum', value: (r) => INVOICE_STATUS[r.status].label, cell: (r) => <InvoiceStatus value={r.status} /> },
     { id: 'total', header: 'Tutar', value: (r) => r.total, type: 'money', sortable: true, total: true },
   ];
+
+  function exportChecked() {
+    const csv = toCsv(columns, invoices.filter((i) => checked.includes(i.id)));
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'faturalar.csv';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
 
   return (
     <section className="flex flex-col gap-4">
@@ -61,6 +72,14 @@ export function ListWithDetail({ invoices = INVOICES }: { invoices?: Invoice[] }
         rowId={(r) => r.id}
         defaultSort={{ id: 'date', dir: 'desc' }}
         onRowClick={setSelected}
+        selectedIds={checked}
+        onSelectionChange={setChecked}
+        rowLabel={(r) => r.number}
+        bulkActions={
+          <Button type="button" size="sm" variant="secondary" onClick={exportChecked}>
+            <Download /> Excel'e aktar
+          </Button>
+        }
         empty={
           <EmptyState
             title="Bu süzgece uyan fatura yok"

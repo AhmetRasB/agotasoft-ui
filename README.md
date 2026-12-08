@@ -44,7 +44,7 @@ Density is chosen with `<html data-density="compact | default | comfortable">`.
 |---|---|---|
 | `Button` | beta | Actions; `primary` is the only cobalt one. |
 | `StatusChip` | beta | Dot + text status badge (success, warning, danger, idle, info, ai). |
-| `DataTable` | beta | Dense tables: Turkish-aware sorting, money/number/date columns, totals row, density-aware rows; `toCsv()` for Excel. |
+| `DataTable` | beta | Dense tables: Turkish-aware sorting, money/number/date columns, totals row, keyboard rows, row selection with bulk actions, density-aware rows; `toCsv()` for Excel. |
 | `Sidebar` | beta | App navigation, two levels, router-agnostic via `renderLink`. |
 | `KpiCard` | beta | Headline number with a colored change. |
 | `Banner` | beta | Inline info, success, warning, danger and AI messages. |
