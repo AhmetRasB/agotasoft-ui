@@ -16,3 +16,4 @@ An RFC is required before:
 | [0001](0001-locale-provider.md) | LocaleProvider and locale-aware formatters | Implemented |
 | [0002](0002-form-fields.md) | Form fields | Implemented |
 | [0003](0003-toast.md) | Toast | Implemented |
+| [0004](0004-tabs.md) | Tabs | Implemented |

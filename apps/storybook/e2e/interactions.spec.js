@@ -126,3 +126,33 @@ test('Toast: undo runs and closes, Escape closes, timed toasts close and replace
   await page.mouse.move(0, 0);
   await expect(region.getByRole('listitem')).toHaveCount(0, { timeout: 5000 });
 });
+
+test('Tabs: one tab stop, arrows wrap and skip disabled, Home/End, manual activation', async ({ page }) => {
+  await page.goto(story('navigation-tabs--default'));
+  const list = page.getByRole('tablist', { name: 'Demir Yapı Ltd. Şti.' });
+  const tab = (name) => list.getByRole('tab', { name });
+  await expect(tab('Özet')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tabpanel', { name: 'Özet' })).toContainText('Bakiye');
+  await tab('Özet').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(tab(/Hareketler/)).toBeFocused();
+  await expect(tab(/Hareketler/)).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByTestId('selected')).toHaveText('Seçili: hareketler');
+  await page.keyboard.press('End');
+  await expect(tab('Notlar')).toBeFocused();
+  await page.keyboard.press('ArrowLeft');
+  await expect(tab(/Belgeler/)).toBeFocused(); // e-Fatura is disabled
+  await page.keyboard.press('Home');
+  await page.keyboard.press('ArrowLeft');
+  await expect(tab('Notlar')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('tabpanel', { name: 'Notlar' })).toBeFocused();
+
+  await page.goto(story('navigation-tabs--manual-activation'));
+  await page.getByRole('tab', { name: 'Özet' }).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('tab', { name: /Hareketler/ })).toBeFocused();
+  await expect(page.getByTestId('selected')).toHaveText('Seçili: ozet');
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('selected')).toHaveText('Seçili: hareketler');
+});
