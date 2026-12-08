@@ -1,6 +1,6 @@
 {
   "name": "@agotasoft/create",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "New AgotaSoft-styled app: Vite + React 19 + Tailwind 4 + @agotasoft/ui. Usage: npx @agotasoft/create <dir>",
   "type": "module",
   "license": "MIT",
