@@ -22,7 +22,7 @@ Product-specific components (finance, e-invoice) stay in product repositories.
 | 7 | ✅ **ConfirmDialog** (0.9, [RFC-0008](../rfcs/0008-confirm-dialog.md)) | Destructive confirms are hand-built in a Sheet today. | Built on the native `<dialog>` like `Sheet`. |
 | 8 | ✅ **Pagination** (0.9, [RFC-0009](../rfcs/0009-pagination.md)) | Server-side lists. | Page size, total count, Turkish labels. |
 | 9 | ✅ **Tooltip** (0.9, [RFC-0010](../rfcs/0010-tooltip.md)) | Icon-only buttons and truncated cells. | Never the only place for essential information. |
-| 10 | **Skeleton** | Loading states without layout jump. | Respects `prefers-reduced-motion`. |
+| 10 | ✅ **Skeleton** (0.9, [RFC-0011](../rfcs/0011-skeleton.md)), plus `DataTable loading` | Loading states without layout jump. | Respects `prefers-reduced-motion`. |
 | 11 | **FileUpload** | Document attachments, e-invoice XML import. | Drag and drop plus a real button; progress and error per file. |
 
 Each lands as `alpha`, moves to `beta` once docs, tests and an example are complete, and to `stable` after use in two products (ADR-0003).

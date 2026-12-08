@@ -1,6 +1,7 @@
 import { useMemo, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { ArrowDown, ArrowUp, ChevronsUpDown } from 'lucide-react';
 import { BOX } from './Checkbox.js';
+import { Skeleton } from './Skeleton.js';
 import { cn } from './cn.js';
 import { formatDate, formatMoney, formatNumber, getCollator } from './format.js';
 import { useLocale } from './locale.js';
@@ -46,6 +47,10 @@ export interface DataTableProps<T> {
   bulkActions?: ReactNode;
   /** Row name for its checkbox ("Seç: FŞ-2026-0142"). Default: the first column's value. */
   rowLabel?: (row: T) => string;
+  /** Shows placeholder rows (and keeps the header) while data loads; the table is `aria-busy`. */
+  loading?: boolean;
+  /** Number of placeholder rows while loading. Default 5. */
+  loadingRows?: number;
   /** Shown instead of the body when there are no rows, e.g. an EmptyState. */
   empty?: ReactNode;
   /** Footer label of the totals row. Default from `LocaleProvider` (`Toplam`). */
@@ -99,7 +104,7 @@ export function columnTotal<T>(rows: T[], col: Column<T>): number {
 /** Data table for dense business screens. Row height and cell padding follow `data-density` (D11). */
 export function DataTable<T>({
   columns, rows, rowId, caption, captionHidden, defaultSort, onRowClick, selectedIds, onSelectionChange, bulkActions, rowLabel,
-  empty, totalLabel, className,
+  loading = false, loadingRows = 5, empty, totalLabel, className,
 }: DataTableProps<T>) {
   const { locale, messages } = useLocale();
   const [sort, setSort] = useState<SortState | undefined>(defaultSort);
@@ -155,7 +160,7 @@ export function DataTable<T>({
           )}
         </div>
       )}
-      <table className="w-full border-collapse text-body">
+      <table aria-busy={loading || undefined} className="w-full border-collapse text-body">
         <caption className={cn('px-(--cell-px) py-2 text-left text-section font-semibold', captionHidden && 'sr-only')}>{caption}</caption>
         <thead className="sticky top-0 z-10 bg-card">
           <tr className="border-b border-border">
@@ -202,12 +207,23 @@ export function DataTable<T>({
           </tr>
         </thead>
         <tbody>
-          {sorted.length === 0 && (
+          {loading &&
+            Array.from({ length: loadingRows }, (_, r) => (
+              <tr key={`loading-${r}`} className="border-b border-border last:border-b-0">
+                {selectable && <td className={cellBase} />}
+                {columns.map((c, i) => (
+                  <td key={c.id} className={cn(cellBase, c.className)}>
+                    <Skeleton className={isNumeric(c.type) ? 'ml-auto w-20' : 'w-3/4'} label={r === 0 && i === 0} />
+                  </td>
+                ))}
+              </tr>
+            ))}
+          {!loading && sorted.length === 0 && (
             <tr>
               <td colSpan={columns.length + (selectable ? 1 : 0)}>{empty ?? <div className="px-(--cell-px) py-6 text-center text-muted-foreground">{messages.noRecords}</div>}</td>
             </tr>
           )}
-          {sorted.map((row, i) => {
+          {!loading && sorted.map((row, i) => {
             const id = ids[i]!;
             const on = selected.has(id);
             return (
@@ -238,7 +254,7 @@ export function DataTable<T>({
             );
           })}
         </tbody>
-        {hasTotals && (
+        {hasTotals && !loading && (
           <tfoot>
             <tr className="border-t border-border bg-muted font-semibold">
               {selectable && <td className={cellBase} />}

@@ -17,7 +17,8 @@
     "Use `type: 'money'` and `total: true` instead of formatting cells yourself.",
     "Pass an EmptyState to `empty`.",
     "Keep selection in the page state; it survives sorting and filtering. Clear it after a bulk action finishes.",
-    "Give `rowLabel` the record's human name (document number) so each checkbox is named."
+    "Give `rowLabel` the record's human name (document number) so each checkbox is named.",
+    "Pass `loading` while the first page or a new filter loads; the header stays and rows are placeholders."
   ],
   "dont": [
     "Sum amounts on the client for anything legally relevant; totals are for display.",
@@ -28,12 +29,14 @@
     "With `onRowClick` or selection, rows are one Tab stop: Up/Down, Home/End move, Enter opens, Space selects. Keys typed inside a cell's own button or link are left alone.",
     "Row checkboxes are named \"Seç: <rowLabel>\" and skipped by Tab (the row takes Space); the header checkbox selects all shown rows and shows a mixed state.",
     "The bulk bar's count is a polite live region (\"3 seçili\").",
-    "Still put a link or button in the row (for example the document number): screen-reader users in browse mode do not land on rows."
+    "Still put a link or button in the row (for example the document number): screen-reader users in browse mode do not land on rows.",
+    "While `loading`, the table is `aria-busy` and \"Yükleniyor…\" is announced once."
   ],
   "related": [
     "EmptyState",
     "Sheet",
     "StatusChip",
-    "Money"
+    "Money",
+    "Skeleton"
   ]
 }

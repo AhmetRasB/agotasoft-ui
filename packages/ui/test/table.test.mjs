@@ -70,3 +70,19 @@ test('pageItems: first, last, neighbours and gaps', async () => {
   assert.deepEqual(pageItems(20, 20), [1, '…', 16, 17, 18, 19, 20]);
   assert.deepEqual(pageItems(4, 8), [1, 2, 3, 4, 5, '…', 8]);
 });
+
+test('DataTable loading: aria-busy, placeholder rows, one status, no empty text or totals', async () => {
+  const { createElement: h } = await import('react');
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  const { DataTable } = await import('../dist/DataTable.js');
+  const { Skeleton } = await import('../dist/Skeleton.js');
+  const cols = [{ id: 'a', header: 'A', value: (r) => r.a, type: 'money', total: true }];
+  const html = renderToStaticMarkup(h(DataTable, { caption: 'T', columns: cols, rows: [{ a: 1 }], rowId: () => 'x', loading: true, loadingRows: 3 }));
+  assert.match(html, /<table aria-busy="true"/);
+  assert.equal((html.match(/<tr class="border-b border-border last:border-b-0">/g) ?? []).length, 3);
+  assert.equal((html.match(/role="status"/g) ?? []).length, 1);
+  assert.match(html, /Yükleniyor…/);
+  assert.doesNotMatch(html, /Kayıt yok|<tfoot/);
+  assert.match(renderToStaticMarkup(h(Skeleton, { lines: 3 })), /^<span aria-hidden="true"[^>]*>(<span[^>]*><\/span>){3}<\/span>$/);
+  assert.doesNotMatch(renderToStaticMarkup(h(Skeleton)), /status/);
+});
