@@ -32,3 +32,11 @@ test('runs as a CLI through a symlink (how npx calls it)', async () => {
   assert.match(out, /Created:/);
   assert.ok(existsSync(join(dir, 'app/package.json')));
 });
+
+// create writes ^<its own version> for @agotasoft/* packages, so all three must share one version.
+test('tokens, ui and create are released as one fixed version group', () => {
+  const root = new URL('../../../', import.meta.url);
+  const config = JSON.parse(readFileSync(new URL('.changeset/config.json', root), 'utf8'));
+  const group = config.fixed.find((g) => g.includes('@agotasoft/create')) ?? [];
+  assert.deepEqual([...group].sort(), ['@agotasoft/create', '@agotasoft/tokens', '@agotasoft/ui']);
+});
