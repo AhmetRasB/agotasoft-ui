@@ -135,7 +135,14 @@ export function CommandPalette({
               className="h-11 min-w-0 flex-1 bg-transparent text-form outline-none placeholder:text-muted-foreground"
             />
           </div>
-          <ul ref={listRef} id={listId} role="listbox" aria-label={label} className="max-h-80 overflow-y-auto p-1">
+          <ul
+            ref={listRef}
+            id={listId}
+            role="listbox"
+            aria-label={label}
+            tabIndex={-1} // scrollable lists are tab stops in Chrome and Firefox; focus stays in the input
+            className="max-h-80 overflow-y-auto p-1"
+          >
             {results.length === 0 && <li role="presentation" className="px-3 py-6 text-center text-body text-muted-foreground">{emptyText}</li>}
             {groups.map(([group, items]) => (
               <li key={group || '_'} role="presentation">
