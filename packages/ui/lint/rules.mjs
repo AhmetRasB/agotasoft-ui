@@ -7,7 +7,7 @@
 const PALETTE = 'slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose';
 const UTILITY = 'bg|text|border|border-[trblxy]|ring|ring-offset|outline|fill|stroke|from|via|to|divide|placeholder|decoration|shadow|accent|caret';
 
-/** @type {{ id: string, description: string, patterns: [RegExp, string][] }[]} */
+/** @type {{ id: string, description: string, patterns: [RegExp, string][], file?: (code: string) => { index: number, match: string, message: string }[] }[]} */
 export const RULES = [
   {
     id: 'no-raw-colors',
@@ -44,7 +44,42 @@ export const RULES = [
       [/\.localeCompare\(/g, 'localeCompare(): sort Turkish text with collator.compare.'],
     ],
   },
+  {
+    id: 'compat-theme',
+    description: 'With styles.compat.css, your own @theme must not redefine a token the components use (it wins over the token).',
+    patterns: [],
+    file: compatTheme,
+  },
 ];
+
+// shadcn names the compat entry binds (`--color-primary: var(--primary)` is fine: the variable carries the token value).
+const SHARED = 'background|foreground|card|card-foreground|popover|popover-foreground|primary|primary-foreground|secondary|secondary-foreground|muted|muted-foreground|accent|accent-foreground|destructive|destructive-foreground|border|input|ring';
+const THEME_DECL = new RegExp(`(--(?:color-(${SHARED})|font-sans|font-mono))\\s*:\\s*([^;}]*)`, 'g');
+
+/**
+ * In a CSS file that imports the compat entry, finds `@theme` entries that override a token: a shared color set to
+ * anything but its shadcn variable, or the sans/mono font. Tailwind keeps the last `@theme` value, and the template's
+ * block comes after the imports, so it would win.
+ * @param {string} code comment-masked text
+ * @returns {{ index: number, match: string, message: string }[]}
+ */
+function compatTheme(code) {
+  if (!/@agotasoft\/(?:ui\/styles|tokens\/tokens)\.compat\.css/.test(code)) return [];
+  const out = [];
+  for (const block of code.matchAll(/@theme\b[^{;]*\{([^}]*)\}/g)) {
+    const start = (block.index ?? 0) + block[0].indexOf('{') + 1;
+    for (const m of block[1].matchAll(THEME_DECL)) {
+      const [, name, color, value] = m;
+      if (color && value.trim() === `var(--${color})`) continue;
+      out.push({
+        index: start + (m.index ?? 0),
+        match: name,
+        message: `${name} in your @theme overrides the @agotasoft token: delete it (styles.compat.css defines it${color ? ` and sets --${color}` : ''}).`,
+      });
+    }
+  }
+  return out;
+}
 
 /**
  * Blanks out comments (`//`, `/* *\/`, `<!-- -->`) with spaces, keeping line and column positions.
@@ -92,12 +127,26 @@ export function check(text, { rules } = {}) {
   const lines = text.split('\n');
   const code = maskComments(text).split('\n');
   const found = [];
-  code.forEach((line, i) => {
+  const allowedAt = (i) => {
     const allowed = new Set();
     for (const l of [lines[i - 1] ?? '', lines[i] ?? '']) {
       const m = ALLOW.exec(l);
       if (m) for (const id of m[1].split(/[\s,]+/)) allowed.add(id);
     }
+    return allowed;
+  };
+  const masked = code.join('\n');
+  for (const rule of active) {
+    if (!rule.file) continue;
+    for (const f of rule.file(masked)) {
+      const before = masked.slice(0, f.index).split('\n');
+      const line = before.length - 1;
+      if (allowedAt(line).has(rule.id)) continue;
+      found.push({ rule: rule.id, message: f.message, line: line + 1, column: before[line].length + 1, match: f.match });
+    }
+  }
+  code.forEach((line, i) => {
+    const allowed = allowedAt(i);
     for (const rule of active) {
       if (allowed.has(rule.id)) continue;
       // One finding per spot: `bg-[#fff]` is an arbitrary color, not also a hex color.

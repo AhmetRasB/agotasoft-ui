@@ -2,7 +2,14 @@
 // Usage: node scripts/build.mjs [--check]  (--check: fail if the generated files are out of date)
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { load, group, themeGroups, cssName, cssValue } from './tokens.mjs';
+import { load, group, themeGroups, cssName, cssValue, resolve } from './tokens.mjs';
+
+/** shadcn/ui variable names a host template reads (`--color-primary: var(--primary)` …). */
+export const SHADCN = [
+  'background', 'foreground', 'card', 'card-foreground', 'popover', 'popover-foreground',
+  'primary', 'primary-foreground', 'secondary', 'secondary-foreground', 'muted', 'muted-foreground',
+  'accent', 'accent-foreground', 'destructive', 'destructive-foreground', 'border', 'input', 'ring',
+];
 
 const HEADER = '/* GENERATED: do not edit. Source tokens.json, command `pnpm --filter @agotasoft/tokens build`. */\n';
 
@@ -23,13 +30,18 @@ export function generate(t = load()) {
     '/* Tailwind 4: `@import "tailwindcss"; @import "@agotasoft/tokens/tokens.css";` */\n' +
     '/* The default Tailwind color and shadow palettes are reset: only token colors are available. */\n' +
     `@theme static {\n  --color-*: initial;\n  --shadow-*: initial;\n${theme.join('\n')}\n}\n\n${shared}\n`;
+  const bridge = SHADCN.filter((k) => t.color?.[k]).map((k) => `  --${k}: ${resolve(t, t.color[k].$value)};`);
   const compat =
     HEADER +
     '/* Tailwind 4, for an existing project that keeps its own palette (gradual adoption):\n' +
-    '   `@import "tailwindcss"; <your theme>; @import "@agotasoft/tokens/tokens.compat.css";`\n' +
-    '   Default Tailwind colors (blue-500 …) stay; token names that also exist in your theme\n' +
-    '   (primary, background, border …) take the token value when imported after it. */\n' +
-    `@theme static {\n${theme.join('\n')}\n}\n\n${shared}\n`;
+    '   `@import "tailwindcss"; @import "@agotasoft/tokens/tokens.compat.css";`, anywhere among your imports.\n' +
+    '   Default Tailwind colors (blue-500 …) stay. Shared names (primary, background, border …) take the token\n' +
+    '   value whatever the order: a template that maps them (`--color-primary: var(--primary)`) reads the\n' +
+    '   shadcn variables below, which win over its own `:root` by specificity. In the host\'s dark mode its\n' +
+    '   own values apply (the tokens have no dark theme). A template `@theme` that sets a shared name to\n' +
+    '   anything else (`--font-sans: var(--font-geist-sans)`) still wins: `agotasoft-check` flags it. */\n' +
+    `@theme static {\n${theme.join('\n')}\n}\n\n${shared}\n\n` +
+    `/* shadcn variables (literal values: the template may map --color-* back to them). */\n:root:not(.dark) {\n${bridge.join('\n')}\n}\n`;
   const plain = HEADER + '/* The same variables for projects without Tailwind. */\n' + `:root {\n${theme.join('\n')}\n}\n\n${shared}\n`;
   return { 'tokens.css': tailwind, 'tokens.compat.css': compat, 'tokens.vars.css': plain };
 }

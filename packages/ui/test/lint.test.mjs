@@ -99,3 +99,26 @@ test('findings keep their real line and column after comments', () => {
   assert.equal(f.line, 2);
   assert.equal(f.column, 20);
 });
+
+test('compat-theme: a template @theme after the compat import must not redefine tokens', () => {
+  const css = [
+    '@import "tailwindcss";',
+    '@import "@agotasoft/ui/styles.compat.css";',
+    '@theme inline {',
+    '  --color-primary: var(--primary);',
+    '  --color-border: var(--color-neutral-200);',
+    '  --font-sans: var(--font-geist-sans);',
+    '  --color-chart-1: var(--chart-1);',
+    '  /* --font-mono: x; */',
+    '}',
+  ].join('\n');
+  const found = check(css, { rules: ['compat-theme'] });
+  assert.deepEqual(found.map((f) => [f.match, f.line, f.column]), [['--color-border', 5, 3], ['--font-sans', 6, 3]]);
+  assert.match(found[0].message, /sets --border/);
+});
+
+test('compat-theme: silent without the compat import, and with agotasoft-allow', () => {
+  assert.equal(check('@theme { --font-sans: x; }', { rules: ['compat-theme'] }).length, 0);
+  const css = '@import "@agotasoft/tokens/tokens.compat.css";\n@theme {\n  /* agotasoft-allow compat-theme */\n  --font-sans: x;\n  --font-mono: y;\n}';
+  assert.deepEqual(check(css, { rules: ['compat-theme'] }).map((f) => f.match), ['--font-mono']);
+});

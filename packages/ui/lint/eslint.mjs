@@ -27,7 +27,7 @@ const rules = Object.fromEntries(
 const plugin = { meta: { name: '@agotasoft/ui/eslint' }, rules, configs: {} };
 plugin.configs.recommended = {
   plugins: { agotasoft: plugin },
-  rules: { 'agotasoft/no-raw-colors': 'error', 'agotasoft/prefer-components': 'warn', 'agotasoft/use-formatters': 'warn' },
+  rules: { 'agotasoft/no-raw-colors': 'error', 'agotasoft/prefer-components': 'warn', 'agotasoft/use-formatters': 'warn', 'agotasoft/compat-theme': 'error' },
 };
 
 export default plugin;

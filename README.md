@@ -36,15 +36,15 @@ pnpm add @agotasoft/ui
 
 With `@tailwindcss/postcss` instead of `@tailwindcss/vite`, import the fonts from JS (`import '@agotasoft/ui/fonts.css'` in your entry file): the PostCSS plugin does not rewrite the font files' relative URLs, so a CSS `@import` silently drops them.
 
-**Existing project with its own palette** (for example a shadcn template using `bg-blue-500`): `styles.css` resets Tailwind's default colors, which breaks those screens. Adopt gradually with the compat entry, imported after your own theme:
+**Existing project with its own palette** (for example a shadcn template using `bg-blue-500`): `styles.css` resets Tailwind's default colors, which breaks those screens. Adopt gradually with the compat entry, next to your other imports (order does not matter):
 
 ```css
 @import "tailwindcss";
-@import "./theme.css"; /* your existing @theme */
 @import "@agotasoft/ui/styles.compat.css";
+/* your template's @theme inline { --color-primary: var(--primary); … } and :root { --primary: … } can stay */
 ```
 
-It keeps the default palette and adds every token; names you share with the package (`primary`, `background`, `border`, `ring` …) take the token values. Move to `styles.css` once no screen needs the default palette.
+It keeps the default palette and adds every token; names you share with the package (`primary`, `background`, `border`, `ring` …) take the token values, including through the template's shadcn variables (`--primary`, `--border` …). In the template's dark mode (`.dark`) its own values apply. One thing to delete by hand: a template `@theme` entry that sets a shared name to something else, typically `--font-sans: var(--font-geist-sans)`; `agotasoft-check` reports it (rule `compat-theme`). Move to `styles.css` once no screen needs the default palette.
 
 Projects without Tailwind can use the variables only: `pnpm add @agotasoft/tokens`, then `@import "@agotasoft/tokens/tokens.vars.css";`.
 
@@ -89,7 +89,7 @@ Status follows [ADR-0003](docs/adr/0003-governance-and-versioning.md): `alpha` m
 
 - `@agotasoft/ui/AGENTS.md`: the rules in short bullets. The starter copies it and imports it from `CLAUDE.md`; copy it into existing projects.
 - `@agotasoft/ui/components.json` and `@agotasoft/ui/llms.txt`: the full catalog (props, types, guidelines, examples) generated at build.
-- `npx agotasoft-check src`: flags raw colors, hand-made versions of existing components and hand-formatted money or dates.
+- `npx agotasoft-check src`: flags raw colors, hand-made versions of existing components, hand-formatted money or dates and, with `styles.compat.css`, template `@theme` entries that override a token.
 - ESLint (flat config):
 
 ```js

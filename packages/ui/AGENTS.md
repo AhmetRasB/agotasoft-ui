@@ -21,4 +21,4 @@ Copy this file into a project that uses `@agotasoft/ui` (or reference it from yo
 - Icons are Lucide (`lucide-react`), 16 or 20 px, stroke 1.5.
 - Every table has a caption; every icon-only button has an `aria-label` (wrap it in `Tooltip` with the same text for sighted users); tables with `onRowClick` also have a link or button in the row.
 - Prefer components with status `stable` or `beta`; `alpha` components may change in any minor release.
-- Run `npx agotasoft-check src` (ships with this package) before finishing; it flags raw colors, hand-made buttons/tables/dialogs/form controls and hand-formatted numbers.
+- Run `npx agotasoft-check src` (ships with this package) before finishing; it flags raw colors, hand-made buttons/tables/dialogs/form controls, hand-formatted numbers and, with `styles.compat.css`, template `@theme` entries that override a token.
