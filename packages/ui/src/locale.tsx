@@ -40,6 +40,9 @@ export interface Messages {
   fileTypeNotAllowed: string;
   /** DatePicker empty field. */
   datePlaceholder: string;
+  dateInvalid: string;
+  dateTooEarly: string;
+  dateTooLate: string;
   /** DatePicker calendar button and month navigation. */
   openCalendar: string;
   previousMonth: string;
@@ -95,6 +98,9 @@ export const tr: Messages = {
   fileTooLarge: '{name}: {max} sınırını aşıyor',
   fileTypeNotAllowed: '{name}: bu dosya türü kabul edilmiyor',
   datePlaceholder: 'GG.AA.YYYY',
+  dateInvalid: '"{text}" bir tarih değil; önceki değer korundu.',
+  dateTooEarly: 'Tarih {date} ya da sonrası olmalı; önceki değer korundu.',
+  dateTooLate: 'Tarih {date} ya da öncesi olmalı; önceki değer korundu.',
   openCalendar: 'Takvimi aç',
   previousMonth: 'Önceki ay',
   nextMonth: 'Sonraki ay',
@@ -141,6 +147,9 @@ export const en: Messages = {
   fileTooLarge: '{name}: larger than {max}',
   fileTypeNotAllowed: '{name}: this file type is not allowed',
   datePlaceholder: 'MM/DD/YYYY',
+  dateInvalid: '"{text}" is not a date; the previous value was kept.',
+  dateTooEarly: 'The date must be {date} or later; the previous value was kept.',
+  dateTooLate: 'The date must be {date} or earlier; the previous value was kept.',
   openCalendar: 'Open calendar',
   previousMonth: 'Previous month',
   nextMonth: 'Next month',

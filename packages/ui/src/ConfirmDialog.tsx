@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { CircleAlert } from 'lucide-react';
 import { Button } from './Button.js';
 import { cn } from './cn.js';
@@ -30,7 +30,10 @@ export interface ConfirmDialogProps {
   className?: string;
 }
 
-/** Asks before an action that is destructive or hard to undo. Native modal `<dialog>` with role alertdialog; focus starts on Cancel. */
+/**
+ * Asks before an action that is destructive or hard to undo. Native modal `<dialog>` with role alertdialog.
+ * Focus starts on Cancel (on the type-to-confirm field with `requireText`), even when `children` hold other fields.
+ */
 export function ConfirmDialog({
   open,
   onOpenChange,
@@ -52,10 +55,17 @@ export function ConfirmDialog({
   const titleId = useId();
   const descId = useId();
   const inputId = useId();
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  const typedRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (open) setTyped('');
   }, [open]);
+
+  // Runs after useDialog's showModal(), which focused the first focusable element, maybe a field in `children`.
+  useEffect(() => {
+    if (open) (requireText ? typedRef.current : cancelRef.current)?.focus();
+  }, [open, requireText]);
 
   const matches = !requireText || typed.trim().toLocaleLowerCase(locale) === requireText.toLocaleLowerCase(locale);
 
@@ -111,6 +121,7 @@ export function ConfirmDialog({
                 {messages.typeToConfirm.replace('{text}', requireText)}
               </label>
               <input
+                ref={typedRef}
                 id={inputId}
                 autoComplete="off"
                 spellCheck={false}
@@ -127,7 +138,7 @@ export function ConfirmDialog({
             </p>
           )}
           <div className="flex flex-wrap justify-end gap-2">
-            <Button type="button" variant="secondary" disabled={pending} onClick={() => onOpenChange(false)}>
+            <Button ref={cancelRef} type="button" variant="secondary" disabled={pending} onClick={() => onOpenChange(false)}>
               {cancelLabel ?? messages.cancel}
             </Button>
             <Button type="submit" variant={tone === 'danger' ? 'destructive' : 'primary'} disabled={!matches || pending} aria-busy={pending || undefined}>

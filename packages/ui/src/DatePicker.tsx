@@ -30,6 +30,8 @@ export function DatePicker({ value, defaultValue = null, onValueChange, min, max
   const inputRef = useRef<HTMLInputElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const dialogId = useId();
+  const noticeId = useId();
+  const [notice, setNotice] = useState<string | null>(null); // why typed text was not taken
 
   const inRange = (iso: string) => (!min || iso >= min) && (!max || iso <= max);
   const set = (iso: string | null) => {
@@ -39,8 +41,20 @@ export function DatePicker({ value, defaultValue = null, onValueChange, min, max
   const commit = () => {
     if (text === null) return;
     const iso = text.trim() === '' ? null : parseDateInput(text, locale);
-    if (iso === null && text.trim() !== '') return setText(null); // not a date: show the last valid value again
-    if (iso && !inRange(iso)) return setText(null);
+    // Not taken: show the last valid value again and say why, instead of reverting silently.
+    if (iso === null && text.trim() !== '') {
+      setNotice(messages.dateInvalid.replace('{text}', text.trim()));
+      return setText(null);
+    }
+    if (iso && min && iso < min) {
+      setNotice(messages.dateTooEarly.replace('{date}', formatIsoDate(min, locale)));
+      return setText(null);
+    }
+    if (iso && max && iso > max) {
+      setNotice(messages.dateTooLate.replace('{date}', formatIsoDate(max, locale)));
+      return setText(null);
+    }
+    setNotice(null);
     set(iso);
     setText(null);
   };
@@ -54,13 +68,17 @@ export function DatePicker({ value, defaultValue = null, onValueChange, min, max
     >
       <input
         {...props}
+        aria-describedby={[props['aria-describedby'], notice ? noticeId : null].filter(Boolean).join(' ') || undefined}
         ref={inputRef}
         type="text"
         inputMode="numeric"
         autoComplete="off"
         placeholder={placeholder ?? messages.datePlaceholder}
         value={text ?? (current ? formatIsoDate(current, locale) : '')}
-        onChange={(e) => setText(e.target.value)}
+        onChange={(e) => {
+          setText(e.target.value);
+          setNotice(null);
+        }}
         onBlur={commit}
         onKeyDown={(e) => {
           if (e.key === 'Enter') commit();
@@ -84,6 +102,9 @@ export function DatePicker({ value, defaultValue = null, onValueChange, min, max
       >
         <CalendarDays aria-hidden />
       </button>
+      <p id={noticeId} role="status" className="mt-1 text-label text-warning-fg empty:mt-0">
+        {notice}
+      </p>
       {name && <input type="hidden" name={name} value={current ?? ''} />}
       {open && (
         <Calendar
@@ -93,6 +114,7 @@ export function DatePicker({ value, defaultValue = null, onValueChange, min, max
           inRange={inRange}
           labels={messages}
           onSelect={(iso) => {
+            setNotice(null);
             set(iso);
             setText(null);
             setOpen(false);
