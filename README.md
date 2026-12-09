@@ -1,5 +1,10 @@
 # agotasoft-ui
 
+[![npm](https://img.shields.io/npm/v/@agotasoft/ui?label=%40agotasoft%2Fui)](https://www.npmjs.com/package/@agotasoft/ui)
+[![CI](https://github.com/AhmetRasB/agotasoft-ui/actions/workflows/ci.yml/badge.svg)](https://github.com/AhmetRasB/agotasoft-ui/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/AhmetRasB/agotasoft-ui/badge)](https://scorecard.dev/viewer/?uri=github.com/AhmetRasB/agotasoft-ui)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 AgotaSoft's design system: OKLCH design tokens, React components and a project starter. Built Turkish-first (`₺1.234,56`, `05.12.2026`, full ğ ş İ ı glyph coverage) but usable in any Tailwind 4 or plain-CSS project.
 
 | Package | Description |
