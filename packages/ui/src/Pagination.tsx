@@ -7,8 +7,10 @@ export interface PaginationProps {
   /** Current page, starting at 1. */
   page: number;
   pageSize: number;
-  /** Total number of records on the server. */
-  total: number;
+  /** Total number of records on the server: numbered pages and the record range. Leave it out for cursor-paged APIs and pass `hasNext`. */
+  total?: number;
+  /** Cursor mode (no `total`): whether a next page exists, e.g. `nextCursor != null`. Shows "Sayfa N" with previous/next only. */
+  hasNext?: boolean;
   onPageChange: (page: number) => void;
   /** Shows a page-size select when set. */
   onPageSizeChange?: (size: number) => void;
@@ -33,20 +35,26 @@ const BTN =
   'inline-flex h-8 min-w-8 items-center justify-center rounded-control px-2 text-body tabular-nums transition-colors duration-150 ' +
   'hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-4 [&_svg]:stroke-[1.5]';
 
-/** Page navigation for server-side lists: record range, page numbers, previous/next and an optional page size. */
-export function Pagination({ page, pageSize, total, onPageChange, onPageSizeChange, pageSizes = [25, 50, 100], label, className }: PaginationProps) {
+/**
+ * Page navigation for server-side lists: record range, page numbers, previous/next and an optional page size.
+ * Without `total` (cursor-paged APIs) it shows "Sayfa N" and previous/next; keep the cursors of visited pages to go back.
+ */
+export function Pagination({ page, pageSize, total, hasNext = false, onPageChange, onPageSizeChange, pageSizes = [25, 50, 100], label, className }: PaginationProps) {
   const { locale, messages } = useLocale();
-  const count = Math.max(1, Math.ceil(total / pageSize));
+  const cursor = total === undefined;
+  const count = cursor ? Math.max(1, page + (hasNext ? 1 : 0)) : Math.max(1, Math.ceil(total / pageSize));
   const current = Math.min(Math.max(1, page), count);
   const from = total === 0 ? 0 : (current - 1) * pageSize + 1;
-  const to = Math.min(current * pageSize, total);
+  const to = Math.min(current * pageSize, total ?? 0);
   const n = (v: number) => formatNumber(v, { locale });
   const go = (p: number) => p !== current && onPageChange(p);
 
   return (
     <nav aria-label={label ?? messages.pagination} className={cn('flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-body', className)}>
       <p className="text-muted-foreground tabular-nums">
-        {messages.recordRange.replace('{from}', n(from)).replace('{to}', n(to)).replace('{total}', n(total))}
+        {cursor
+          ? messages.page.replace('{page}', n(current))
+          : messages.recordRange.replace('{from}', n(from)).replace('{to}', n(to)).replace('{total}', n(total))}
       </p>
       <div className="flex items-center gap-3">
         {onPageSizeChange && (
@@ -71,8 +79,10 @@ export function Pagination({ page, pageSize, total, onPageChange, onPageSizeChan
               <ChevronLeft aria-hidden />
             </button>
           </li>
-          <li className="px-2 text-muted-foreground tabular-nums sm:hidden">{messages.pageOf.replace('{page}', n(current)).replace('{count}', n(count))}</li>
-          {pageItems(current, count).map((p, i) =>
+          {!cursor && (
+            <li className="px-2 text-muted-foreground tabular-nums sm:hidden">{messages.pageOf.replace('{page}', n(current)).replace('{count}', n(count))}</li>
+          )}
+          {(cursor ? [] : pageItems(current, count)).map((p, i) =>
             p === '…' ? (
               <li key={`gap-${i}`} aria-hidden className="hidden w-6 text-center text-muted-foreground sm:block">
                 …

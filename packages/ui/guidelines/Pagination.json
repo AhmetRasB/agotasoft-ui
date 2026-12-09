@@ -14,7 +14,8 @@
   "do": [
     "Keep `page` and `pageSize` in the URL so reload and back keep the place.",
     "Go back to page 1 when filters or page size change.",
-    "Keep DataTable sorting on the server for paged lists; client sorting only sorts the current page."
+    "Keep DataTable sorting on the server for paged lists; client sorting only sorts the current page.",
+    "Cursor-paged API (`nextCursor`, no total): leave out `total`, pass `hasNext`, and keep the cursor of each visited page so Previous works."
   ],
   "dont": [
     "Show it when there is a single page and no page-size choice.",
