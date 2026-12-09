@@ -29,9 +29,16 @@ export interface ComboboxProps
   emptyText?: ReactNode;
   /** Most options shown at once; type to narrow. Default 50. */
   limit?: number;
+  /** Called when `loadOptions` rejects (not on abort). The list shows `loadErrorText`; put a message in `FormField` `error` too if the field can't be left empty. */
+  onLoadError?: (error: unknown) => void;
+  /** Shown in the list when `loadOptions` fails. Default from `LocaleProvider`. */
+  loadErrorText?: ReactNode;
 }
 
-/** Searchable picker for long lists: customers, products, accounts. Turkish-aware ("cinar" finds "Çınar"). Form value goes in `name`. */
+/**
+ * Searchable picker for long lists: customers, products, accounts. Turkish-aware ("cinar" finds "Çınar"). Form value goes in `name`.
+ * Typing clears the selection at once (the field never shows one record while holding another); Escape puts it back.
+ */
 export function Combobox({
   options = [],
   loadOptions,
@@ -40,6 +47,8 @@ export function Combobox({
   onValueChange,
   emptyText,
   limit = 50,
+  onLoadError,
+  loadErrorText,
   name,
   className,
   placeholder,
@@ -56,7 +65,11 @@ export function Combobox({
   const [active, setActive] = useState(0);
   const [loaded, setLoaded] = useState<ComboboxOption[]>([]);
   const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
   const listRef = useRef<HTMLUListElement>(null);
+  const before = useRef<ComboboxOption | null>(null); // selection that typing cleared; Escape restores it
+  const onLoadErrorRef = useRef(onLoadError);
+  onLoadErrorRef.current = onLoadError;
 
   const selected =
     options.find((o) => o.value === selectedValue) ??
@@ -69,8 +82,17 @@ export function Combobox({
     setLoading(true);
     const t = setTimeout(() => {
       loadOptions(query ?? '', ctrl.signal)
-        .then((r) => !ctrl.signal.aborted && setLoaded(r))
-        .catch(() => !ctrl.signal.aborted && setLoaded([]))
+        .then((r) => {
+          if (ctrl.signal.aborted) return;
+          setLoaded(r);
+          setFailed(false);
+        })
+        .catch((err: unknown) => {
+          if (ctrl.signal.aborted) return;
+          setLoaded([]);
+          setFailed(true);
+          onLoadErrorRef.current?.(err);
+        })
         .finally(() => !ctrl.signal.aborted && setLoading(false));
     }, 250);
     return () => {
@@ -96,18 +118,23 @@ export function Combobox({
     listRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
   }, [active]);
 
-  const choose = (o: ComboboxOption | null) => {
-    if (o?.disabled) return;
+  const commit = (o: ComboboxOption | null) => {
     if (value === undefined) setOwn(o?.value ?? null);
     setPicked(o);
     if ((o?.value ?? null) !== selectedValue) onValueChange?.(o?.value ?? null, o);
+  };
+
+  const choose = (o: ComboboxOption | null) => {
+    if (o?.disabled) return;
+    before.current = null;
+    commit(o);
     setQuery(null);
     setOpen(false);
   };
 
   const close = () => {
-    // Typing then leaving: an emptied field clears the value; otherwise the selection stays.
-    if (query !== null && query.trim() === '') choose(null);
+    // Leaving with typed but unchosen text: the selection is already cleared, so the field empties.
+    before.current = null;
     setQuery(null);
     setOpen(false);
   };
@@ -135,6 +162,10 @@ export function Combobox({
         onChange={(e) => {
           setQuery(e.target.value);
           setOpen(true);
+          if (selectedValue !== null) {
+            before.current = selected;
+            commit(null);
+          }
         }}
         onClick={() => setOpen(true)}
         onKeyDown={(e) => {
@@ -146,8 +177,10 @@ export function Combobox({
           } else if (e.key === 'Enter' && showList) {
             e.preventDefault();
             if (results[active]) choose(results[active]);
-          } else if (e.key === 'Escape' && open) {
+          } else if (e.key === 'Escape' && (open || before.current)) {
             e.preventDefault();
+            if (before.current) commit(before.current);
+            before.current = null;
             setQuery(null);
             setOpen(false);
           }
@@ -171,7 +204,7 @@ export function Combobox({
       >
         {results.length === 0 && (
           <li role="presentation" className="px-2 py-3 text-center text-body text-muted-foreground">
-            {loading ? messages.loading : (emptyText ?? messages.noResults)}
+            {loading ? messages.loading : failed ? (loadErrorText ?? messages.loadFailed) : (emptyText ?? messages.noResults)}
           </li>
         )}
         {results.map((o, i) => (

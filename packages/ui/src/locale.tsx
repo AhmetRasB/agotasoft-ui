@@ -18,6 +18,7 @@ export interface Messages {
   noResults: string;
   /** Combobox while options load. */
   loading: string;
+  loadFailed: string;
   /** ConfirmDialog cancel button. */
   cancel: string;
   /** ConfirmDialog type-to-confirm label; `{text}` is replaced. */
@@ -77,6 +78,7 @@ export const tr: Messages = {
   commandPlaceholder: 'Komut ya da sayfa ara…',
   noResults: 'Sonuç yok',
   loading: 'Yükleniyor…',
+  loadFailed: 'Arama yapılamadı. Yeniden yazmayı deneyin.',
   cancel: 'Vazgeç',
   typeToConfirm: 'Onaylamak için {text} yazın',
   pagination: 'Sayfalama',
@@ -122,6 +124,7 @@ export const en: Messages = {
   commandPlaceholder: 'Search commands or pages…',
   noResults: 'No results',
   loading: 'Loading…',
+  loadFailed: 'Search failed. Try typing again.',
   cancel: 'Cancel',
   typeToConfirm: 'Type {text} to confirm',
   pagination: 'Pagination',
