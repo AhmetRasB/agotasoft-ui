@@ -16,3 +16,22 @@ function Demo({ total = 1312, start = 5 }) {
 
 export const Default = { render: () => <Demo /> };
 export const FewPages = { render: () => <Demo total={60} start={1} /> };
+
+function CursorDemo() {
+  const [state, setState] = useState({ page: 1, size: 25 });
+  const pages = 3; // the API says there is no next cursor after page 3
+  return (
+    <div className="flex flex-col gap-3">
+      <Pagination
+        page={state.page}
+        pageSize={state.size}
+        hasNext={state.page < pages}
+        onPageChange={(page) => setState((s) => ({ ...s, page }))}
+        onPageSizeChange={(size) => setState({ page: 1, size })}
+      />
+      <p className="text-label text-muted-foreground" data-testid="state">page {state.page}, size {state.size}</p>
+    </div>
+  );
+}
+
+export const Cursor = { render: () => <CursorDemo /> };

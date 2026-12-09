@@ -381,6 +381,20 @@ test('Pagination: range text, current page, gaps, previous/next, page size reset
   await expect(nav.getByRole('button', { name: 'Önceki sayfa' })).toBeDisabled();
 });
 
+test('Pagination: cursor mode without a total shows the page and previous/next only', async ({ page }) => {
+  await page.goto(story('navigation-pagination--cursor'));
+  const nav = page.getByRole('navigation', { name: 'Sayfalama' });
+  await expect(nav).toContainText('Sayfa 1');
+  await expect(nav.getByRole('button', { name: /^Sayfa \d/ })).toHaveCount(0);
+  await expect(nav.getByRole('button', { name: 'Önceki sayfa' })).toBeDisabled();
+  const next = nav.getByRole('button', { name: 'Sonraki sayfa' });
+  await next.click();
+  await next.click();
+  await expect(page.getByTestId('state')).toHaveText('page 3, size 25');
+  await expect(nav).toContainText('Sayfa 3');
+  await expect(next).toBeDisabled();
+});
+
 test('Tooltip: focus shows at once, Escape hides, hover shows after delay and stays over the tooltip, no double reading', async ({ page }) => {
   await page.goto(story('overlays-tooltip--icon-buttons'));
   const print = page.getByRole('button', { name: 'Yazdır' });
