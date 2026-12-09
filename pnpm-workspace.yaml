@@ -3,3 +3,11 @@ packages:
   - apps/*
 allowBuilds:
   esbuild: true
+# Supply chain: a version must be published for 3 days before it can be installed (minutes),
+# a package may not lose its provenance/trusted-publisher status in a newer version,
+# and transitive dependencies may not come from git or tarball URLs.
+minimumReleaseAge: 4320
+minimumReleaseAgeExclude:
+  - '@agotasoft/*'
+trustPolicy: no-downgrade
+blockExoticSubdeps: true

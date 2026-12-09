@@ -1,13 +1,21 @@
 # Weekly dependency updates as grouped PRs; CI (visual regression included) must pass before merge.
+# Security updates (Dependabot alerts) come as separate PRs as soon as an advisory is published.
+# cooldown: a new version must be a few days old before it is proposed, so a hijacked release is
+# usually caught and pulled before it reaches us (pnpm's minimumReleaseAge does the same locally).
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
     schedule: { interval: weekly }
+    cooldown:
+      default-days: 3
+      semver-major-days: 7
     groups:
       all-npm: { patterns: ['*'] }
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
+    cooldown:
+      default-days: 3
     groups:
       all-actions: { patterns: ['*'] }
