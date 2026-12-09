@@ -2,6 +2,17 @@
   "name": "@agotasoft/tokens",
   "version": "0.10.1",
   "description": "AgotaSoft design tokens: OKLCH colors, type scale, radius, shadow, motion, density. Light theme only.",
+  "keywords": [
+    "design-tokens",
+    "oklch",
+    "tailwindcss",
+    "tailwind4",
+    "css-variables",
+    "design-system",
+    "agotasoft"
+  ],
+  "homepage": "https://ui.agotasoft.com",
+  "author": "AgotaSoft (https://agotasoft.com)",
   "type": "module",
   "license": "MIT",
   "exports": {

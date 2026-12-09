@@ -2,6 +2,20 @@
   "name": "@agotasoft/ui",
   "version": "0.10.1",
   "description": "AgotaSoft React components (Tailwind 4, @agotasoft/tokens) with a machine-readable catalog (components.json, llms.txt), agent rules (AGENTS.md) and a lint (agotasoft-check, ESLint plugin).",
+  "keywords": [
+    "react",
+    "react19",
+    "components",
+    "tailwindcss",
+    "tailwind4",
+    "design-system",
+    "erp",
+    "turkish",
+    "accessibility",
+    "agotasoft"
+  ],
+  "homepage": "https://ui.agotasoft.com",
+  "author": "AgotaSoft (https://agotasoft.com)",
   "type": "module",
   "license": "MIT",
   "sideEffects": [
@@ -15,8 +29,14 @@
     "./styles.css": "./styles.css",
     "./styles.compat.css": "./styles.compat.css",
     "./fonts.css": "./fonts.css",
-    "./eslint": "./lint/eslint.mjs",
-    "./lint": "./lint/rules.mjs",
+    "./eslint": {
+      "types": "./lint/eslint.d.mts",
+      "default": "./lint/eslint.mjs"
+    },
+    "./lint": {
+      "types": "./lint/rules.d.mts",
+      "default": "./lint/rules.mjs"
+    },
     "./components.json": "./components.json",
     "./llms.txt": "./llms.txt",
     "./AGENTS.md": "./AGENTS.md",
