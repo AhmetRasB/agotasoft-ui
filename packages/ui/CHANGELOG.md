@@ -1,5 +1,24 @@
 # @agotasoft/ui
 
+## 0.10.0
+
+### Minor Changes
+
+- 200758b: Accessibility fixes found in the ERP adoption:
+  - Toast: `tone: 'danger'` toasts are announced assertively. Announcements now go through two hidden live regions (polite, assertive); the visible list is no longer a live region.
+  - ConfirmDialog: focus starts on Cancel (or the type-to-confirm field) even when `children` contain fields.
+  - DatePicker / DateRangePicker: text that is not a date or is out of range still reverts, but a notice now says why (`role="status"`, linked with `aria-describedby`). New locale keys `dateInvalid`, `dateTooEarly`, `dateTooLate`.
+- dbbb0fe: Combobox: typing clears the selection at once (`onValueChange(null)`), so leaving the field with an unchosen search no longer keeps the old record; Escape restores it. A failed `loadOptions` now shows "Arama yapılamadı" instead of "Sonuç yok" and calls the new `onLoadError`; `loadErrorText` overrides the message. New locale key `loadFailed`.
+- 3812e8b: Exact decimal-string amounts: `formatMoney`, `formatNumber` and `Money` accept `"12345678901234567.89"` and format it without passing through a float. DataTable money and number columns accept decimal strings: totals are exact (returned as a decimal string when any value is a string), sorting is numeric and CSV keeps every digit. Amounts that round to zero never show a minus. New type `DecimalValue`.
+- aba1620: Pagination: cursor mode for APIs that return `nextCursor` and no total. Leave out `total` and pass `hasNext`; it shows "Sayfa N" with previous/next and the optional page-size select.
+- 2e520d2: New gradual-adoption entry for projects that still use Tailwind's default palette (for example a shadcn template): `@agotasoft/ui/styles.compat.css` (and `@agotasoft/tokens/tokens.compat.css`) adds every token without resetting the default colors. `fonts.css` and the README now say to import the fonts from JS when using `@tailwindcss/postcss`, which drops the font files from a CSS `@import`.
+
+### Patch Changes
+
+- 0b7f04b: `agotasoft-check` and the ESLint plugin no longer check comments, so issue numbers like `#2500` and examples like `<button>` in comments are not findings. Strings are still checked, and findings keep their line and column.
+- Updated dependencies [2e520d2]
+  - @agotasoft/tokens@0.10.0
+
 ## 0.9.1
 
 ### Patch Changes
