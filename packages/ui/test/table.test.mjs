@@ -96,3 +96,18 @@ test('Skeleton: a given className replaces the default size (cn does not merge c
   assert.doesNotMatch(sized, /h-3\.5|w-full/);
   assert.match(renderToStaticMarkup(h(Skeleton)), /h-3\.5 w-full/);
 });
+
+test('decimal-string amounts: exact totals, numeric sort, CSV', () => {
+  const big = [
+    { id: 'x', amount: '9007199254740993.10' },
+    { id: 'y', amount: '-0.05' },
+    { id: 'z', amount: '10.5' },
+    { id: 'w', amount: '9.75' },
+  ];
+  const col = { id: 'amount', header: 'Tutar', type: 'money', value: (r) => r.amount, total: true };
+  assert.equal(columnTotal(big, col), '9007199254741013.30');
+  assert.equal(columnTotal([{ id: 'n', amount: 0.1 }, { id: 's', amount: '0.2' }], col), '0.30');
+  assert.equal(ids(sortRows(big, [col], { id: 'amount', dir: 'asc' })), 'ywzx');
+  const csv = toCsv([col], big.slice(0, 2), { bom: false });
+  assert.equal(csv, 'Tutar\r\n9.007.199.254.740.993,1\r\n-0,05\r\n');
+});

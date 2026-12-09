@@ -13,7 +13,8 @@
     "Inside DataTable columns and Money, which format already."
   ],
   "do": [
-    "Pass `timeZone: 'Europe/Istanbul'` when the runtime zone may differ (servers, tests)."
+    "Pass `timeZone: 'Europe/Istanbul'` when the runtime zone may differ (servers, tests).",
+    "`formatMoney` and `formatNumber` take decimal strings too and format them exactly; use them for amounts the API sends as strings."
   ],
   "dont": [
     "`toFixed`, `toLocaleString` or hand-written separators.",

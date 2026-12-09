@@ -13,7 +13,8 @@
   ],
   "do": [
     "Pass a number; let the component format it.",
-    "Show cents everywhere except KPI cards."
+    "Show cents everywhere except KPI cards.",
+    "Pass amounts from the API as decimal strings (`\"12345678901234567.89\"`) when they can exceed 15 significant digits; they are formatted exactly, never through a float."
   ],
   "dont": [
     "Write negatives in parentheses `(₺12,50)` or with a hyphen-minus.",

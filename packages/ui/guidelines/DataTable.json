@@ -18,7 +18,8 @@
     "Pass an EmptyState to `empty`.",
     "Keep selection in the page state; it survives sorting and filtering. Clear it after a bulk action finishes.",
     "Give `rowLabel` the record's human name (document number) so each checkbox is named.",
-    "Pass `loading` while the first page or a new filter loads; the header stays and rows are placeholders."
+    "Pass `loading` while the first page or a new filter loads; the header stays and rows are placeholders.",
+    "Money and number columns accept decimal strings from `value`; totals are then exact and returned as a decimal string, and sorting is numeric."
   ],
   "dont": [
     "Sum amounts on the client for anything legally relevant; totals are for display.",
