@@ -1,8 +1,11 @@
 /* GENERATED: do not edit. Source tokens.json, command `pnpm --filter @agotasoft/tokens build`. */
 /* Tailwind 4, for an existing project that keeps its own palette (gradual adoption):
-   `@import "tailwindcss"; <your theme>; @import "@agotasoft/tokens/tokens.compat.css";`
-   Default Tailwind colors (blue-500 …) stay; token names that also exist in your theme
-   (primary, background, border …) take the token value when imported after it. */
+   `@import "tailwindcss"; @import "@agotasoft/tokens/tokens.compat.css";`, anywhere among your imports.
+   Default Tailwind colors (blue-500 …) stay. Shared names (primary, background, border …) take the token
+   value whatever the order: a template that maps them (`--color-primary: var(--primary)`) reads the
+   shadcn variables below, which win over its own `:root` by specificity. In the host's dark mode its
+   own values apply (the tokens have no dark theme). A template `@theme` that sets a shared name to
+   anything else (`--font-sans: var(--font-geist-sans)`) still wins: `agotasoft-check` flags it. */
 @theme static {
   --color-cobalt: oklch(0.573 0.188 261.3);
   --color-cobalt-hover: oklch(0.52 0.18 261.3);
@@ -115,4 +118,27 @@ html[data-density="comfortable"] {
     --duration-fast: 0ms;
     --duration-panel: 0ms;
   }
+}
+
+/* shadcn variables (literal values: the template may map --color-* back to them). */
+:root:not(.dark) {
+  --background: oklch(0.995 0.002 260);
+  --foreground: oklch(0.2 0.012 260);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.2 0.012 260);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.2 0.012 260);
+  --primary: oklch(0.573 0.188 261.3);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.968 0.004 260);
+  --secondary-foreground: oklch(0.2 0.012 260);
+  --muted: oklch(0.968 0.004 260);
+  --muted-foreground: oklch(0.52 0.012 260);
+  --accent: oklch(0.968 0.004 260);
+  --accent-foreground: oklch(0.2 0.012 260);
+  --destructive: oklch(0.53 0.19 27);
+  --destructive-foreground: oklch(1 0 0);
+  --border: oklch(0.915 0.005 260);
+  --input: oklch(0.66 0.01 260);
+  --ring: oklch(0.573 0.188 261.3);
 }

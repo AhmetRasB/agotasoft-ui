@@ -1,11 +1,11 @@
 /* Gradual adoption in an existing Tailwind 4 project (e.g. a shadcn template) that still uses
-   the default palette (bg-blue-500 …). Import after your own theme:
+   the default palette (bg-blue-500 …). Import it with your other imports, order does not matter:
    @import "tailwindcss";
-   @import "./your-theme.css";
    @import "@agotasoft/ui/styles.compat.css";
-   Same as styles.css except the Tailwind palette is kept. Shared names (primary, background,
-   border, ring, muted, accent …) take the token values, so components look as designed;
-   check your own screens that use those names. Switch to styles.css when nothing needs the
-   default palette any more. */
+   Same as styles.css except the Tailwind palette is kept. Shared names (primary, background, border,
+   ring, muted, accent …) take the token values, also through a template's `--color-primary: var(--primary)`
+   mapping; in the host's dark mode its own values apply. A template @theme entry that sets a shared name
+   to something else (`--font-sans: var(--font-geist-sans)`) still wins: delete it; `agotasoft-check`
+   (rule compat-theme) points at it. Switch to styles.css when nothing needs the default palette any more. */
 @import "@agotasoft/tokens/tokens.compat.css";
 @source "./dist";
