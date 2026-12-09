@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUp, ChevronsUpDown } from 'lucide-react';
 import { BOX } from './Checkbox.js';
 import { Skeleton } from './Skeleton.js';
 import { cn } from './cn.js';
+import { addDecimals, compareDecimals, isDecimalString } from './decimal.js';
 import { formatDate, formatMoney, formatNumber, getCollator } from './format.js';
 import { useLocale } from './locale.js';
 
@@ -62,8 +63,8 @@ const isNumeric = (t?: ColumnType) => t === 'number' || t === 'money';
 
 export function formatCell(type: ColumnType | undefined, v: unknown, locale?: string): string {
   if (v === null || v === undefined || v === '') return '';
-  if (type === 'money' && typeof v === 'number') return formatMoney(v, { locale });
-  if (type === 'number' && typeof v === 'number') return formatNumber(v, { locale });
+  if (type === 'money' && (typeof v === 'number' || isDecimalString(v))) return formatMoney(v, { locale });
+  if (type === 'number' && (typeof v === 'number' || isDecimalString(v))) return formatNumber(v, { locale });
   if (type === 'date' && (v instanceof Date || typeof v === 'string' || typeof v === 'number')) return formatDate(v, { locale });
   return String(v);
 }
@@ -82,22 +83,27 @@ export function sortRows<T>(rows: T[], columns: Column<T>[], sort?: SortState, l
   const col = sort && columns.find((c) => c.id === sort.id);
   if (!col || !sort) return rows;
   const sign = sort.dir === 'asc' ? 1 : -1;
+  const numeric = isNumeric(col.type);
+  const isAmount = (v: unknown): v is number | string => typeof v === 'number' || isDecimalString(v);
+  const compare = (a: unknown, b: unknown) => (numeric && isAmount(a) && isAmount(b) ? compareDecimals(a, b) : compareValues(a, b, locale));
   return rows
     .map((row, i) => ({ row, i, v: col.value(row) }))
     .sort((x, y) => {
       const empty = (v: unknown) => v === null || v === undefined || v === '';
       if (empty(x.v) !== empty(y.v)) return empty(x.v) ? 1 : -1; // empties last in both directions
-      return sign * compareValues(x.v, y.v, locale) || x.i - y.i;
+      return sign * compare(x.v, y.v) || x.i - y.i;
     })
     .map((x) => x.row);
 }
 
-/** Sums in cents to avoid floating-point drift (0.1 + 0.2). */
-export function columnTotal<T>(rows: T[], col: Column<T>): number {
-  const cents = rows.reduce((s, r) => {
-    const v = col.value(r);
-    return typeof v === 'number' ? s + Math.round(v * 100) : s;
-  }, 0);
+/**
+ * Sums in cents to avoid floating-point drift (0.1 + 0.2). When any value is a decimal string
+ * (`"12345678901234567.89"`) the sum is exact and returned as a decimal string.
+ */
+export function columnTotal<T>(rows: T[], col: Column<T>): number | string {
+  const values = rows.map((r) => col.value(r)).filter((v): v is number | string => typeof v === 'number' || isDecimalString(v));
+  if (values.some((v) => typeof v === 'string')) return addDecimals(values);
+  const cents = values.reduce<number>((s, v) => s + Math.round((v as number) * 100), 0);
   return cents / 100;
 }
 
@@ -297,13 +303,13 @@ function Box({ label, indeterminate = false, ...props }: { label: string; checke
  */
 export function toCsv<T>(columns: Column<T>[], rows: T[], { bom = true }: { bom?: boolean } = {}): string {
   const esc = (s: string) => (/[";\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s);
-  const num = (v: number) => formatNumber(v).replace('−', '-');
+  const num = (v: number | string) => formatNumber(v).replace('−', '-');
   const head = columns.map((c) => esc(c.label ?? (typeof c.header === 'string' ? c.header : c.id))).join(';');
   const body = rows.map((r) =>
     columns
       .map((c) => {
         const v = c.value(r);
-        if (typeof v === 'number') return esc(num(v));
+        if (typeof v === 'number' || (isNumeric(c.type) && isDecimalString(v))) return esc(num(v));
         return esc(formatCell(c.type === 'date' ? 'date' : 'text', v));
       })
       .join(';'),

@@ -39,3 +39,12 @@ test('collation follows Turkish alphabet and numeric order', () => {
   const sorted = ['Zeytin', 'Çay', 'Cam', 'Şeker', 'Su', 'Ilık', 'İnce', 'Fatura 10', 'Fatura 2'].sort(collator.compare);
   assert.deepEqual(sorted, ['Cam', 'Çay', 'Fatura 2', 'Fatura 10', 'Ilık', 'İnce', 'Su', 'Şeker', 'Zeytin']);
 });
+
+test('decimal strings are formatted exactly, beyond float precision', () => {
+  assert.equal(formatMoney('12345678901234567.89'), '₺12.345.678.901.234.567,89');
+  assert.equal(formatMoney('-1234.565'), `${MINUS}₺1.234,57`);
+  assert.equal(formatMoney('-0.001'), '₺0,00'); // rounds to zero: no minus
+  assert.equal(formatMoney('-0.4', { cents: false }), '₺0');
+  assert.equal(formatNumber('12345678901234567.125'), '12.345.678.901.234.567,125');
+  assert.equal(formatNumber('-5'), `${MINUS}5`);
+});

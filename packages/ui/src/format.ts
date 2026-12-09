@@ -1,5 +1,7 @@
 // Turkish-first formatters (ADR-0001 D7, D8): ₺1.234,56, −₺1.234,56 (U+2212, no parentheses), 05.12.2026 14:32.
 // Every formatter takes an optional `locale` (RFC-0001); the default is tr-TR.
+import type { DecimalValue } from './decimal.js';
+
 const MINUS = '−';
 const LOCALE = 'tr-TR';
 
@@ -20,17 +22,26 @@ function withMinus(parts: Intl.NumberFormatPart[]): string {
   return parts.map((p) => (p.type === 'minusSign' ? MINUS : p.value)).join('');
 }
 
-/** `1234.56` → `₺1.234,56`; `-1234.56` → `−₺1.234,56`. */
-export function formatMoney(value: number, { currency = 'TRY', cents = true, locale = LOCALE }: MoneyOptions = {}): string {
+/**
+ * `1234.56` → `₺1.234,56`; `-1234.56` → `−₺1.234,56`.
+ * Takes a decimal string too (`"12345678901234567.89"`), formatted exactly: pass amounts from the API as strings
+ * when they can exceed 15 significant digits. Amounts that round to zero never show a minus.
+ */
+export function formatMoney(value: DecimalValue, { currency = 'TRY', cents = true, locale = LOCALE }: MoneyOptions = {}): string {
   const digits = cents ? 2 : 0;
-  const fmt = new Intl.NumberFormat(locale, { style: 'currency', currency, currencyDisplay: 'narrowSymbol', minimumFractionDigits: digits, maximumFractionDigits: digits });
-  return withMinus(fmt.formatToParts(value === 0 ? 0 : value));
+  const fmt = new Intl.NumberFormat(locale, {
+    style: 'currency', currency, currencyDisplay: 'narrowSymbol', minimumFractionDigits: digits, maximumFractionDigits: digits, signDisplay: 'negative',
+  });
+  return withMinus(fmt.formatToParts(value as number)); // strings are exact decimals (Intl.NumberFormat v3)
 }
 
-/** `1234.5` → `1.234,5`; negative values use U+2212. */
-export function formatNumber(value: number, { digits, locale = LOCALE }: { digits?: number } & LocaleOption = {}): string {
-  const fmt = new Intl.NumberFormat(locale, digits === undefined ? {} : { minimumFractionDigits: digits, maximumFractionDigits: digits });
-  return withMinus(fmt.formatToParts(value === 0 ? 0 : value));
+/** `1234.5` → `1.234,5`; negative values use U+2212. Takes a decimal string too, formatted exactly. */
+export function formatNumber(value: DecimalValue, { digits, locale = LOCALE }: { digits?: number } & LocaleOption = {}): string {
+  const fmt = new Intl.NumberFormat(locale, {
+    ...(digits === undefined ? { maximumFractionDigits: typeof value === 'string' ? 20 : 3 } : { minimumFractionDigits: digits, maximumFractionDigits: digits }),
+    signDisplay: 'negative',
+  });
+  return withMinus(fmt.formatToParts(value as number));
 }
 
 /** Ratio to percent: `0.124` → `%12,4`; with `sign: true` → `+%12,4` / `−%3,1`. */

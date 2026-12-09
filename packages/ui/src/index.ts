@@ -26,6 +26,7 @@ export type { DataTableProps, Column, ColumnType, SortState } from './DataTable.
 export type { RenderLink, LinkRenderProps } from './link.js';
 export { formatMoney, formatNumber, formatPercent, formatDate, formatDateTime, searchKey, collator, getCollator } from './format.js';
 export type { MoneyOptions, DateOptions, LocaleOption } from './format.js';
+export type { DecimalValue } from './decimal.js';
 export { LocaleProvider, useLocale, messagesFor, tr, en } from './locale.js';
 export type { LocaleProviderProps, LocaleValue, Messages } from './locale.js';
 export { FormField, useFormField, useFieldProps } from './FormField.js';
