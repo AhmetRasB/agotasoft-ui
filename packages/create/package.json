@@ -2,6 +2,17 @@
   "name": "@agotasoft/create",
   "version": "0.10.1",
   "description": "New AgotaSoft-styled app: Vite + React 19 + Tailwind 4 + @agotasoft/ui. Usage: npx @agotasoft/create <dir>",
+  "keywords": [
+    "create",
+    "starter",
+    "template",
+    "vite",
+    "react",
+    "tailwindcss",
+    "agotasoft"
+  ],
+  "homepage": "https://ui.agotasoft.com",
+  "author": "AgotaSoft (https://agotasoft.com)",
   "type": "module",
   "license": "MIT",
   "bin": {
