@@ -7,7 +7,7 @@ import { LocaleProvider } from '../dist/locale.js';
 
 test('ToastProvider: the live region exists from the first render, named by the locale', () => {
   const html = renderToStaticMarkup(h(ToastProvider, null, h('main', null, 'x')));
-  assert.match(html, /<main>x<\/main><ol aria-live="polite" aria-label="Bildirimler"/);
+  assert.match(html, /<main>x<\/main><div aria-live="polite" aria-atomic="true" class="sr-only"><\/div><div aria-live="assertive" aria-atomic="true" class="sr-only"><\/div><ol aria-label="Bildirimler"/);
   const en = renderToStaticMarkup(h(LocaleProvider, { locale: 'en-US' }, h(ToastProvider)));
   assert.match(en, /aria-label="Notifications"/);
 });

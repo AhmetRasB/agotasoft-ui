@@ -6,18 +6,18 @@
     "files": {
       "Combobox.js": 2700,
       "CommandPalette.js": 2400,
-      "ConfirmDialog.js": 1500,
+      "ConfirmDialog.js": 1700,
       "DataTable.js": 3700,
-      "DatePicker.js": 2900,
+      "DatePicker.js": 3200,
       "FileUpload.js": 2400,
       "FormField.js": 1500,
       "Pagination.js": 1600,
       "Sidebar.js": 1500,
       "Tabs.js": 1300,
-      "Toast.js": 2300,
+      "Toast.js": 2500,
       "dates.js": 1600,
       "format.js": 1400,
-      "locale.js": 1600
+      "locale.js": 1800
     }
   },
   "packages/tokens": {

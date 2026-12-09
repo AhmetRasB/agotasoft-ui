@@ -28,6 +28,9 @@ function Triggers() {
         >
           Sil
         </Button>
+        <Button variant="secondary" onClick={() => toast.show({ tone: 'danger', title: 'e-Fatura gönderilemedi', description: 'GİB yanıt vermedi.' })}>
+          Gönder
+        </Button>
         <Button variant="secondary" onClick={() => toast.show({ id: 'autosave', title: 'Taslak kaydedildi', duration: 1500 })}>
           Otomatik kayıt
         </Button>

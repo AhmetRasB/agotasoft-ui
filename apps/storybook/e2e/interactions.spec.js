@@ -108,15 +108,23 @@ test('Recipe form: submit shows errors and focuses the first invalid field; vali
   await page.getByRole('combobox', { name: 'Vergi dairesi' }).selectOption('kadikoy');
   await page.getByRole('radio', { name: 'Müşteri' }).check();
   await page.getByRole('button', { name: 'Kaydet' }).click();
-  await expect(page.getByText('Cari kaydedildi')).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Bildirimler' }).getByText('Cari kaydedildi')).toBeVisible();
   await expect(page.getByRole('textbox', { name: 'Unvan' })).toHaveValue('');
 });
 
 test('Toast: undo runs and closes, Escape closes, timed toasts close and replace by id', async ({ page }) => {
   await page.goto(story('feedback-toast--default'));
   const region = page.getByRole('list', { name: 'Bildirimler' });
-  await expect(region).toHaveAttribute('aria-live', 'polite');
+  await expect(region).not.toHaveAttribute('aria-live'); // announced through hidden regions instead
+  const polite = page.locator('[aria-live=polite]');
+  const assertive = page.locator('[aria-live=assertive]');
+  await page.getByRole('button', { name: 'Gönder' }).click();
+  await expect(assertive).toHaveText('e-Fatura gönderilemedi. GİB yanıt vermedi.');
+  await expect(polite).toHaveText('');
+  await page.getByRole('button', { name: 'Hepsini kapat' }).click();
   await page.getByRole('button', { name: 'Sil' }).click();
+  await expect(polite).toHaveText('3 kayıt silindi');
+  await expect(assertive).toHaveText('');
   await expect(page.getByTestId('rows')).toHaveText('Kayıt: 0');
   await expect(region.getByText('3 kayıt silindi')).toBeVisible();
   await region.getByRole('button', { name: 'Geri al' }).click();
@@ -278,9 +286,12 @@ test('DatePicker: typing parses, invalid reverts, calendar by keyboard selects a
   await input.fill('31.04.2027');
   await input.press('Enter');
   await expect(input).toHaveValue('17.01.2027'); // not a real day
+  await expect(input).toHaveAccessibleDescription(/"31\.04\.2027" bir tarih değil/);
   await input.fill('01.01.2030');
+  await expect(input).not.toHaveAccessibleDescription(/bir tarih değil/); // typing again clears the notice
   await input.press('Enter');
   await expect(input).toHaveValue('17.01.2027'); // after max
+  await expect(input).toHaveAccessibleDescription(/30\.06\.2027 ya da öncesi olmalı/);
 
   const toggle = page.getByRole('button', { name: 'Takvimi aç' });
   await toggle.click();
@@ -314,6 +325,12 @@ test('DateRangePicker: presets set both ends; end cannot be before start', async
   await end.fill(`01.01.${year - 1}`);
   await end.press('Enter');
   await expect(end).toHaveValue(`31.12.${year}`);
+});
+
+test('ConfirmDialog: focus starts on cancel even when children hold a field', async ({ page }) => {
+  await page.goto(story('overlays-confirmdialog--with-reason'));
+  const dialog = page.getByRole('alertdialog', { name: 'Kişisel veriler silinsin mi?' });
+  await expect(dialog.getByRole('button', { name: 'Vazgeç' })).toBeFocused();
 });
 
 test('ConfirmDialog: focus on cancel, Escape cancels, pending then closes, type-to-confirm, server error keeps it open', async ({ page }) => {

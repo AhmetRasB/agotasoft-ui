@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Code, ConfirmDialog, Money } from '@agotasoft/ui';
+import { Button, Code, ConfirmDialog, FormField, Money, TextArea } from '@agotasoft/ui';
 
 export default {
   title: 'Overlays/ConfirmDialog',
@@ -55,3 +55,26 @@ function Demo({ initialOpen = true, requireText, fail }) {
 export const Default = { render: () => <Demo /> };
 export const TypeToConfirm = { render: () => <Demo requireText="FŞ-2026-0142" /> };
 export const ServerError = { render: () => <Demo initialOpen={false} fail /> };
+
+function WithReasonDemo() {
+  const [open, setOpen] = useState(true);
+  return (
+    <div className="min-h-screen p-4">
+      <Button variant="destructive" onClick={() => setOpen(true)}>Anonimleştir</Button>
+      <ConfirmDialog
+        open={open}
+        onOpenChange={setOpen}
+        title="Kişisel veriler silinsin mi?"
+        description="Cari kartındaki ad, telefon ve adres kalıcı olarak anonimleştirilir."
+        confirmLabel="Anonimleştir"
+        onConfirm={() => {}}
+      >
+        <FormField label="Gerekçe" hint="KVKK başvuru numarası ya da kısa açıklama">
+          <TextArea rows={2} />
+        </FormField>
+      </ConfirmDialog>
+    </div>
+  );
+}
+
+export const WithReason = { render: () => <WithReasonDemo /> };

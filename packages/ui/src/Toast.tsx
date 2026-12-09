@@ -64,6 +64,8 @@ export function ToastProvider({ max = 3, regionClassName, children }: ToastProvi
   const [hidden, setHidden] = useState(false);
   const seq = useRef(0);
   const region = useRef<HTMLOListElement>(null);
+  // Announced through two hidden live regions: danger interrupts (assertive), the rest waits (polite).
+  const [said, setSaid] = useState<{ key: number; urgent: boolean; title: ReactNode; description?: ReactNode } | null>(null);
 
   useEffect(() => {
     const sync = () => setHidden(document.visibilityState === 'hidden');
@@ -87,6 +89,7 @@ export function ToastProvider({ max = 3, regionClassName, children }: ToastProvi
         const id = o.id ?? `toast-${key}`;
         const item: Item = { ...o, id, key, duration: o.duration ?? (o.action ? 10_000 : 5_000) };
         setItems((list) => [...list.filter((t) => t.id !== id), item].slice(-max));
+        setSaid({ key, urgent: o.tone === 'danger', title: o.title, description: o.description });
         return id;
       },
       dismiss,
@@ -97,9 +100,19 @@ export function ToastProvider({ max = 3, regionClassName, children }: ToastProvi
   return (
     <ToastContext.Provider value={api}>
       {children}
+      {(['polite', 'assertive'] as const).map((live) => (
+        <div key={live} aria-live={live} aria-atomic="true" className="sr-only">
+          {said && said.urgent === (live === 'assertive') && (
+            <span key={said.key}>
+              {said.title}
+              {said.description ? '. ' : ''}
+              {said.description}
+            </span>
+          )}
+        </div>
+      ))}
       <ol
         ref={region}
-        aria-live="polite"
         aria-label={messages.notifications}
         onPointerEnter={() => setHovered(true)}
         onPointerLeave={() => setHovered(false)}
