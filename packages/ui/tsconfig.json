@@ -1,5 +1,5 @@
 {
   "extends": "../../tsconfig.base.json",
-  "compilerOptions": { "outDir": "dist", "rootDir": "src", "declaration": true, "lib": ["ES2022", "ES2023.Intl", "DOM", "DOM.Iterable"] },
+  "compilerOptions": { "outDir": "dist", "rootDir": "src", "declaration": true },
   "include": ["src"]
 }
