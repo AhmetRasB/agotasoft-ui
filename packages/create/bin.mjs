@@ -15,7 +15,7 @@ export function create(targetPath, { version = SELF.version } = {}) {
 
   const pj = join(target, 'package.json');
   const pkg = JSON.parse(readFileSync(pj, 'utf8'));
-  pkg.name = basename(target).toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '') || 'agotasoft-app';
+  pkg.name = basename(target).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).join('-') || 'agotasoft-app';
   for (const name of Object.keys(pkg.dependencies)) if (name.startsWith('@agotasoft/')) pkg.dependencies[name] = `^${version}`;
   writeFileSync(pj, `${JSON.stringify(pkg, null, 2)}\n`);
   return target;
