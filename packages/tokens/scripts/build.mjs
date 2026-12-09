@@ -1,4 +1,4 @@
-// tokens.json → tokens.css (Tailwind 4 @theme) and tokens.vars.css (plain :root, no Tailwind).
+// tokens.json → tokens.css (Tailwind 4 @theme, palette reset), tokens.compat.css (same, palette kept) and tokens.vars.css (plain :root, no Tailwind).
 // Usage: node scripts/build.mjs [--check]  (--check: fail if the generated files are out of date)
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -23,8 +23,15 @@ export function generate(t = load()) {
     '/* Tailwind 4: `@import "tailwindcss"; @import "@agotasoft/tokens/tokens.css";` */\n' +
     '/* The default Tailwind color and shadow palettes are reset: only token colors are available. */\n' +
     `@theme static {\n  --color-*: initial;\n  --shadow-*: initial;\n${theme.join('\n')}\n}\n\n${shared}\n`;
+  const compat =
+    HEADER +
+    '/* Tailwind 4, for an existing project that keeps its own palette (gradual adoption):\n' +
+    '   `@import "tailwindcss"; <your theme>; @import "@agotasoft/tokens/tokens.compat.css";`\n' +
+    '   Default Tailwind colors (blue-500 …) stay; token names that also exist in your theme\n' +
+    '   (primary, background, border …) take the token value when imported after it. */\n' +
+    `@theme static {\n${theme.join('\n')}\n}\n\n${shared}\n`;
   const plain = HEADER + '/* The same variables for projects without Tailwind. */\n' + `:root {\n${theme.join('\n')}\n}\n\n${shared}\n`;
-  return { 'tokens.css': tailwind, 'tokens.vars.css': plain };
+  return { 'tokens.css': tailwind, 'tokens.compat.css': compat, 'tokens.vars.css': plain };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

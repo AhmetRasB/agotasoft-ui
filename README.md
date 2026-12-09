@@ -34,6 +34,18 @@ pnpm add @agotasoft/ui
 
 `@agotasoft/ui` brings `@agotasoft/tokens` and the Inter / Geist Mono font packages with it; `fonts.css` is optional if you ship your own typefaces.
 
+With `@tailwindcss/postcss` instead of `@tailwindcss/vite`, import the fonts from JS (`import '@agotasoft/ui/fonts.css'` in your entry file): the PostCSS plugin does not rewrite the font files' relative URLs, so a CSS `@import` silently drops them.
+
+**Existing project with its own palette** (for example a shadcn template using `bg-blue-500`): `styles.css` resets Tailwind's default colors, which breaks those screens. Adopt gradually with the compat entry, imported after your own theme:
+
+```css
+@import "tailwindcss";
+@import "./theme.css"; /* your existing @theme */
+@import "@agotasoft/ui/styles.compat.css";
+```
+
+It keeps the default palette and adds every token; names you share with the package (`primary`, `background`, `border`, `ring` …) take the token values. Move to `styles.css` once no screen needs the default palette.
+
 Projects without Tailwind can use the variables only: `pnpm add @agotasoft/tokens`, then `@import "@agotasoft/tokens/tokens.vars.css";`.
 
 Density is chosen with `<html data-density="compact | default | comfortable">`.
