@@ -1,5 +1,11 @@
-/* Self-hosted typefaces (ADR-0001 D9), resolved from this package's own dependencies:
-   @import "@agotasoft/ui/fonts.css";
-   No Google Fonts request; the font files are bundled by your build tool. */
+/* Self-hosted typefaces (ADR-0001 D9), resolved from this package's own dependencies.
+   No Google Fonts request; the font files are bundled by your build tool.
+
+   With @tailwindcss/vite (the starter), import from CSS:
+     @import "@agotasoft/ui/fonts.css";
+   With @tailwindcss/postcss, import from JS instead (main.tsx):
+     import '@agotasoft/ui/fonts.css';
+   The PostCSS plugin inlines this file without rewriting the fonts' relative url()s,
+   so the .woff2 files never reach the build and text silently falls back to system fonts. */
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/geist-mono";

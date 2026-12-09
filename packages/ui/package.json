@@ -13,6 +13,7 @@
       "default": "./dist/index.js"
     },
     "./styles.css": "./styles.css",
+    "./styles.compat.css": "./styles.compat.css",
     "./fonts.css": "./fonts.css",
     "./eslint": "./lint/eslint.mjs",
     "./lint": "./lint/rules.mjs",
@@ -27,6 +28,7 @@
   "files": [
     "dist",
     "styles.css",
+    "styles.compat.css",
     "fonts.css",
     "lint",
     "bin",

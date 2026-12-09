@@ -6,11 +6,13 @@
   "license": "MIT",
   "exports": {
     "./tokens.css": "./tokens.css",
+    "./tokens.compat.css": "./tokens.compat.css",
     "./tokens.vars.css": "./tokens.vars.css",
     "./tokens.json": "./tokens.json"
   },
   "files": [
     "tokens.css",
+    "tokens.compat.css",
     "tokens.vars.css",
     "tokens.json"
   ],

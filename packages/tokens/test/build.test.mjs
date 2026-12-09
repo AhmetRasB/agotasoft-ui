@@ -20,3 +20,10 @@ test('no dark theme (ADR-0001 D2)', () => {
     assert.doesNotMatch(css, /\.dark|prefers-color-scheme/);
   }
 });
+
+test('tokens.compat.css keeps the host palette but defines every token tokens.css does', () => {
+  const { 'tokens.css': full, 'tokens.compat.css': compat } = generate();
+  assert.doesNotMatch(compat, /: initial;/);
+  const vars = (css) => [...css.matchAll(/^\s+(--[\w-]+):/gm)].map((m) => m[1]).filter((v) => !v.endsWith('-*'));
+  assert.deepEqual(vars(compat), vars(full).filter((v) => !v.includes('*')));
+});
