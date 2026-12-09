@@ -1,11 +1,10 @@
-# Deploys the docs site (Storybook + agent catalog) to Cloudflare Pages at ui.agotasoft.com,
-# after CI has passed on main. Needs, in the "site" environment: secret CLOUDFLARE_API_TOKEN
+# Deploys the docs site (Storybook + agent catalog) to Cloudflare Pages at ui.agotasoft.com
+# on every push to main. main only changes through PRs whose CI passed (ruleset "main"), so the
+# site is built from checked code without a workflow_run trigger (Scorecard Dangerous-Workflow). Needs, in the "site" environment: secret CLOUDFLARE_API_TOKEN
 # (permission: Account > Cloudflare Pages > Edit, nothing else) and variable CLOUDFLARE_ACCOUNT_ID.
 name: Site
 on:
-  workflow_run:
-    workflows: [CI]
-    types: [completed]
+  push:
     branches: [main]
   workflow_dispatch:
 permissions:
@@ -15,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy:
-    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    if: github.repository == 'AhmetRasB/agotasoft-ui'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:
@@ -23,9 +22,7 @@ jobs:
       url: https://ui.agotasoft.com
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
-          persist-credentials: false
+        with: { persist-credentials: false }
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 24, cache: pnpm }
