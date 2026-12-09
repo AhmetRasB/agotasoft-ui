@@ -83,3 +83,19 @@ test('agotasoft-check CLI exits 1 with file:line output, 0 when clean', () => {
     assert.match(e.stdout, /no-raw-colors/);
   }
 });
+
+test('comments are not checked; strings still are', () => {
+  assert.deepEqual(ids('// fixes #2500 and #fff\nconst a = 1;'), []);
+  assert.deepEqual(ids('/* Brain #2614\n * see #abc, <button> example\n */\nconst a = 1;'), []);
+  assert.deepEqual(ids('<div>{/* #2500 */}</div>'), []);
+  assert.deepEqual(ids('<!-- #fff --><p>x</p>'), []);
+  assert.deepEqual(ids('const u = "https://x.test"; const c = "#fff"; // ok'), ['no-raw-colors']);
+  assert.deepEqual(ids("const c = '#fff'; // #2500"), ['no-raw-colors']);
+  assert.deepEqual(ids('/* a */ const c = "#fff";'), ['no-raw-colors']);
+});
+
+test('findings keep their real line and column after comments', () => {
+  const [f] = check('/* one\n two */ const c = "#fff";');
+  assert.equal(f.line, 2);
+  assert.equal(f.column, 20);
+});
