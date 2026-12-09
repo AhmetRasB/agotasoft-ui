@@ -12,7 +12,7 @@
     "build": "pnpm -r --filter './packages/*' build",
     "typecheck": "pnpm -r --filter './packages/*' typecheck",
     "test": "node --test 'scripts/*.test.mjs' && pnpm -r test",
-    "check": "pnpm lint && pnpm -r --filter @agotasoft/tokens build:check && pnpm build && pnpm size && pnpm test",
+    "check": "pnpm lint && pnpm -r --filter @agotasoft/tokens build:check && pnpm build && pnpm size && pnpm pkgcheck && pnpm test",
     "storybook": "pnpm --filter agotasoft-storybook dev",
     "storybook:build": "pnpm --filter agotasoft-storybook build",
     "e2e": "pnpm --filter agotasoft-storybook e2e",
@@ -21,12 +21,15 @@
     "version-packages": "changeset version && pnpm install --lockfile-only",
     "release": "pnpm build && changeset publish",
     "glyphs": "pnpm --filter glyph-test start",
-    "size": "node scripts/size-budget.mjs"
+    "size": "node scripts/size-budget.mjs",
+    "pkgcheck": "pnpm -r --filter \"./packages/*\" exec publint --strict && attw --pack packages/ui --profile esm-only --exclude-entrypoints styles.css styles.compat.css fonts.css components.json llms.txt AGENTS.md package.json"
   },
   "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
     "@changesets/cli": "^3.1.0",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "publint": "^0.3.25",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "typescript": "^7.0.2"
