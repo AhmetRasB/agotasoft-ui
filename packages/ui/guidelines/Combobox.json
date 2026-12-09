@@ -16,14 +16,16 @@
     "Wrap it in `FormField` like other controls; pass `name` to submit the value with a form.",
     "Show the distinguishing detail in `description` (\"VKN 1234567890\", \"770.01\") when names repeat.",
     "With `loadOptions`, include the currently selected option in `options` so its label shows before the first search.",
-    "Return at most ~50 options from the server; users type to narrow."
+    "Return at most ~50 options from the server; users type to narrow.",
+    "With `loadOptions`, pass `onLoadError` and show the failure in `FormField` `error`; the list says the search failed instead of \"no results\".",
+    "Rely on typing clearing the value: a field never shows one record while the form holds another. Leaving with unchosen text empties the field."
   ],
   "dont": [
     "Load the whole customer table into `options`; above a few thousand rows use `loadOptions`.",
     "Use it as a command menu; that is CommandPalette."
   ],
   "accessibility": [
-    "WAI-ARIA combobox with listbox popup: Down opens, Up/Down move, Enter selects, Escape closes and restores the selected label.",
+    "WAI-ARIA combobox with listbox popup: Down opens, Up/Down move, Enter selects, Escape closes and restores the selection that typing cleared.",
     "The active option is announced through `aria-activedescendant`; focus stays in the input.",
     "Label, hint, error and required come from `FormField` like the native controls.",
     "Leaving the field after clearing the text clears the value; leaving after typing without choosing keeps the previous value."

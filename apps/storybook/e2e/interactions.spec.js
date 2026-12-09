@@ -218,8 +218,10 @@ test('Combobox: Turkish search, arrows and Enter select, Escape restores, emptie
 
   await input.fill('4444');
   await expect(page.getByRole('option', { selected: true })).toContainText('İpek Tekstil');
+  await expect(page.getByTestId('value')).toHaveText('Değer: —'); // typing drops the selection at once
   await input.press('Escape');
   await expect(input).toHaveValue('Çınar Yapı Ltd.');
+  await expect(page.getByTestId('value')).toHaveText('Değer: c1');
 
   await input.fill(''); // typing opens the list on the first option
   await input.press('ArrowDown');
@@ -234,6 +236,25 @@ test('Combobox: Turkish search, arrows and Enter select, Escape restores, emptie
   await input.press('Tab'); // leave the field (the open list covers the text below)
   await expect(page.getByTestId('value')).toHaveText('Değer: —');
   await expect(page.locator('input[type=hidden][name=customer]')).toHaveValue('');
+});
+
+test('Combobox: typing a new search and leaving does not keep the old record', async ({ page }) => {
+  await page.goto(story('forms-combobox--default'));
+  const input = page.getByRole('combobox', { name: 'Cari' });
+  await expect(page.getByTestId('value')).toHaveText('Değer: c2');
+  await input.fill('ilg');
+  await input.press('Tab');
+  await expect(input).toHaveValue('');
+  await expect(page.getByTestId('value')).toHaveText('Değer: —');
+  await expect(page.locator('input[type=hidden][name=customer]')).toHaveValue('');
+});
+
+test('Combobox: a failed server search says so instead of "no results"', async ({ page }) => {
+  await page.goto(story('forms-combobox--load-error'));
+  const input = page.getByRole('combobox', { name: 'Cari (sunucu)' });
+  await input.fill('ipek');
+  await expect(page.getByRole('listbox')).toContainText('Arama yapılamadı');
+  await expect(page.getByTestId('load-error')).toHaveText('Sunucuya ulaşılamadı');
 });
 
 test('Combobox: server search shows results after typing', async ({ page }) => {

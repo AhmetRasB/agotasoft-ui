@@ -44,3 +44,21 @@ export const ServerSearch = {
     </div>
   ),
 };
+
+function LoadErrorDemo() {
+  const [error, setError] = useState();
+  return (
+    <div className="max-w-sm pb-72">
+      <FormField label="Cari (sunucu)" error={error}>
+        <Combobox
+          loadOptions={() => Promise.reject(new Error('offline'))}
+          onLoadError={() => setError('Sunucuya ulaşılamadı')}
+          placeholder="Unvan yazın"
+        />
+      </FormField>
+      <p hidden data-testid="load-error">{error}</p>
+    </div>
+  );
+}
+
+export const LoadError = { render: () => <LoadErrorDemo /> };
