@@ -1,6 +1,6 @@
 {
   "name": "@agotasoft/tokens",
-  "version": "0.10.0",
+  "version": "0.10.1",
   "description": "AgotaSoft design tokens: OKLCH colors, type scale, radius, shadow, motion, density. Light theme only.",
   "type": "module",
   "license": "MIT",
