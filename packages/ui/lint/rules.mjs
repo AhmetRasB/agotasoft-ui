@@ -2,6 +2,7 @@
 // Text-based on purpose: works on .ts/.tsx/.js/.jsx/.css/.html without a TypeScript parser, so it runs in any project
 // (including TypeScript 7 projects that typescript-eslint does not support yet).
 // Silence one finding with a comment containing `agotasoft-allow <rule-id>` on the same or the previous line.
+// Comments are not checked: an issue number like `#2500` or an example `<button>` in a comment is not a finding.
 
 const PALETTE = 'slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose';
 const UTILITY = 'bg|text|border|border-[trblxy]|ring|ring-offset|outline|fill|stroke|from|via|to|divide|placeholder|decoration|shadow|accent|caret';
@@ -45,6 +46,39 @@ export const RULES = [
   },
 ];
 
+/**
+ * Blanks out comments (`//`, `/* *\/`, `<!-- -->`) with spaces, keeping line and column positions.
+ * Strings are kept, so `"https://…"` is not a comment and a hex color inside a string is still found.
+ * @param {string} text
+ */
+export function maskComments(text) {
+  const out = text.split('');
+  let i = 0;
+  const blank = (from, to) => {
+    for (let k = from; k < to; k++) if (out[k] !== '\n') out[k] = ' ';
+  };
+  while (i < text.length) {
+    const c = text[i];
+    const two = text.slice(i, i + 2);
+    if (c === '"' || c === "'" || c === '`') {
+      let j = i + 1;
+      while (j < text.length && text[j] !== c && (c === '`' || text[j] !== '\n')) j += text[j] === '\\' ? 2 : 1;
+      i = j + 1;
+    } else if (two === '//' && text[i - 1] !== ':') {
+      const end = text.indexOf('\n', i);
+      blank(i, end === -1 ? text.length : end);
+      i = end === -1 ? text.length : end;
+    } else if (two === '/*' || text.startsWith('<!--', i)) {
+      const close = two === '/*' ? '*/' : '-->';
+      const end = text.indexOf(close, i + 2);
+      const stop = end === -1 ? text.length : end + close.length;
+      blank(i, stop);
+      i = stop;
+    } else i++;
+  }
+  return out.join('');
+}
+
 const ALLOW = /agotasoft-allow\s+([\w-]+(?:[\s,]+[\w-]+)*)/;
 
 /**
@@ -56,10 +90,11 @@ const ALLOW = /agotasoft-allow\s+([\w-]+(?:[\s,]+[\w-]+)*)/;
 export function check(text, { rules } = {}) {
   const active = RULES.filter((r) => !rules || rules.includes(r.id));
   const lines = text.split('\n');
+  const code = maskComments(text).split('\n');
   const found = [];
-  lines.forEach((line, i) => {
+  code.forEach((line, i) => {
     const allowed = new Set();
-    for (const l of [lines[i - 1] ?? '', line]) {
+    for (const l of [lines[i - 1] ?? '', lines[i] ?? '']) {
       const m = ALLOW.exec(l);
       if (m) for (const id of m[1].split(/[\s,]+/)) allowed.add(id);
     }
