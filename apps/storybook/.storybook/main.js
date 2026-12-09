@@ -4,8 +4,15 @@ import { fileURLToPath } from 'node:url';
 /** @type {import('@storybook/react-vite').StorybookConfig} */
 export default {
   framework: '@storybook/react-vite',
-  stories: ['../stories/**/*.stories.@(js|jsx|ts|tsx)'],
+  stories: ['../stories/Introduction.mdx', '../stories/**/*.stories.@(js|jsx|ts|tsx)'],
   addons: ['@storybook/addon-docs'],
+  // Site files (Cloudflare headers, robots) and the agent catalog at the root of ui.agotasoft.com.
+  staticDirs: [
+    '../public',
+    { from: '../../../packages/ui/llms.txt', to: '/llms.txt' },
+    { from: '../../../packages/ui/components.json', to: '/components.json' },
+    { from: '../../../packages/ui/AGENTS.md', to: '/AGENTS.md' },
+  ],
   core: { disableTelemetry: true },
   async viteFinal(config) {
     config.plugins = [...(config.plugins ?? []), tailwindcss()];

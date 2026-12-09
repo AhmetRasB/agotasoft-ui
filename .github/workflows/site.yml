@@ -1,0 +1,48 @@
+# Deploys the docs site (Storybook + agent catalog) to Cloudflare Pages at ui.agotasoft.com,
+# after CI has passed on main. Needs, in the "site" environment: secret CLOUDFLARE_API_TOKEN
+# (permission: Account > Cloudflare Pages > Edit, nothing else) and variable CLOUDFLARE_ACCOUNT_ID.
+name: Site
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: site
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: site
+      url: https://ui.agotasoft.com
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build && pnpm storybook:build
+      - name: Deploy to Cloudflare Pages
+        working-directory: apps/storybook
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: "false"
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::warning::Cloudflare credentials are not set in the 'site' environment; skipping the deploy."
+            exit 0
+          fi
+          pnpm exec wrangler pages project list | grep -q ' agotasoft-ui ' \
+            || pnpm exec wrangler pages project create agotasoft-ui --production-branch=main
+          pnpm exec wrangler pages deploy storybook-static --project-name=agotasoft-ui --branch=main \
+            --commit-hash="$(git rev-parse HEAD)" --commit-message="$(git log -1 --format=%s)"

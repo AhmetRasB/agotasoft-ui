@@ -1,0 +1,52 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Introduction" />
+
+# AgotaSoft UI
+
+The design system behind AgotaSoft's business software: OKLCH design tokens, React 19 components and a project starter. Built for dense ERP and accounting screens and Turkish-first (`₺1.234,56`, `05.12.2026`, Turkish sorting and search), with English built in.
+
+Every component in the sidebar has a docs page with its guidelines (when to use it, when not to) and live examples. Use the **Density** toolbar button to see compact, default and comfortable layouts.
+
+## Start
+
+New app:
+
+```bash
+npx @agotasoft/create my-app
+```
+
+Existing Tailwind 4 project:
+
+```bash
+pnpm add @agotasoft/ui
+```
+
+```css
+@import "@agotasoft/ui/fonts.css";
+@import "tailwindcss";
+@import "@agotasoft/ui/styles.css";
+```
+
+A project that still uses Tailwind's default palette (for example a shadcn template) imports `@agotasoft/ui/styles.compat.css` instead.
+
+## Packages
+
+| Package | |
+|---|---|
+| [`@agotasoft/ui`](https://www.npmjs.com/package/@agotasoft/ui) | Components, formatters, locales, lint and the agent catalog. |
+| [`@agotasoft/tokens`](https://www.npmjs.com/package/@agotasoft/tokens) | Colors, type, radius, shadow, motion and density as Tailwind 4 theme, CSS variables and JSON. |
+| [`@agotasoft/create`](https://www.npmjs.com/package/@agotasoft/create) | Vite + React 19 + Tailwind 4 starter with four recipe screens. |
+
+## For AI coding agents
+
+- [`/llms.txt`](/llms.txt): the full catalog in prose: every component, its props and guidelines.
+- [`/components.json`](/components.json): the same catalog as JSON.
+- [`/AGENTS.md`](/AGENTS.md): the rules in short bullets; copy it into your project or reference it from `CLAUDE.md`.
+- `npx agotasoft-check src` checks the result: raw colors, hand-made components, hand-formatted numbers.
+
+## Status
+
+Version 0.x. Components marked `alpha` may change in any minor release; `beta` changes only with a migration note. Accessible by default: keyboard support, screen reader labels and axe checks on every story in CI. Light theme only.
+
+Open source under the MIT license, built for AgotaSoft's own products; outside issues and pull requests are not accepted. Source on [GitHub](https://github.com/AhmetRasB/agotasoft-ui). Releases are published from GitHub Actions with npm provenance; report security issues as described in [SECURITY.md](https://github.com/AhmetRasB/agotasoft-ui/blob/main/SECURITY.md).
