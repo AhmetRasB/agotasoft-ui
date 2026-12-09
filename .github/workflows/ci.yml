@@ -26,7 +26,8 @@ jobs:
       - name: Contrast table
         run: CONTRAST_TABLE=1 pnpm --filter @agotasoft/tokens test | grep '^|' >> "$GITHUB_STEP_SUMMARY"
       - name: Changeset present (PR)
-        if: github.event_name == 'pull_request' && github.head_ref != 'changeset-release/main'
+        # Dependabot PRs carry no changeset; their updates ship with the next release.
+        if: github.event_name == 'pull_request' && github.head_ref != 'changeset-release/main' && github.actor != 'dependabot[bot]'
         run: pnpm changeset status --since=origin/${{ github.base_ref }}
 
   visual:
