@@ -55,3 +55,28 @@ export const inRange = (r: CellRange | null, row: number, col: number) =>
   !!r && row >= r.top && row <= r.bottom && col >= r.left && col <= r.right;
 
 export const rangeSize = (r: CellRange) => (r.bottom - r.top + 1) * (r.right - r.left + 1);
+
+/** A body slot when rows are windowed: a row index, or a spacer standing in for `rows` rows that are not drawn. */
+export type Slot = number | { key: string; rows: number };
+
+/**
+ * Rows `start`..`end` (exclusive) of `count`, with spacers for the rest. `pinned` (the focused row) is drawn at its
+ * place even outside the window, so focus and `aria-activedescendant` always point at a real element.
+ */
+export function windowSlots(start: number, end: number, count: number, pinned = -1): Slot[] {
+  const out: Slot[] = [];
+  const pad = (key: string, rows: number) => rows > 0 && out.push({ key, rows });
+  const pin = pinned >= 0 && pinned < count && (pinned < start || pinned >= end) ? pinned : -1;
+  if (pin >= 0 && pin < start) {
+    pad('a', pin);
+    out.push(pin);
+    pad('b', start - pin - 1);
+  } else pad('a', start);
+  for (let i = start; i < end; i++) out.push(i);
+  if (pin >= end) {
+    pad('c', pin - end);
+    out.push(pin);
+    pad('d', count - pin - 1);
+  } else pad('d', count - end);
+  return out;
+}

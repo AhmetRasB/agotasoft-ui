@@ -55,8 +55,8 @@ test('DataTable selection: named checkboxes, mixed header, live bulk bar, one ro
   assert.match(html, /aria-live="polite"[^>]*><span[^>]*>1 seçili<\/span><button>Gönder<\/button>/);
   assert.match(html, /aria-label="Tümünü seç"/);
   assert.match(html, /aria-label="Seç: A-2"[^>]*tabindex="-1"[^>]*checked=""/);
-  assert.equal((html.match(/<tr tabindex="0"/g) ?? []).length, 1);
-  assert.equal((html.match(/<tr tabindex="-1"/g) ?? []).length, 2);
+  assert.equal((html.match(/<tr data-row="\d+" tabindex="0"/g) ?? []).length, 1);
+  assert.equal((html.match(/<tr data-row="\d+" tabindex="-1"/g) ?? []).length, 2);
 
   const plain = renderToStaticMarkup(h(DataTable, { caption: 'T', columns: cols, rows, rowId: (r) => r.no }));
   assert.doesNotMatch(plain, /tabindex|checkbox|aria-live/);
@@ -219,8 +219,38 @@ test('DataTable cells: ARIA grid with an active cell, selected range, status reg
   const id = html.match(/aria-activedescendant="([^"]+)"/)[1];
   assert.match(html, new RegExp(`<td id="${id}" aria-selected="true"`));
   assert.equal((html.match(/aria-selected="false"/g) ?? []).length, rows.length * cols.length - 1);
-  assert.doesNotMatch(html, /<tr tabindex/);
+  assert.doesNotMatch(html, /<tr[^>]*tabindex/);
   assert.match(html, /<\/table><div aria-live="polite"><\/div><\/div>$/);
   const empty = renderToStaticMarkup(h(DataTable, { caption: 'T', columns: cols, rows: [], rowId: (r) => r.id, cells: true }));
   assert.doesNotMatch(empty, /tabindex|aria-activedescendant/);
+});
+
+test('windowSlots: spacers around the window, the focused row kept at its place', async () => {
+  const { windowSlots } = await import('../dist/grid.js');
+  assert.deepEqual(windowSlots(0, 3, 3), [0, 1, 2]);
+  assert.deepEqual(windowSlots(10, 13, 100), [{ key: 'a', rows: 10 }, 10, 11, 12, { key: 'd', rows: 87 }]);
+  assert.deepEqual(windowSlots(10, 12, 100, 99), [{ key: 'a', rows: 10 }, 10, 11, { key: 'c', rows: 87 }, 99]);
+  assert.deepEqual(windowSlots(10, 12, 100, 0), [0, { key: 'b', rows: 9 }, 10, 11, { key: 'd', rows: 88 }]);
+  assert.deepEqual(windowSlots(10, 12, 100, 4), [{ key: 'a', rows: 4 }, 4, { key: 'b', rows: 5 }, 10, 11, { key: 'd', rows: 88 }]);
+  assert.deepEqual(windowSlots(10, 12, 100, 11), [{ key: 'a', rows: 10 }, 10, 11, { key: 'd', rows: 88 }]);
+});
+
+test('DataTable windowing: only a window of rows, spacers, row count and indexes; totals over all rows', async () => {
+  const { createElement: h } = await import('react');
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  const { DataTable } = await import('../dist/DataTable.js');
+  const many = Array.from({ length: 1000 }, (_, i) => ({ id: `r${i}`, name: `Satır ${i}`, amount: 1, date: null }));
+  const props = { caption: 'T', columns: cols, rows: many, rowId: (r) => r.id, maxHeight: 400 };
+  const html = renderToStaticMarkup(h(DataTable, props));
+  const drawn = (html.match(/<tr data-row=/g) ?? []).length;
+  assert.ok(drawn > 10 && drawn < 60, `drew ${drawn} rows`);
+  assert.match(html, /aria-rowcount="1002"/);
+  assert.match(html, /<tr data-row="0" aria-rowindex="2"/);
+  assert.match(html, /<tr aria-hidden="true" style="height:\d+px"><td colSpan="3" class="p-0"><\/td><\/tr><\/tbody>/i);
+  assert.match(html, /<tfoot.*₺1\.000,00/);
+  const few = renderToStaticMarkup(h(DataTable, { ...props, virtualizeFrom: 5000 }));
+  assert.equal((few.match(/<tr data-row=/g) ?? []).length, 1000);
+  assert.doesNotMatch(few, /aria-rowcount|aria-rowindex|aria-hidden="true" style/);
+  const noScroll = renderToStaticMarkup(h(DataTable, { ...props, maxHeight: undefined }));
+  assert.equal((noScroll.match(/<tr data-row=/g) ?? []).length, 1000);
 });
