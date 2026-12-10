@@ -4,7 +4,7 @@ import { BOX } from './Checkbox.js';
 import { Skeleton } from './Skeleton.js';
 import { cn } from './cn.js';
 import { addDecimals, compareDecimals, isDecimalString } from './decimal.js';
-import { formatDate, formatMoney, formatNumber, getCollator } from './format.js';
+import { formatDate, formatMoney, formatNumber, getCollator, searchKey } from './format.js';
 import { useLocale } from './locale.js';
 
 export type ColumnType = 'text' | 'number' | 'money' | 'date';
@@ -23,6 +23,8 @@ export interface Column<T> {
   total?: boolean;
   /** Plain-text header for CSV and the sort button's name when `header` is not a string. */
   label?: string;
+  /** Include this column in `search`. Default true. */
+  searchable?: boolean;
   className?: string;
 }
 
@@ -54,6 +56,15 @@ export interface DataTableProps<T> {
   loadingRows?: number;
   /** Shown instead of the body when there are no rows, e.g. an EmptyState. */
   empty?: ReactNode;
+  /**
+   * Shows only rows matching this text (controlled; the page owns the field). Every word must appear in some column's
+   * shown or raw text; case, accents and Turkish İ/ı are ignored. Totals and "select all" then cover the matching rows.
+   */
+  search?: string;
+  /** Scrolls inside this height (px or CSS length); the header and totals row stay visible. */
+  maxHeight?: number | string;
+  /** Keeps the first column (and the checkbox column) visible while scrolling sideways. */
+  stickyFirstColumn?: boolean;
   /** Footer label of the totals row. Default from `LocaleProvider` (`Toplam`). */
   totalLabel?: string;
   className?: string;
@@ -76,6 +87,26 @@ export function compareValues(a: unknown, b: unknown, locale?: string): number {
   if (a instanceof Date && b instanceof Date) return a.getTime() - b.getTime();
   if (typeof a === 'number' && typeof b === 'number') return a - b;
   return getCollator(locale).compare(String(a), String(b));
+}
+
+/** Rows where every word of `query` appears in a searchable column's shown or raw text; case, accents and İ/ı ignored. */
+export function filterRows<T>(rows: T[], columns: Column<T>[], query: string | undefined, locale?: string): T[] {
+  const words = searchKey(query ?? '', locale).split(/\s+/).filter(Boolean);
+  if (words.length === 0) return rows;
+  const cols = columns.filter((c) => c.searchable !== false);
+  return rows.filter((row) => {
+    const text = searchKey(
+      cols
+        .map((c) => {
+          const v = c.value(row);
+          const raw = v === null || v === undefined || v instanceof Date ? '' : String(v);
+          return `${formatCell(c.type, v, locale)}\n${isNumeric(c.type) ? raw.replace('.', ',') : raw}`;
+        })
+        .join('\n'),
+      locale,
+    );
+    return words.every((w) => text.includes(w));
+  });
 }
 
 /** Stable sort; empty values last in both directions. `locale` picks the collation (default `tr-TR`). */
@@ -110,13 +141,15 @@ export function columnTotal<T>(rows: T[], col: Column<T>): number | string {
 /** Data table for dense business screens. Row height and cell padding follow `data-density` (D11). */
 export function DataTable<T>({
   columns, rows, rowId, caption, captionHidden, defaultSort, onRowClick, selectedIds, onSelectionChange, bulkActions, rowLabel,
-  loading = false, loadingRows = 5, empty, totalLabel, className,
+  loading = false, loadingRows = 5, empty, search, maxHeight, stickyFirstColumn = false, totalLabel, className,
 }: DataTableProps<T>) {
   const { locale, messages } = useLocale();
   const [sort, setSort] = useState<SortState | undefined>(defaultSort);
   const [focusId, setFocusId] = useState<string>();
-  const sorted = useMemo(() => sortRows(rows, columns, sort, locale), [rows, columns, sort, locale]);
-  const hasTotals = rows.length > 0 && columns.some((c) => c.total);
+  const matching = useMemo(() => filterRows(rows, columns, search, locale), [rows, columns, search, locale]);
+  const sorted = useMemo(() => sortRows(matching, columns, sort, locale), [matching, columns, sort, locale]);
+  const hasTotals = matching.length > 0 && columns.some((c) => c.total);
+  const scroll = maxHeight !== undefined;
 
   const selectable = !!onSelectionChange;
   const selected = useMemo(() => new Set(selectedIds), [selectedIds]);
@@ -147,132 +180,164 @@ export function DataTable<T>({
   const cellBase = 'h-(--row-h) px-(--cell-px) whitespace-nowrap';
   const align = (c: Column<T>) => (isNumeric(c.type) ? 'text-right tabular-nums' : 'text-left');
 
-  return (
-    <div className={cn('overflow-auto rounded-card border border-border bg-card', className)}>
-      {selectable && (
-        <div aria-live="polite" className={cn(count > 0 && 'flex flex-wrap items-center gap-2 border-b border-border bg-accent px-(--cell-px) py-2 text-body')}>
-          {count > 0 && (
-            <>
-              <span className="font-medium">{messages.selectedCount.replace('{count}', String(count))}</span>
-              {bulkActions}
-              <button
-                type="button"
-                onClick={() => onSelectionChange?.(others())}
-                className="ml-auto rounded-control px-2 py-1 text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-              >
-                {messages.clearSelection}
-              </button>
-            </>
-          )}
-        </div>
+  // Sticky cells: a collapsed table's borders scroll away, so their edges are inset shadows (literal class names for Tailwind).
+  const checkW = 'calc(2 * var(--cell-px) + 1rem)';
+  const EDGE: Record<string, string> = {
+    r: 'shadow-[inset_-1px_0_var(--color-border)]',
+    b: 'shadow-[inset_0_-1px_var(--color-border)]',
+    t: 'shadow-[inset_0_1px_var(--color-border)]',
+    rb: 'shadow-[inset_-1px_0_var(--color-border),inset_0_-1px_var(--color-border)]',
+    rt: 'shadow-[inset_-1px_0_var(--color-border),inset_0_1px_var(--color-border)]',
+  };
+  /** Props of a cell in the checkbox column (`col` -1) or data column `col`. */
+  const cell = (col: number, part: 'head' | 'body' | 'foot', bg: string, ...classes: Array<string | false | undefined>) => {
+    const pinned = stickyFirstColumn && col <= 0;
+    const edge = EDGE[(pinned && col === 0 ? 'r' : '') + (scroll ? { head: 'b', body: '', foot: 't' }[part] : '')];
+    return {
+      className: cn(cellBase, col < 0 && !pinned && 'w-0', ...classes, pinned && cn('sticky', part === 'body' ? 'z-[1]' : 'z-[2]', bg), edge),
+      style: pinned ? (col < 0 ? { left: 0, width: checkW, minWidth: checkW } : { left: selectable ? checkW : 0 }) : undefined,
+    };
+  };
+
+  const bulkBar = selectable && (
+    <div aria-live="polite" className={cn(count > 0 && 'flex flex-wrap items-center gap-2 border-b border-border bg-accent px-(--cell-px) py-2 text-body')}>
+      {count > 0 && (
+        <>
+          <span className="font-medium">{messages.selectedCount.replace('{count}', String(count))}</span>
+          {bulkActions}
+          <button
+            type="button"
+            onClick={() => onSelectionChange?.(others())}
+            className="ml-auto rounded-control px-2 py-1 text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+          >
+            {messages.clearSelection}
+          </button>
+        </>
       )}
-      <table aria-busy={loading || undefined} className="w-full border-collapse text-body">
-        <caption className={cn('px-(--cell-px) py-2 text-left text-section font-semibold', captionHidden && 'sr-only')}>{caption}</caption>
-        <thead className="sticky top-0 z-10 bg-card">
-          <tr className="border-b border-border">
-            {selectable && (
-              <th scope="col" className={cn(cellBase, 'w-0')}>
-                <Box
-                  label={messages.selectAll}
-                  checked={ids.length > 0 && count === ids.length}
-                  indeterminate={count > 0 && count < ids.length}
-                  disabled={ids.length === 0}
-                  onChange={toggleAll}
-                />
-              </th>
-            )}
-            {columns.map((c) => {
-              const dir = sort?.id === c.id ? sort.dir : undefined;
-              const Icon = dir === 'asc' ? ArrowUp : dir === 'desc' ? ArrowDown : ChevronsUpDown;
-              return (
-                <th
-                  key={c.id}
-                  scope="col"
-                  aria-sort={dir === 'asc' ? 'ascending' : dir === 'desc' ? 'descending' : undefined}
-                  className={cn(cellBase, 'text-label font-medium text-muted-foreground', align(c), c.className)}
-                >
-                  {c.sortable ? (
-                    <button
-                      type="button"
-                      onClick={() => toggle(c.id)}
-                      className={cn(
-                        'inline-flex items-center gap-1 rounded-control hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring',
-                        isNumeric(c.type) && 'flex-row-reverse',
-                        dir && 'text-foreground',
-                      )}
-                    >
-                      {c.header}
-                      <Icon aria-hidden className={cn('size-3.5', !dir && 'opacity-50')} strokeWidth={1.5} />
-                    </button>
-                  ) : (
-                    c.header
-                  )}
-                </th>
-              );
-            })}
-          </tr>
-        </thead>
-        <tbody>
-          {loading &&
-            Array.from({ length: loadingRows }, (_, r) => (
-              <tr key={`loading-${r}`} className="border-b border-border last:border-b-0">
-                {selectable && <td className={cellBase} />}
-                {columns.map((c, i) => (
-                  <td key={c.id} className={cn(cellBase, c.className)}>
-                    <Skeleton className={isNumeric(c.type) ? 'ml-auto h-3.5 w-20' : 'h-3.5 w-3/4'} label={r === 0 && i === 0} />
-                  </td>
-                ))}
-              </tr>
-            ))}
-          {!loading && sorted.length === 0 && (
-            <tr>
-              <td colSpan={columns.length + (selectable ? 1 : 0)}>{empty ?? <div className="px-(--cell-px) py-6 text-center text-muted-foreground">{messages.noRecords}</div>}</td>
-            </tr>
+    </div>
+  );
+
+  const searching = !!search?.trim();
+  const table = (
+    <table aria-busy={loading || undefined} className="w-full border-collapse text-body">
+      <caption className={cn('px-(--cell-px) py-2 text-left text-section font-semibold', captionHidden && 'sr-only')}>{caption}</caption>
+      <thead className="sticky top-0 z-10 bg-card">
+        <tr className="border-b border-border">
+          {selectable && (
+            <th scope="col" {...cell(-1, 'head', 'bg-card')}>
+              <Box
+                label={messages.selectAll}
+                checked={ids.length > 0 && count === ids.length}
+                indeterminate={count > 0 && count < ids.length}
+                disabled={ids.length === 0}
+                onChange={toggleAll}
+              />
+            </th>
           )}
-          {!loading && sorted.map((row, i) => {
+          {columns.map((c, ci) => {
+            const dir = sort?.id === c.id ? sort.dir : undefined;
+            const Icon = dir === 'asc' ? ArrowUp : dir === 'desc' ? ArrowDown : ChevronsUpDown;
+            return (
+              <th
+                key={c.id}
+                scope="col"
+                aria-sort={dir === 'asc' ? 'ascending' : dir === 'desc' ? 'descending' : undefined}
+                {...cell(ci, 'head', 'bg-card', 'text-label font-medium text-muted-foreground', align(c), c.className)}
+              >
+                {c.sortable ? (
+                  <button
+                    type="button"
+                    onClick={() => toggle(c.id)}
+                    className={cn(
+                      'inline-flex items-center gap-1 rounded-control hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring',
+                      isNumeric(c.type) && 'flex-row-reverse',
+                      dir && 'text-foreground',
+                    )}
+                  >
+                    {c.header}
+                    <Icon aria-hidden className={cn('size-3.5', !dir && 'opacity-50')} strokeWidth={1.5} />
+                  </button>
+                ) : (
+                  c.header
+                )}
+              </th>
+            );
+          })}
+        </tr>
+      </thead>
+      <tbody>
+        {loading &&
+          Array.from({ length: loadingRows }, (_, r) => (
+            <tr key={`loading-${r}`} className="border-b border-border last:border-b-0">
+              {selectable && <td {...cell(-1, 'body', 'bg-card')} />}
+              {columns.map((c, i) => (
+                <td key={c.id} {...cell(i, 'body', 'bg-card', c.className)}>
+                  <Skeleton className={isNumeric(c.type) ? 'ml-auto h-3.5 w-20' : 'h-3.5 w-3/4'} label={r === 0 && i === 0} />
+                </td>
+              ))}
+            </tr>
+          ))}
+        {!loading && sorted.length === 0 && (
+          <tr>
+            <td colSpan={columns.length + (selectable ? 1 : 0)}>
+              {empty ?? <div className="px-(--cell-px) py-6 text-center text-muted-foreground">{searching ? messages.noMatches : messages.noRecords}</div>}
+            </td>
+          </tr>
+        )}
+        {!loading &&
+          sorted.map((row, i) => {
             const id = ids[i]!;
             const on = selected.has(id);
             return (
-            <tr
-              key={id}
-              tabIndex={focusable ? (id === stop ? 0 : -1) : undefined}
-              onFocus={focusable ? () => setFocusId(id) : undefined}
-              onKeyDown={focusable ? (e) => onRowKey(e, row, i) : undefined}
-              onClick={onRowClick ? () => onRowClick(row) : undefined}
-              className={cn(
-                'border-b border-border last:border-b-0',
-                focusable && 'focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring',
-                onRowClick && 'cursor-pointer hover:bg-accent',
-                on && 'bg-accent',
-              )}
-            >
-              {selectable && (
-                <td className={cellBase} onClick={(e) => e.stopPropagation()}>
-                  <Box label={`${messages.selectRow} ${label(row)}`} checked={on} tabIndex={-1} onChange={() => toggleRow(id)} />
-                </td>
-              )}
-              {columns.map((c) => (
-                <td key={c.id} className={cn(cellBase, align(c), c.className)}>
-                  {c.cell ? c.cell(row) : formatCell(c.type, c.value(row), locale)}
-                </td>
-              ))}
-            </tr>
+              <tr
+                key={id}
+                tabIndex={focusable ? (id === stop ? 0 : -1) : undefined}
+                onFocus={focusable ? () => setFocusId(id) : undefined}
+                onKeyDown={focusable ? (e) => onRowKey(e, row, i) : undefined}
+                onClick={onRowClick ? () => onRowClick(row) : undefined}
+                className={cn(
+                  'border-b border-border last:border-b-0',
+                  focusable && 'focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring',
+                  onRowClick && 'cursor-pointer hover:bg-accent',
+                  on ? 'bg-accent' : stickyFirstColumn && 'bg-card',
+                )}
+              >
+                {selectable && (
+                  <td {...cell(-1, 'body', 'bg-inherit')} onClick={(e) => e.stopPropagation()}>
+                    <Box label={`${messages.selectRow} ${label(row)}`} checked={on} tabIndex={-1} onChange={() => toggleRow(id)} />
+                  </td>
+                )}
+                {columns.map((c, ci) => (
+                  <td key={c.id} {...cell(ci, 'body', 'bg-inherit', align(c), c.className)}>
+                    {c.cell ? c.cell(row) : formatCell(c.type, c.value(row), locale)}
+                  </td>
+                ))}
+              </tr>
             );
           })}
-        </tbody>
-        {hasTotals && !loading && (
-          <tfoot>
-            <tr className="border-t border-border bg-muted font-semibold">
-              {selectable && <td className={cellBase} />}
-              {columns.map((c, i) => (
-                <td key={c.id} className={cn(cellBase, align(c), c.className)}>
-                  {c.total ? formatCell(c.type, columnTotal(rows, c), locale) : i === 0 ? (totalLabel ?? messages.total) : null}
-                </td>
-              ))}
-            </tr>
-          </tfoot>
-        )}
-      </table>
+      </tbody>
+      {hasTotals && !loading && (
+        <tfoot className={scroll ? 'sticky bottom-0 z-10' : undefined}>
+          <tr className="border-t border-border bg-muted font-semibold">
+            {selectable && <td {...cell(-1, 'foot', 'bg-muted')} />}
+            {columns.map((c, i) => (
+              <td key={c.id} {...cell(i, 'foot', 'bg-muted', align(c), c.className)}>
+                {c.total ? formatCell(c.type, columnTotal(matching, c), locale) : i === 0 ? (totalLabel ?? messages.total) : null}
+              </td>
+            ))}
+          </tr>
+        </tfoot>
+      )}
+    </table>
+  );
+
+  return (
+    <div
+      className={cn('rounded-card border border-border bg-card', scroll ? 'flex flex-col overflow-hidden' : 'overflow-auto', className)}
+      style={scroll ? { maxHeight } : undefined}
+    >
+      {bulkBar}
+      {scroll ? <div className="min-h-0 flex-1 overflow-auto">{table}</div> : table}
     </div>
   );
 }

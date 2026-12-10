@@ -63,6 +63,35 @@ test('DataTable: header buttons sort and set aria-sort; totals stay', async ({ p
   await expect(table.locator('tfoot')).toContainText('₺38.231,05');
 });
 
+test('DataTable desk: search ignores Turkish case, totals follow, header and totals stay while scrolling', async ({ page }) => {
+  await page.goto(story('core-datatable--desk'));
+  const table = page.getByRole('table', { name: 'Journal, December 2026' });
+  const rows = table.locator('tbody tr');
+  await expect(rows).toHaveCount(60);
+  const search = page.getByRole('searchbox', { name: 'Search entries' });
+  await search.fill('ılgaz');
+  await expect(rows.first()).toContainText('Ilgaz Turizm');
+  const ilgaz = await rows.count();
+  expect(ilgaz).toBeGreaterThan(0);
+  expect(ilgaz).toBeLessThan(60);
+  for (const text of await table.locator('tbody tr td:nth-child(4)').allTextContents()) expect(text).toBe('Ilgaz Turizm');
+  await search.fill('yok böyle bir kayıt');
+  await expect(table).toContainText('Eşleşen kayıt yok');
+  await expect(table.locator('tfoot')).toHaveCount(0);
+  await search.fill('');
+  await expect(rows).toHaveCount(60);
+
+  const scroller = table.locator('xpath=..');
+  await scroller.evaluate((el) => el.scrollTo(400, 400));
+  const box = await scroller.boundingBox();
+  const head = await table.locator('thead').boundingBox();
+  const foot = await table.locator('tfoot').boundingBox();
+  const first = await rows.nth(30).locator('td').first().boundingBox();
+  expect(Math.abs(head.y - box.y)).toBeLessThan(2);
+  expect(Math.abs(foot.y + foot.height - (box.y + box.height))).toBeLessThan(2);
+  expect(Math.abs(first.x - box.x)).toBeLessThan(2);
+});
+
 test('Sidebar: active page is marked and groups toggle', async ({ page }) => {
   await page.goto(story('core-sidebar--default'));
   await expect(page.getByRole('link', { name: 'Invoices' })).toHaveAttribute('aria-current', 'page');

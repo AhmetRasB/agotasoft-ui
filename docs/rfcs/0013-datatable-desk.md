@@ -1,6 +1,6 @@
 # RFC-0013: DataTable for desk screens (ledger, trial balance, statements)
 
-- **Status:** Accepted
+- **Status:** Accepted (phase 1 implemented in 0.11)
 - **Author:** Claude for AgotaSoft (requested by the maintainer on 2026-12-10: "#2622 DataTable RFC'sine başla, yavaş yavaş MVP'den kapsamlı ana ürüne çevir")
 - **Date:** 2026-12-10
 - **Type:** Change to a beta component (additive, in phases)
