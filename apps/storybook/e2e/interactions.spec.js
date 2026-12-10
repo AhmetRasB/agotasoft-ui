@@ -127,6 +127,34 @@ test('DataTable cells: arrows, Shift ranges, range sum, copy as TSV, Enter opens
   await expect(page.getByTestId('opened')).toHaveText('Opened: Y-1060');
 });
 
+test('DataTable 10,000 rows: fast first render, windowed DOM, keys reach the last row', async ({ page }) => {
+  await page.goto(story('core-datatable--journal-10-k'));
+  const grid = page.getByRole('grid', { name: 'Journal, 10,000 lines' });
+  await expect(grid).toHaveAttribute('aria-rowcount', '10002');
+  const ms = Number(await page.getByTestId('render-ms').textContent());
+  console.log(`10,000-row first render: ${ms} ms`);
+  expect(ms).toBeLessThan(1000);
+  const drawn = () => grid.locator('tbody tr[data-row]').count();
+  expect(await drawn()).toBeLessThan(80);
+  await expect(grid.locator('tfoot')).toContainText('₺');
+
+  const scroller = grid.locator('xpath=..');
+  await scroller.evaluate((el) => el.scrollTo(0, el.scrollHeight / 2));
+  await expect(grid.locator('tbody tr[aria-rowindex="5002"]')).toBeVisible();
+  expect(await drawn()).toBeLessThan(80);
+
+  await scroller.evaluate((el) => el.scrollTo(0, 0));
+  await grid.locator('tbody tr[data-row="0"] td').nth(2).click();
+  await page.keyboard.press('ControlOrMeta+End');
+  const last = page.locator(`[id="${await grid.getAttribute('aria-activedescendant')}"]`);
+  await expect(last).toBeInViewport();
+  await expect(last.locator('xpath=..')).toHaveAttribute('aria-rowindex', '10001');
+  await page.keyboard.press('Shift+ArrowUp');
+  await expect(page.getByText(/^2 hücre/)).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('opened')).not.toHaveText('Opened: ');
+});
+
 test('Sidebar: active page is marked and groups toggle', async ({ page }) => {
   await page.goto(story('core-sidebar--default'));
   await expect(page.getByRole('link', { name: 'Invoices' })).toHaveAttribute('aria-current', 'page');

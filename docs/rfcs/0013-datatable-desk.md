@@ -1,6 +1,6 @@
 # RFC-0013: DataTable for desk screens (ledger, trial balance, statements)
 
-- **Status:** Accepted (phase 1 implemented in 0.11, phase 2 in 0.12)
+- **Status:** Implemented (phase 1 in 0.11, phase 2 in 0.12, phase 3 in 0.13)
 - **Author:** Claude for AgotaSoft (requested by the maintainer on 2026-12-10: "#2622 DataTable RFC'sine başla, yavaş yavaş MVP'den kapsamlı ana ürüne çevir")
 - **Date:** 2026-12-10
 - **Type:** Change to a beta component (additive, in phases)
@@ -77,6 +77,7 @@ One component, grown in phases. Each phase is a minor release, keeps the earlier
 - `aria-rowcount` / `aria-rowindex` tell screen readers the real size and position.
 - Sorting, search and totals run over all rows; only drawing is windowed.
 - Target: first paint under 1 s and smooth scrolling with 10,000 rows × 8 columns on a mid-range laptop, measured in Storybook (`DataTable/Journal10k` story) and recorded in the PR.
+- Measured in CI's Playwright image (story render to commit, 10,000 rows sorted by account name, `cells`, sticky first column): chromium 38 ms, webkit 64 ms, firefox 120 ms; about 40 rows in the DOM at any scroll position. Keyboard row focus also moved to the same mechanism: the next row is focused after it is drawn.
 
 ### Later (each its own RFC, when a product asks)
 

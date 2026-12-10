@@ -1,11 +1,11 @@
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { ArrowDown, ArrowUp, ChevronsUpDown } from 'lucide-react';
 import { BOX } from './Checkbox.js';
 import { Skeleton } from './Skeleton.js';
 import { cn } from './cn.js';
 import { addDecimals, compareDecimals, isDecimalString } from './decimal.js';
 import { formatDate, formatMoney, formatNumber, getCollator, searchKey } from './format.js';
-import { clampCell, inRange, nextCell, rangeOf, rangeSize, type CellPos, type CellRange } from './grid.js';
+import { clampCell, inRange, nextCell, rangeOf, rangeSize, windowSlots, type CellPos, type CellRange, type Slot } from './grid.js';
 import { useLocale } from './locale.js';
 
 export type ColumnType = 'text' | 'number' | 'money' | 'date';
@@ -72,6 +72,11 @@ export interface DataTableProps<T> {
    * the range's count and sum show under the table. Enter or double click opens the row (`onRowClick`); Space selects it.
    */
   cells?: boolean;
+  /**
+   * With `maxHeight`, above this many rows only the visible rows (and a few around them) are drawn. Rows must keep one
+   * height (cells do not wrap). Sorting, search and totals still cover all rows. Default 200.
+   */
+  virtualizeFrom?: number;
   /** Footer label of the totals row. Default from `LocaleProvider` (`Toplam`). */
   totalLabel?: string;
   className?: string;
@@ -178,7 +183,7 @@ export function toTsv<T>(columns: Column<T>[], rows: T[], locale?: string): stri
 /** Data table for dense business screens. Row height and cell padding follow `data-density` (D11). */
 export function DataTable<T>({
   columns, rows, rowId, caption, captionHidden, defaultSort, onRowClick, selectedIds, onSelectionChange, bulkActions, rowLabel,
-  loading = false, loadingRows = 5, empty, search, maxHeight, stickyFirstColumn = false, cells = false, totalLabel, className,
+  loading = false, loadingRows = 5, empty, search, maxHeight, stickyFirstColumn = false, cells = false, virtualizeFrom = 200, totalLabel, className,
 }: DataTableProps<T>) {
   const { locale, messages } = useLocale();
   const [sort, setSort] = useState<SortState | undefined>(defaultSort);
@@ -222,17 +227,46 @@ export function DataTable<T>({
     reveal.current = true;
   };
 
-  // Scrolls the focused cell into view, clear of the sticky header, totals and first column.
-  useEffect(() => {
-    if (!reveal.current || !focusCell) return;
-    reveal.current = false;
-    const el = document.getElementById(cellId(focusCell.row, focusCell.col));
+  // Windowing: only rows near the scroll position are drawn; spacers keep the scrollbar's size.
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const windowed = scroll && !loading && sorted.length > virtualizeFrom;
+  const [win, setWin] = useState({ first: 0, rows: 30, rowH: 0 });
+  const measure = () => {
+    const el = scrollerRef.current;
+    const body = tableRef.current?.tBodies[0];
+    if (!el || !body) return;
+    const rowH = body.querySelector<HTMLElement>('tr[data-row]')?.offsetHeight || 32;
+    const first = Math.max(0, Math.floor((el.scrollTop - body.offsetTop) / rowH));
+    const rows = Math.ceil(el.clientHeight / rowH) + 1;
+    setWin((w) => (w.first === first && w.rows === rows && w.rowH === rowH ? w : { first, rows, rowH }));
+  };
+  useLayoutEffect(() => {
+    if (windowed) measure();
+  });
+  const pendingRow = useRef(-1);
+
+  /** Scrolls `el` into view clear of the sticky header, totals and first column. */
+  const show = (el: HTMLElement, pinLeft: boolean) => {
     const t = tableRef.current;
-    if (!el || !t) return;
     let left = 0;
-    if (stickyFirstColumn && focusCell.col > 0) for (let i = 0; i <= (selectable ? 1 : 0); i++) left += (el.parentElement?.children[i] as HTMLElement).offsetWidth;
-    el.style.scrollMargin = `${t.tHead?.offsetHeight ?? 0}px 0 ${scroll ? (t.tFoot?.offsetHeight ?? 0) : 0}px ${left}px`;
+    if (pinLeft) for (let i = 0; i <= (selectable ? 1 : 0); i++) left += ((el.closest('tr') ?? el).children[i] as HTMLElement).offsetWidth;
+    el.style.scrollMargin = `${t?.tHead?.offsetHeight ?? 0}px 0 ${scroll ? (t?.tFoot?.offsetHeight ?? 0) : 0}px ${left}px`;
     el.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  };
+  useEffect(() => {
+    if (reveal.current && focusCell) {
+      reveal.current = false;
+      const el = document.getElementById(cellId(focusCell.row, focusCell.col));
+      if (el) show(el, stickyFirstColumn && focusCell.col > 0);
+    }
+    if (pendingRow.current >= 0) {
+      const el = tableRef.current?.tBodies[0]?.querySelector<HTMLElement>(`tr[data-row="${pendingRow.current}"]`);
+      pendingRow.current = -1;
+      if (el) {
+        el.focus({ preventScroll: true });
+        show(el, false);
+      }
+    }
   });
 
   const copy = () => {
@@ -282,7 +316,10 @@ export function DataTable<T>({
   const onRowKey = (e: KeyboardEvent<HTMLTableRowElement>, row: T, i: number) => {
     if (e.target !== e.currentTarget) return; // keys inside a cell's own button or link
     const to = e.key === 'ArrowDown' ? i + 1 : e.key === 'ArrowUp' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? ids.length - 1 : -1;
-    if (to >= 0 && to < ids.length) (e.currentTarget.parentElement?.children[to] as HTMLElement | undefined)?.focus();
+    if (to >= 0 && to < ids.length) {
+      setFocusId(ids[to]);
+      pendingRow.current = to;
+    }
     else if (e.key === 'Enter' && onRowClick) onRowClick(row);
     else if (e.key === ' ' && selectable) toggleRow(rowId(row));
     else return;
@@ -333,11 +370,16 @@ export function DataTable<T>({
   );
 
   const searching = !!search?.trim();
+  const OVER = 8;
+  const start = Math.max(0, Math.min(win.first - OVER, sorted.length - win.rows - OVER));
+  const pinned = cells ? (focusCell?.row ?? -1) : focusable && focusId !== undefined ? ids.indexOf(focusId) : -1;
+  const slots: Slot[] = windowed ? windowSlots(start, Math.min(sorted.length, win.first + win.rows + OVER), sorted.length, pinned) : sorted.map((_, i) => i);
   const table = (
     <table
       ref={tableRef}
       aria-busy={loading || undefined}
       className={cn('w-full border-collapse text-body', cells && 'outline-none')}
+      aria-rowcount={windowed ? sorted.length + 1 + (hasTotals ? 1 : 0) : undefined}
       {...(cells && {
         role: 'grid',
         'aria-multiselectable': true,
@@ -350,7 +392,7 @@ export function DataTable<T>({
     >
       <caption className={cn('px-(--cell-px) py-2 text-left text-section font-semibold', captionHidden && 'sr-only')}>{caption}</caption>
       <thead className="sticky top-0 z-10 bg-card">
-        <tr className="border-b border-border">
+        <tr className="border-b border-border" aria-rowindex={windowed ? 1 : undefined}>
           {selectable && (
             <th scope="col" {...cell(-1, 'head', 'bg-card')}>
               <Box
@@ -413,12 +455,22 @@ export function DataTable<T>({
           </tr>
         )}
         {!loading &&
-          sorted.map((row, i) => {
+          slots.map((slot) => {
+            if (typeof slot !== 'number')
+              return (
+                <tr key={slot.key} aria-hidden style={{ height: slot.rows * (win.rowH || 32) }}>
+                  <td colSpan={columns.length + (selectable ? 1 : 0)} className="p-0" />
+                </tr>
+              );
+            const i = slot;
+            const row = sorted[i]!;
             const id = ids[i]!;
             const on = selected.has(id);
             return (
               <tr
                 key={id}
+                data-row={i}
+                aria-rowindex={windowed ? i + 2 : undefined}
                 tabIndex={focusable ? (id === stop ? 0 : -1) : undefined}
                 onFocus={focusable ? () => setFocusId(id) : undefined}
                 onKeyDown={focusable ? (e) => onRowKey(e, row, i) : undefined}
@@ -468,7 +520,7 @@ export function DataTable<T>({
       </tbody>
       {hasTotals && !loading && (
         <tfoot className={scroll ? 'sticky bottom-0 z-10' : undefined}>
-          <tr className="border-t border-border bg-muted font-semibold">
+          <tr className="border-t border-border bg-muted font-semibold" aria-rowindex={windowed ? sorted.length + 2 : undefined}>
             {selectable && <td {...cell(-1, 'foot', 'bg-muted')} />}
             {columns.map((c, i) => (
               <td key={c.id} {...cell(i, 'foot', 'bg-muted', align(c), c.className)}>
@@ -487,7 +539,13 @@ export function DataTable<T>({
       style={scroll ? { maxHeight } : undefined}
     >
       {bulkBar}
-      {scroll ? <div className="min-h-0 flex-1 overflow-auto">{table}</div> : table}
+      {scroll ? (
+        <div ref={scrollerRef} onScroll={windowed ? measure : undefined} className="min-h-0 flex-1 overflow-auto">
+          {table}
+        </div>
+      ) : (
+        table
+      )}
       {cells && (
         <div aria-live="polite" className={status ? 'border-t border-border px-(--cell-px) py-1.5 text-label text-muted-foreground tabular-nums' : undefined}>
           {status}

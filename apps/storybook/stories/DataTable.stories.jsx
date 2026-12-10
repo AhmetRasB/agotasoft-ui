@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { FileX } from 'lucide-react';
 import { Button, Code, DataTable, EmptyState, FormField, StatusChip, TextField, formatDate } from '@agotasoft/ui';
 import { invoices, statusLabel } from './data/invoices.js';
-import { journal } from './data/journal.js';
+import { journal, makeJournal } from './data/journal.js';
 
 export default { title: 'Core/DataTable', component: DataTable };
 
@@ -114,3 +114,38 @@ function GridTable() {
 
 /** Spreadsheet keys: arrows move, Shift extends, Ctrl/⌘+C copies for Excel, the range's sum shows below; Enter or double click opens. */
 export const Cells = { render: () => <GridTable /> };
+
+const bigJournal = makeJournal(10000);
+
+function BigTable() {
+  const started = useRef(performance.now());
+  const [ms, setMs] = useState(null);
+  const [opened, setOpened] = useState('');
+  useEffect(() => {
+    // Time from the first render call to the committed table: sorting, totals and drawing the visible rows.
+    const t = Math.round(performance.now() - started.current);
+    window.__journalRenderMs = t;
+    setMs(t);
+  }, []);
+  return (
+    <div className="flex max-w-2xl flex-col gap-2">
+      <DataTable
+        caption="Journal, 10,000 lines"
+        columns={journalColumns}
+        rows={bigJournal}
+        rowId={(r) => r.id}
+        totalLabel="Total"
+        defaultSort={{ id: 'name', dir: 'asc' }}
+        maxHeight={420}
+        stickyFirstColumn
+        cells
+        onRowClick={(r) => setOpened(r.id)}
+      />
+      <p className="text-label text-muted-foreground" data-testid="opened">Opened: {opened}</p>
+      <p className="sr-only" data-testid="render-ms">{ms}</p>
+    </div>
+  );
+}
+
+/** 10,000 rows with `maxHeight`: only the visible rows are drawn; sorting, totals and keys still cover all of them. */
+export const Journal10k = { render: () => <BigTable /> };

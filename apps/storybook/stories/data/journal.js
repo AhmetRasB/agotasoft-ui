@@ -12,7 +12,8 @@ const accounts = [
 ];
 const texts = ['Satış faturası', 'Tahsilat', 'Ödeme', 'Kira gideri', 'İade faturası', 'Masraf fişi'];
 
-export const journal = Array.from({ length: 60 }, (_, i) => {
+/** `count` journal lines; the same index always gives the same line. */
+export const makeJournal = (count) => Array.from({ length: count }, (_, i) => {
   const [code, name] = accounts[(i * 7) % accounts.length];
   const cents = ((i * 7919) % 250000) + 1000;
   const debit = i % 3 !== 1;
@@ -27,3 +28,5 @@ export const journal = Array.from({ length: 60 }, (_, i) => {
     credit: debit ? null : amount,
   };
 });
+
+export const journal = makeJournal(60);
