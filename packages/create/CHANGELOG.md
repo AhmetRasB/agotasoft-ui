@@ -1,5 +1,12 @@
 # @agotasoft/create
 
+## 0.10.2
+
+### Patch Changes
+
+- 1509f64: The project name is derived from the folder name without a backtracking regular expression (CodeQL js/polynomial-redos); names stay the same, except repeated dashes collapse into one.
+- 1a87b22: The npm pages now have a README (install, usage, what's inside) and the packages carry a license file, keywords, author and the docs link (ui.agotasoft.com). `@agotasoft/ui/eslint` and `@agotasoft/ui/lint` ship TypeScript declarations.
+
 ## 0.10.1
 
 No changes in this release.
