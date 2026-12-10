@@ -168,3 +168,59 @@ test('DataTable maxHeight and stickyFirstColumn: inner scroller, sticky footer a
   const plain = renderToStaticMarkup(h(DataTable, { caption: 'T', columns: cols, rows, rowId: (r) => r.id }));
   assert.doesNotMatch(plain, /sticky (?!top-0)|style=|shadow-/);
 });
+
+test('grid keys: arrows, Ctrl/⌘ edges, Home/End, pages, clamping', async () => {
+  const { nextCell, clampCell, rangeOf, inRange, rangeSize } = await import('../dist/grid.js');
+  const size = { rows: 50, cols: 5, page: 10 };
+  const at = { row: 3, col: 2 };
+  assert.deepEqual(nextCell(at, { key: 'ArrowDown' }, size), { row: 4, col: 2 });
+  assert.deepEqual(nextCell({ row: 0, col: 0 }, { key: 'ArrowUp' }, size), { row: 0, col: 0 });
+  assert.deepEqual(nextCell(at, { key: 'ArrowRight', metaKey: true }, size), { row: 3, col: 4 });
+  assert.deepEqual(nextCell(at, { key: 'ArrowDown', ctrlKey: true }, size), { row: 49, col: 2 });
+  assert.deepEqual(nextCell(at, { key: 'Home' }, size), { row: 3, col: 0 });
+  assert.deepEqual(nextCell(at, { key: 'End', ctrlKey: true }, size), { row: 49, col: 4 });
+  assert.deepEqual(nextCell(at, { key: 'PageDown' }, size), { row: 13, col: 2 });
+  assert.deepEqual(nextCell(at, { key: 'PageUp' }, size), { row: 0, col: 2 });
+  assert.equal(nextCell(at, { key: 'a' }, size), null);
+  assert.equal(nextCell(at, { key: 'ArrowDown' }, { rows: 0, cols: 5 }), null);
+  assert.deepEqual(clampCell({ row: 40, col: 9 }, 10, 3), { row: 9, col: 2 });
+  assert.equal(clampCell(at, 0, 3), null);
+  const r = rangeOf({ row: 5, col: 3 }, { row: 2, col: 1 });
+  assert.deepEqual(r, { top: 2, bottom: 5, left: 1, right: 3 });
+  assert.equal(rangeSize(r), 12);
+  assert.ok(inRange(r, 4, 2) && !inRange(r, 6, 2) && !inRange(null, 0, 0));
+});
+
+test('toTsv for Excel: plain numbers with decimal comma, dates as shown, formula guard, quoting', async () => {
+  const { toTsv, rangeTotal } = await import('../dist/DataTable.js');
+  const rs = [
+    { t: '=HYPERLINK("x")', a: -1234.5, d: new Date('2026-12-05T09:00:00Z'), q: 'iki\tsekme' },
+    { t: 'Normal', a: '12345678901234567.89', d: null, q: '-' },
+  ];
+  const cs = [
+    { id: 't', header: 'T', value: (r) => r.t },
+    { id: 'a', header: 'A', type: 'money', value: (r) => r.a },
+    { id: 'd', header: 'D', type: 'date', value: (r) => r.d },
+    { id: 'q', header: 'Q', value: (r) => r.q },
+  ];
+  const date = new Date('2026-12-05T09:00:00Z').toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  assert.equal(toTsv(cs, rs), `"'=HYPERLINK(""x"")"\t-1234,5\t${date}\t"iki\tsekme"\r\nNormal\t12345678901234567,89\t\t'-`);
+  assert.equal(toTsv(cs.slice(1, 2), rs.slice(0, 1), 'en-US'), '-1234.5');
+  assert.deepEqual(rangeTotal(cs, rs, { top: 0, bottom: 1, left: 0, right: 3 }), { type: 'money', value: '12345678901233333.39' });
+  assert.equal(rangeTotal(cs, rs, { top: 0, bottom: 1, left: 2, right: 3 }), null);
+});
+
+test('DataTable cells: ARIA grid with an active cell, selected range, status region; rows are not tab stops', async () => {
+  const { createElement: h } = await import('react');
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  const { DataTable } = await import('../dist/DataTable.js');
+  const html = renderToStaticMarkup(h(DataTable, { caption: 'T', columns: cols, rows, rowId: (r) => r.id, cells: true, onRowClick: () => {} }));
+  assert.match(html, /<table[^>]*role="grid"[^>]*aria-multiselectable="true"[^>]*tabindex="0"[^>]*aria-activedescendant="([^"]+)"/);
+  const id = html.match(/aria-activedescendant="([^"]+)"/)[1];
+  assert.match(html, new RegExp(`<td id="${id}" aria-selected="true"`));
+  assert.equal((html.match(/aria-selected="false"/g) ?? []).length, rows.length * cols.length - 1);
+  assert.doesNotMatch(html, /<tr tabindex/);
+  assert.match(html, /<\/table><div aria-live="polite"><\/div><\/div>$/);
+  const empty = renderToStaticMarkup(h(DataTable, { caption: 'T', columns: cols, rows: [], rowId: (r) => r.id, cells: true }));
+  assert.doesNotMatch(empty, /tabindex|aria-activedescendant/);
+});

@@ -1,6 +1,6 @@
 # RFC-0013: DataTable for desk screens (ledger, trial balance, statements)
 
-- **Status:** Accepted (phase 1 implemented in 0.11)
+- **Status:** Accepted (phase 1 implemented in 0.11, phase 2 in 0.12)
 - **Author:** Claude for AgotaSoft (requested by the maintainer on 2026-12-10: "#2622 DataTable RFC'sine başla, yavaş yavaş MVP'den kapsamlı ana ürüne çevir")
 - **Date:** 2026-12-10
 - **Type:** Change to a beta component (additive, in phases)
@@ -61,7 +61,8 @@ One component, grown in phases. Each phase is a minor release, keeps the earlier
 - TSV: numbers as `1234,56` in the locale's decimal style without grouping and with a plain minus (Excel parses them as numbers); dates as `05.12.2026`; cells that start with `= + - @` and are not numbers are prefixed with `'` (formula injection, same rule as `toCsv`).
 - Status bar under the table while the range has more than one cell: `4 hücre · Toplam ₺12.345,67` (sum of money cells; number cells when no money). Polite live region; the copy result is announced too ("12 hücre kopyalandı").
 - Row selection (`onSelectionChange`) and `cells` can be combined: the checkbox column is not part of the grid range, Space toggles the focused cell's row.
-- Exported pure helpers for tests and other grids: `nextCell`, `rangeOf`, `toTsv`.
+- Exported pure helpers for tests and other grids: `nextCell`, `rangeOf`, `clampCell`, `toTsv`, `rangeTotal`.
+- Double click also opens the row; a single click only focuses the cell.
 - New messages: `cellsCopied`, `copyFailed`, `cellCount`, `rangeSum`.
 
 ### Phase 3: many rows (0.13)
