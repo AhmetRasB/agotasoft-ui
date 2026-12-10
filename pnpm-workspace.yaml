@@ -3,8 +3,6 @@ packages:
   - apps/*
 allowBuilds:
   esbuild: true
-  # wrangler is only used for `pages deploy`, which does not need the local workerd runtime.
-  workerd: false
 # Supply chain: a version must be published for 3 days before it can be installed (minutes),
 # a package may not lose its provenance/trusted-publisher status in a newer version,
 # and transitive dependencies may not come from git or tarball URLs.
