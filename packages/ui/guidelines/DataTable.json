@@ -2,16 +2,18 @@
   "name": "DataTable",
   "status": "beta",
   "category": "Data display",
-  "summary": "Dense business table: Turkish-aware sorting, typed columns, totals row, keyboard rows, row selection with bulk actions, Turkish-insensitive search, scrolling desk layout with sticky header, totals and first column, density-aware rows, CSV export.",
+  "summary": "Dense business table: Turkish-aware sorting, typed columns, totals row, keyboard rows, row selection with bulk actions, Turkish-insensitive search, scrolling desk layout with sticky header, totals and first column, spreadsheet keys with cell ranges, range sum and copy to Excel, density-aware rows, CSV export.",
   "whenToUse": [
     "Lists of records: invoices, transactions, stock lines.",
     "Any table with money, number or date columns.",
     "Acting on several records at once (export, approve, send reminders): `selectedIds`, `onSelectionChange`, `bulkActions`.",
-    "Desk screens (journal, statement, stock movements) with a few hundred rows: `maxHeight`, `stickyFirstColumn`, `search` (alpha, RFC-0013)."
+    "Desk screens (journal, statement, stock movements) with a few hundred rows: `maxHeight`, `stickyFirstColumn`, `search` (alpha, RFC-0013).",
+    "Screens people read like a spreadsheet (trial balance, statements): `cells` adds Excel keys, ranges, the range sum and Ctrl/⌘+C (alpha, RFC-0013)."
   ],
   "whenNotToUse": [
     "Layout: never use a table to place things side by side.",
-    "Thousands of rows, cell ranges or copying to Excel: coming in RFC-0013 phases 2 and 3; until then page on the server with Pagination."
+    "Thousands of rows: windowing comes in RFC-0013 phase 3; until then page on the server with Pagination.",
+    "Editing cells: not supported; open a Sheet or form from the row."
   ],
   "do": [
     "Give every table a `caption` (use `captionHidden` if the page heading already says it).",
@@ -23,11 +25,13 @@
     "Money and number columns accept decimal strings from `value`; totals are then exact and returned as a decimal string, and sorting is numeric.",
     "Keep the search text in page state and pass it as `search`; put the field (TextField type=\"search\") above the table. Use `filterRows` with the same text to export what is shown with `toCsv`.",
     "Set `searchable: false` on columns whose text should not match (internal ids, icons).",
-    "Give desk tables `maxHeight` so the header and totals stay in view, and `stickyFirstColumn` when the table is wider than the screen; keep the record number in the first column."
+    "Give desk tables `maxHeight` so the header and totals stay in view, and `stickyFirstColumn` when the table is wider than the screen; keep the record number in the first column.",
+    "With `cells`, keep a link or button for the record in the row as well; Enter and double click call `onRowClick`."
   ],
   "dont": [
     "Sum amounts on the client for anything legally relevant; totals are for display.",
-    "Put destructive bulk actions in the bar without a confirmation; ask with ConfirmDialog."
+    "Put destructive bulk actions in the bar without a confirmation; ask with ConfirmDialog.",
+    "Don't turn on `cells` for short lists people only open rows from; rows by keyboard are simpler there."
   ],
   "accessibility": [
     "Sortable headers are buttons with `aria-sort`; the caption is the table's accessible name.",
@@ -36,7 +40,8 @@
     "The bulk bar's count is a polite live region (\"3 seçili\").",
     "Still put a link or button in the row (for example the document number): screen-reader users in browse mode do not land on rows.",
     "While `loading`, the table is `aria-busy` and \"Yükleniyor…\" is announced once.",
-    "With `search`, an empty result reads \"Eşleşen kayıt yok\" (`noMatches`) instead of \"Kayıt yok\". Label the search field; the table itself announces nothing while typing."
+    "With `search`, an empty result reads \"Eşleşen kayıt yok\" (`noMatches`) instead of \"Kayıt yok\". Label the search field; the table itself announces nothing while typing.",
+    "With `cells` the table is an ARIA grid: one Tab stop, `aria-activedescendant` names the focused cell, cells in the range are `aria-selected`. Arrows, Home/End, PageUp/PageDown move (Ctrl/⌘ to the edge), Shift extends, Ctrl/⌘+A selects all, Esc collapses, Ctrl/⌘+C copies. The range size and sum, and the copy result, are a polite live region under the table."
   ],
   "related": [
     "EmptyState",

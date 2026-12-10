@@ -91,3 +91,26 @@ function DeskTable() {
 
 /** Desk screen: scrolls inside 360 px with the header and totals in view, the entry number stays when scrolling sideways, search ignores case and Turkish İ/ı. */
 export const Desk = { render: () => <DeskTable /> };
+
+function GridTable() {
+  const [opened, setOpened] = useState('');
+  return (
+    <div className="flex max-w-2xl flex-col gap-2">
+      <DataTable
+        caption="Journal, December 2026"
+        columns={journalColumns}
+        rows={journal}
+        rowId={(r) => r.id}
+        totalLabel="Total"
+        maxHeight={360}
+        stickyFirstColumn
+        cells
+        onRowClick={(r) => setOpened(r.id)}
+      />
+      <p className="text-label text-muted-foreground" data-testid="opened">Opened: {opened}</p>
+    </div>
+  );
+}
+
+/** Spreadsheet keys: arrows move, Shift extends, Ctrl/⌘+C copies for Excel, the range's sum shows below; Enter or double click opens. */
+export const Cells = { render: () => <GridTable /> };

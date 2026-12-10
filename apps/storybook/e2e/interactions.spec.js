@@ -92,6 +92,41 @@ test('DataTable desk: search ignores Turkish case, totals follow, header and tot
   expect(Math.abs(first.x - box.x)).toBeLessThan(2);
 });
 
+test('DataTable cells: arrows, Shift ranges, range sum, copy as TSV, Enter opens', async ({ page }) => {
+  await page.goto(story('core-datatable--cells'));
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: (t) => ((window.copied = t), Promise.resolve()) } });
+  });
+  const grid = page.getByRole('grid', { name: 'Journal, December 2026' });
+  const active = async () => (await grid.getAttribute('aria-activedescendant')) ?? '';
+  await grid.locator('tbody tr').nth(0).locator('td').nth(5).click();
+  await expect(grid).toBeFocused();
+  const start = await active();
+  expect(await page.locator(`[id="${start}"]`).textContent()).toBe('₺10,00');
+
+  await page.keyboard.press('ArrowRight');
+  expect(await page.locator(`[id="${await active()}"]`).textContent()).toBe('');
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('Shift+ArrowDown');
+  await page.keyboard.press('Shift+ArrowDown');
+  await page.keyboard.press('Shift+ArrowDown');
+  const status = page.getByText(/^4 hücre/);
+  await expect(status).toHaveText('4 hücre · Toplam ₺425,95');
+  await expect(grid.locator('td[aria-selected="true"]')).toHaveCount(4);
+
+  await page.keyboard.press('ControlOrMeta+c');
+  await expect(page.getByText('4 hücre kopyalandı')).toBeVisible();
+  expect(await page.evaluate(() => window.copied)).toBe('10,00\r\n\r\n168,38\r\n247,57');
+
+  await page.keyboard.press('Escape');
+  await expect(grid.locator('td[aria-selected="true"]')).toHaveCount(1);
+  await page.keyboard.press('ControlOrMeta+ArrowDown');
+  const last = page.locator(`[id="${await active()}"]`);
+  await expect(last).toBeInViewport();
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('opened')).toHaveText('Opened: Y-1060');
+});
+
 test('Sidebar: active page is marked and groups toggle', async ({ page }) => {
   await page.goto(story('core-sidebar--default'));
   await expect(page.getByRole('link', { name: 'Invoices' })).toHaveAttribute('aria-current', 'page');

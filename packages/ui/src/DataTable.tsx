@@ -1,10 +1,11 @@
-import { useMemo, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { ArrowDown, ArrowUp, ChevronsUpDown } from 'lucide-react';
 import { BOX } from './Checkbox.js';
 import { Skeleton } from './Skeleton.js';
 import { cn } from './cn.js';
 import { addDecimals, compareDecimals, isDecimalString } from './decimal.js';
 import { formatDate, formatMoney, formatNumber, getCollator, searchKey } from './format.js';
+import { clampCell, inRange, nextCell, rangeOf, rangeSize, type CellPos, type CellRange } from './grid.js';
 import { useLocale } from './locale.js';
 
 export type ColumnType = 'text' | 'number' | 'money' | 'date';
@@ -65,6 +66,12 @@ export interface DataTableProps<T> {
   maxHeight?: number | string;
   /** Keeps the first column (and the checkbox column) visible while scrolling sideways. */
   stickyFirstColumn?: boolean;
+  /**
+   * Spreadsheet keys (alpha): the table becomes an ARIA grid with one focused cell. Arrows, Home/End, PageUp/PageDown
+   * move (Ctrl/⌘ to the edge), Shift extends a range, Ctrl/⌘+A selects all, Ctrl/⌘+C copies it as TSV for Excel, and
+   * the range's count and sum show under the table. Enter or double click opens the row (`onRowClick`); Space selects it.
+   */
+  cells?: boolean;
   /** Footer label of the totals row. Default from `LocaleProvider` (`Toplam`). */
   totalLabel?: string;
   className?: string;
@@ -132,16 +139,46 @@ export function sortRows<T>(rows: T[], columns: Column<T>[], sort?: SortState, l
  * (`"12345678901234567.89"`) the sum is exact and returned as a decimal string.
  */
 export function columnTotal<T>(rows: T[], col: Column<T>): number | string {
-  const values = rows.map((r) => col.value(r)).filter((v): v is number | string => typeof v === 'number' || isDecimalString(v));
+  return sum(rows.map((r) => col.value(r)));
+}
+
+function sum(all: unknown[]): number | string {
+  const values = all.filter((v): v is number | string => typeof v === 'number' || isDecimalString(v));
   if (values.some((v) => typeof v === 'string')) return addDecimals(values);
   const cents = values.reduce<number>((s, v) => s + Math.round((v as number) * 100), 0);
   return cents / 100;
 }
 
+/**
+ * Sum of a cell range: its money cells, or its number cells when it has no money column. Null when there are none.
+ */
+export function rangeTotal<T>(columns: Column<T>[], rows: T[], range: CellRange): { type: ColumnType; value: number | string } | null {
+  const cols = columns.slice(range.left, range.right + 1);
+  const type = cols.some((c) => c.type === 'money') ? 'money' : cols.some((c) => c.type === 'number') ? 'number' : null;
+  if (!type) return null;
+  const part = rows.slice(range.top, range.bottom + 1);
+  return { type, value: sum(cols.filter((c) => c.type === type).flatMap((c) => part.map((r) => c.value(r)))) };
+}
+
+/**
+ * Cells as tab-separated text that Excel pastes into cells: numbers without grouping and with the locale's decimal
+ * mark (`-1234,5`), dates as shown, text that could start a formula (`=`, `+`, `-`, `@`) prefixed with `'`.
+ */
+export function toTsv<T>(columns: Column<T>[], rows: T[], locale?: string): string {
+  const mark = (1.5).toLocaleString(locale ?? 'tr-TR').charAt(1);
+  const text = (c: Column<T>, v: unknown) => {
+    if (typeof v === 'number' || (isNumeric(c.type) && isDecimalString(v))) return String(v).replace('.', mark);
+    const t = formatCell(c.type === 'date' ? 'date' : 'text', v, locale);
+    const safe = /^[=+\-@]/.test(t) ? `'${t}` : t;
+    return /[\t\n\r"]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+  };
+  return rows.map((r) => columns.map((c) => text(c, c.value(r))).join('\t')).join('\r\n');
+}
+
 /** Data table for dense business screens. Row height and cell padding follow `data-density` (D11). */
 export function DataTable<T>({
   columns, rows, rowId, caption, captionHidden, defaultSort, onRowClick, selectedIds, onSelectionChange, bulkActions, rowLabel,
-  loading = false, loadingRows = 5, empty, search, maxHeight, stickyFirstColumn = false, totalLabel, className,
+  loading = false, loadingRows = 5, empty, search, maxHeight, stickyFirstColumn = false, cells = false, totalLabel, className,
 }: DataTableProps<T>) {
   const { locale, messages } = useLocale();
   const [sort, setSort] = useState<SortState | undefined>(defaultSort);
@@ -162,7 +199,85 @@ export function DataTable<T>({
     onSelectionChange?.(count === ids.length ? others() : [...new Set([...selected, ...ids])]);
   const label = (row: T) => rowLabel?.(row) ?? String(columns[0]?.value(row) ?? '');
 
-  const focusable = !!onRowClick || selectable;
+  // Cell grid (`cells`): one focused cell and an anchor; the range between them is selected.
+  const gridId = useId();
+  const tableRef = useRef<HTMLTableElement>(null);
+  const [at, setAt] = useState<CellPos>({ row: 0, col: 0 });
+  const [anchor, setAnchor] = useState<CellPos>({ row: 0, col: 0 });
+  const [active, setActive] = useState(false);
+  const [note, setNote] = useState('');
+  const reveal = useRef(false);
+  const grid = cells && !loading;
+  const focusCell = grid ? clampCell(at, sorted.length, columns.length) : null;
+  const anchorCell = focusCell && clampCell(anchor, sorted.length, columns.length);
+  const range = focusCell && anchorCell ? rangeOf(anchorCell, focusCell) : null;
+  const size = range ? rangeSize(range) : 0;
+  const cellId = (r: number, c: number) => `${gridId}c${r}-${c}`;
+  const n = (x: number) => x.toLocaleString(locale);
+
+  const moveTo = (p: CellPos, extend: boolean) => {
+    setAt(p);
+    setAnchor(extend && anchorCell ? anchorCell : p);
+    setNote('');
+    reveal.current = true;
+  };
+
+  // Scrolls the focused cell into view, clear of the sticky header, totals and first column.
+  useEffect(() => {
+    if (!reveal.current || !focusCell) return;
+    reveal.current = false;
+    const el = document.getElementById(cellId(focusCell.row, focusCell.col));
+    const t = tableRef.current;
+    if (!el || !t) return;
+    let left = 0;
+    if (stickyFirstColumn && focusCell.col > 0) for (let i = 0; i <= (selectable ? 1 : 0); i++) left += (el.parentElement?.children[i] as HTMLElement).offsetWidth;
+    el.style.scrollMargin = `${t.tHead?.offsetHeight ?? 0}px 0 ${scroll ? (t.tFoot?.offsetHeight ?? 0) : 0}px ${left}px`;
+    el.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  });
+
+  const copy = () => {
+    if (!range) return;
+    const tsv = toTsv(columns.slice(range.left, range.right + 1), sorted.slice(range.top, range.bottom + 1), locale);
+    const done = (ok: boolean) => setNote(ok ? messages.cellsCopied.replace('{count}', n(size)) : messages.copyFailed);
+    const board = typeof navigator === 'undefined' ? undefined : navigator.clipboard;
+    if (!board) return done(false);
+    board.writeText(tsv).then(() => done(true), () => done(false));
+  };
+
+  const onGridKey = (e: KeyboardEvent<HTMLTableElement>) => {
+    if (e.target !== e.currentTarget || !focusCell) return; // keys on header buttons or links in cells
+    const ctrl = e.ctrlKey || e.metaKey;
+    const key = e.key.toLowerCase();
+    const last = { row: sorted.length - 1, col: columns.length - 1 };
+    if (ctrl && key === 'c') copy();
+    else if (ctrl && key === 'a') {
+      setAnchor({ row: 0, col: 0 });
+      setAt(last);
+      setNote('');
+    } else if (e.key === 'Escape' && size > 1) setAnchor(focusCell);
+    else if (e.key === 'Enter' && onRowClick) onRowClick(sorted[focusCell.row]!);
+    else if (e.key === ' ' && selectable) toggleRow(ids[focusCell.row]!);
+    else {
+      const body = e.currentTarget.parentElement;
+      const rowH = e.currentTarget.tBodies[0]?.rows[0]?.offsetHeight || 1;
+      const page = scroll && body ? Math.floor(body.clientHeight / rowH) - 2 : 10;
+      const next = nextCell(focusCell, e, { rows: sorted.length, cols: columns.length, page });
+      if (!next) return;
+      moveTo(next, e.shiftKey);
+    }
+    e.preventDefault();
+  };
+
+  const total = size > 1 ? rangeTotal(columns, sorted, range!) : null;
+  const status =
+    note ||
+    (size > 1
+      ? [messages.cellCount.replace('{count}', n(size)), total && messages.rangeSum.replace('{sum}', formatCell(total.type, total.value, locale))]
+          .filter(Boolean)
+          .join(' · ')
+      : '');
+
+  const focusable = (!!onRowClick || selectable) && !cells;
   const stop = focusId !== undefined && shown.has(focusId) ? focusId : ids[0];
   const onRowKey = (e: KeyboardEvent<HTMLTableRowElement>, row: T, i: number) => {
     if (e.target !== e.currentTarget) return; // keys inside a cell's own button or link
@@ -219,7 +334,20 @@ export function DataTable<T>({
 
   const searching = !!search?.trim();
   const table = (
-    <table aria-busy={loading || undefined} className="w-full border-collapse text-body">
+    <table
+      ref={tableRef}
+      aria-busy={loading || undefined}
+      className={cn('w-full border-collapse text-body', cells && 'outline-none')}
+      {...(cells && {
+        role: 'grid',
+        'aria-multiselectable': true,
+        tabIndex: focusCell ? 0 : undefined,
+        'aria-activedescendant': focusCell ? cellId(focusCell.row, focusCell.col) : undefined,
+        onKeyDown: onGridKey,
+        onFocus: (e: { target: unknown; currentTarget: unknown }) => e.target === e.currentTarget && setActive(true),
+        onBlur: (e: { target: unknown; currentTarget: unknown }) => e.target === e.currentTarget && setActive(false),
+      })}
+    >
       <caption className={cn('px-(--cell-px) py-2 text-left text-section font-semibold', captionHidden && 'sr-only')}>{caption}</caption>
       <thead className="sticky top-0 z-10 bg-card">
         <tr className="border-b border-border">
@@ -294,7 +422,8 @@ export function DataTable<T>({
                 tabIndex={focusable ? (id === stop ? 0 : -1) : undefined}
                 onFocus={focusable ? () => setFocusId(id) : undefined}
                 onKeyDown={focusable ? (e) => onRowKey(e, row, i) : undefined}
-                onClick={onRowClick ? () => onRowClick(row) : undefined}
+                onClick={onRowClick && !cells ? () => onRowClick(row) : undefined}
+                onDoubleClick={onRowClick && cells ? () => onRowClick(row) : undefined}
                 className={cn(
                   'border-b border-border last:border-b-0',
                   focusable && 'focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring',
@@ -307,11 +436,32 @@ export function DataTable<T>({
                     <Box label={`${messages.selectRow} ${label(row)}`} checked={on} tabIndex={-1} onChange={() => toggleRow(id)} />
                   </td>
                 )}
-                {columns.map((c, ci) => (
-                  <td key={c.id} {...cell(ci, 'body', 'bg-inherit', align(c), c.className)}>
-                    {c.cell ? c.cell(row) : formatCell(c.type, c.value(row), locale)}
-                  </td>
-                ))}
+                {columns.map((c, ci) => {
+                  if (!grid) return (
+                    <td key={c.id} {...cell(ci, 'body', 'bg-inherit', align(c), c.className)}>
+                      {c.cell ? c.cell(row) : formatCell(c.type, c.value(row), locale)}
+                    </td>
+                  );
+                  const hit = inRange(range, i, ci);
+                  const hi = hit && size > 1 && 'bg-accent';
+                  const here = focusCell?.row === i && focusCell.col === ci;
+                  return (
+                    <td
+                      key={c.id}
+                      id={cellId(i, ci)}
+                      aria-selected={hit}
+                      onMouseDown={(e) => {
+                        if (e.button !== 0) return;
+                        if (e.shiftKey) e.preventDefault();
+                        moveTo({ row: i, col: ci }, e.shiftKey);
+                        if (!(e.target as Element).closest('a,button,input,select,textarea')) tableRef.current?.focus({ preventScroll: true });
+                      }}
+                      {...cell(ci, 'body', hi || 'bg-inherit', align(c), c.className, hi, here && active && 'outline-2 -outline-offset-2 outline-ring')}
+                    >
+                      {c.cell ? c.cell(row) : formatCell(c.type, c.value(row), locale)}
+                    </td>
+                  );
+                })}
               </tr>
             );
           })}
@@ -338,6 +488,11 @@ export function DataTable<T>({
     >
       {bulkBar}
       {scroll ? <div className="min-h-0 flex-1 overflow-auto">{table}</div> : table}
+      {cells && (
+        <div aria-live="polite" className={status ? 'border-t border-border px-(--cell-px) py-1.5 text-label text-muted-foreground tabular-nums' : undefined}>
+          {status}
+        </div>
+      )}
     </div>
   );
 }

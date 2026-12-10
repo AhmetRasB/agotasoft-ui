@@ -71,6 +71,14 @@ export interface Messages {
   selectedCount: string;
   /** DataTable bulk bar button. */
   clearSelection: string;
+  /** DataTable `cells` status: size of the selected range; `{count}` is replaced. */
+  cellCount: string;
+  /** DataTable `cells` status: sum of the range; `{sum}` is replaced. */
+  rangeSum: string;
+  /** DataTable `cells` after Ctrl/⌘+C; `{count}` is replaced. */
+  cellsCopied: string;
+  /** DataTable `cells` when the clipboard refuses. */
+  copyFailed: string;
 }
 
 /** Built-in Turkish labels (the default). */
@@ -121,6 +129,10 @@ export const tr: Messages = {
   selectAll: 'Tümünü seç',
   selectedCount: '{count} seçili',
   clearSelection: 'Seçimi kaldır',
+  cellCount: '{count} hücre',
+  rangeSum: 'Toplam {sum}',
+  cellsCopied: '{count} hücre kopyalandı',
+  copyFailed: 'Panoya kopyalanamadı',
 };
 
 /** Built-in English labels; the base for every locale whose language is not Turkish. */
@@ -171,6 +183,10 @@ export const en: Messages = {
   selectAll: 'Select all',
   selectedCount: '{count} selected',
   clearSelection: 'Clear selection',
+  cellCount: '{count} cells',
+  rangeSum: 'Sum {sum}',
+  cellsCopied: '{count} cells copied',
+  copyFailed: 'Could not copy to the clipboard',
 };
 
 export const DEFAULT_LOCALE = 'tr-TR';
