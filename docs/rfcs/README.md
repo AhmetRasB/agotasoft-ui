@@ -25,3 +25,4 @@ An RFC is required before:
 | [0010](0010-tooltip.md) | Tooltip | Implemented |
 | [0011](0011-skeleton.md) | Skeleton and DataTable loading | Implemented |
 | [0012](0012-file-upload.md) | FileUpload | Implemented |
+| [0013](0013-datatable-desk.md) | DataTable for desk screens (phased) | Accepted |
