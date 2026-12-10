@@ -2,15 +2,16 @@
   "name": "DataTable",
   "status": "beta",
   "category": "Data display",
-  "summary": "Dense business table: Turkish-aware sorting, typed columns, totals row, keyboard rows, row selection with bulk actions, density-aware rows, CSV export.",
+  "summary": "Dense business table: Turkish-aware sorting, typed columns, totals row, keyboard rows, row selection with bulk actions, Turkish-insensitive search, scrolling desk layout with sticky header, totals and first column, density-aware rows, CSV export.",
   "whenToUse": [
     "Lists of records: invoices, transactions, stock lines.",
     "Any table with money, number or date columns.",
-    "Acting on several records at once (export, approve, send reminders): `selectedIds`, `onSelectionChange`, `bulkActions`."
+    "Acting on several records at once (export, approve, send reminders): `selectedIds`, `onSelectionChange`, `bulkActions`.",
+    "Desk screens (journal, statement, stock movements) with a few hundred rows: `maxHeight`, `stickyFirstColumn`, `search` (alpha, RFC-0013)."
   ],
   "whenNotToUse": [
     "Layout: never use a table to place things side by side.",
-    "Very large data sets that need virtualization or spreadsheet-style editing (not supported yet)."
+    "Thousands of rows, cell ranges or copying to Excel: coming in RFC-0013 phases 2 and 3; until then page on the server with Pagination."
   ],
   "do": [
     "Give every table a `caption` (use `captionHidden` if the page heading already says it).",
@@ -19,7 +20,10 @@
     "Keep selection in the page state; it survives sorting and filtering. Clear it after a bulk action finishes.",
     "Give `rowLabel` the record's human name (document number) so each checkbox is named.",
     "Pass `loading` while the first page or a new filter loads; the header stays and rows are placeholders.",
-    "Money and number columns accept decimal strings from `value`; totals are then exact and returned as a decimal string, and sorting is numeric."
+    "Money and number columns accept decimal strings from `value`; totals are then exact and returned as a decimal string, and sorting is numeric.",
+    "Keep the search text in page state and pass it as `search`; put the field (TextField type=\"search\") above the table. Use `filterRows` with the same text to export what is shown with `toCsv`.",
+    "Set `searchable: false` on columns whose text should not match (internal ids, icons).",
+    "Give desk tables `maxHeight` so the header and totals stay in view, and `stickyFirstColumn` when the table is wider than the screen; keep the record number in the first column."
   ],
   "dont": [
     "Sum amounts on the client for anything legally relevant; totals are for display.",
@@ -31,7 +35,8 @@
     "Row checkboxes are named \"Seç: <rowLabel>\" and skipped by Tab (the row takes Space); the header checkbox selects all shown rows and shows a mixed state.",
     "The bulk bar's count is a polite live region (\"3 seçili\").",
     "Still put a link or button in the row (for example the document number): screen-reader users in browse mode do not land on rows.",
-    "While `loading`, the table is `aria-busy` and \"Yükleniyor…\" is announced once."
+    "While `loading`, the table is `aria-busy` and \"Yükleniyor…\" is announced once.",
+    "With `search`, an empty result reads \"Eşleşen kayıt yok\" (`noMatches`) instead of \"Kayıt yok\". Label the search field; the table itself announces nothing while typing."
   ],
   "related": [
     "EmptyState",

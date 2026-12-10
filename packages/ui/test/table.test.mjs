@@ -111,3 +111,60 @@ test('decimal-string amounts: exact totals, numeric sort, CSV', () => {
   const csv = toCsv([col], big.slice(0, 2), { bom: false });
   assert.equal(csv, 'Tutar\r\n9.007.199.254.740.993,1\r\n-0,05\r\n');
 });
+
+test('filterRows: every word, shown or raw text, Turkish case and accents ignored', async () => {
+  const { filterRows } = await import('../dist/DataTable.js');
+  const rs = [
+    { id: 'a', name: 'İSTANBUL Gıda', amount: 1234.56, date: new Date('2026-12-05T09:00:00Z') },
+    { id: 'b', name: 'Ilgaz Turizm', amount: -50, date: null },
+    { id: 'c', name: 'Çınar Yapı', amount: '12345678901234567.89', date: null },
+  ];
+  const cs = [
+    { id: 'name', header: 'Cari', value: (r) => r.name },
+    { id: 'amount', header: 'Tutar', type: 'money', value: (r) => r.amount },
+    { id: 'date', header: 'Tarih', type: 'date', value: (r) => r.date },
+  ];
+  const f = (q) => ids(filterRows(rs, cs, q));
+  assert.equal(f(''), 'abc');
+  assert.equal(f('   '), 'abc');
+  assert.equal(f('istanbul'), 'a');
+  assert.equal(f('ıstanbul'), 'a');
+  assert.equal(f('gida istanbul'), 'a');
+  assert.equal(f('istanbul turizm'), '');
+  assert.equal(f('cinar'), 'c');
+  assert.equal(f('1.234,56'), 'a');
+  assert.equal(f('1234,56'), 'a');
+  assert.equal(f('05.12.2026'), 'a');
+  assert.equal(f('678901234567,89'), 'c');
+  assert.equal(ids(filterRows(rs, cs.map((c) => (c.id === 'name' ? { ...c, searchable: false } : c)), 'ilgaz')), '');
+});
+
+test('DataTable search: matching rows, totals over matches, no-match text', async () => {
+  const { createElement: h } = await import('react');
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  const { DataTable } = await import('../dist/DataTable.js');
+  const props = { caption: 'T', columns: cols, rows, rowId: (r) => r.id };
+  const html = renderToStaticMarkup(h(DataTable, { ...props, search: 'cam' }));
+  assert.match(html, /Cam Ltd\./);
+  assert.doesNotMatch(html, /Şeker/);
+  assert.match(html, /<tfoot>.*₺0,20/);
+  const none = renderToStaticMarkup(h(DataTable, { ...props, search: 'yok böyle' }));
+  assert.match(none, /Eşleşen kayıt yok/);
+  assert.doesNotMatch(none, /<tfoot/);
+});
+
+test('DataTable maxHeight and stickyFirstColumn: inner scroller, sticky footer and first column', async () => {
+  const { createElement: h } = await import('react');
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  const { DataTable } = await import('../dist/DataTable.js');
+  const html = renderToStaticMarkup(
+    h(DataTable, { caption: 'T', columns: cols, rows, rowId: (r) => r.id, maxHeight: 320, stickyFirstColumn: true, selectedIds: [], onSelectionChange: () => {} }),
+  );
+  assert.match(html, /^<div class="[^"]*flex flex-col overflow-hidden[^"]*" style="max-height:320px"><div aria-live="polite"[^>]*><\/div><div class="min-h-0 flex-1 overflow-auto"><table/);
+  assert.match(html, /<tfoot class="sticky bottom-0 z-10">/);
+  assert.match(html, /<th scope="col" class="[^"]*sticky[^"]*" style="left:0;width:calc\(2 \* var\(--cell-px\) \+ 1rem\)/);
+  assert.match(html, /<td class="[^"]*sticky z-\[1\] bg-inherit[^"]*" style="left:calc\(2 \* var\(--cell-px\) \+ 1rem\)">Şeker A\.Ş\.<\/td>/);
+
+  const plain = renderToStaticMarkup(h(DataTable, { caption: 'T', columns: cols, rows, rowId: (r) => r.id }));
+  assert.doesNotMatch(plain, /sticky (?!top-0)|style=|shadow-/);
+});

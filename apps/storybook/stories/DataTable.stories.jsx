@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { FileX } from 'lucide-react';
-import { Button, Code, DataTable, EmptyState, StatusChip, formatDate } from '@agotasoft/ui';
+import { Button, Code, DataTable, EmptyState, FormField, StatusChip, TextField, formatDate } from '@agotasoft/ui';
 import { invoices, statusLabel } from './data/invoices.js';
+import { journal } from './data/journal.js';
 
 export default { title: 'Core/DataTable', component: DataTable };
 
@@ -56,3 +57,37 @@ function SelectableTable() {
 
 /** Rows are one Tab stop: arrows move, Enter opens, Space selects. */
 export const Selection = { render: () => <SelectableTable /> };
+
+const journalColumns = [
+  { id: 'id', header: 'Entry', value: (r) => r.id, cell: (r) => <Code>{r.id}</Code>, sortable: true },
+  { id: 'date', header: 'Date', type: 'date', value: (r) => r.date, sortable: true },
+  { id: 'code', header: 'Account', value: (r) => r.code, sortable: true },
+  { id: 'name', header: 'Account name', value: (r) => r.name, sortable: true },
+  { id: 'text', header: 'Description', value: (r) => r.text },
+  { id: 'debit', header: 'Debit', type: 'money', value: (r) => r.debit, sortable: true, total: true },
+  { id: 'credit', header: 'Credit', type: 'money', value: (r) => r.credit, sortable: true, total: true },
+];
+
+function DeskTable() {
+  const [query, setQuery] = useState('');
+  return (
+    <div className="flex max-w-2xl flex-col gap-2">
+      <FormField label="Search entries">
+        <TextField type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Account, description or amount" />
+      </FormField>
+      <DataTable
+        caption="Journal, December 2026"
+        columns={journalColumns}
+        rows={journal}
+        rowId={(r) => r.id}
+        totalLabel="Total"
+        maxHeight={360}
+        stickyFirstColumn
+        search={query}
+      />
+    </div>
+  );
+}
+
+/** Desk screen: scrolls inside 360 px with the header and totals in view, the entry number stays when scrolling sideways, search ignores case and Turkish İ/ı. */
+export const Desk = { render: () => <DeskTable /> };

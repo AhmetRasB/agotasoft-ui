@@ -21,7 +21,7 @@ export { Sidebar } from './Sidebar.js';
 export type { SidebarProps, SidebarItem, SidebarSection } from './Sidebar.js';
 export { MobileTabBar } from './MobileTabBar.js';
 export type { MobileTabBarProps, TabBarItem } from './MobileTabBar.js';
-export { DataTable, toCsv, sortRows, columnTotal } from './DataTable.js';
+export { DataTable, toCsv, sortRows, filterRows, columnTotal } from './DataTable.js';
 export type { DataTableProps, Column, ColumnType, SortState } from './DataTable.js';
 export type { RenderLink, LinkRenderProps } from './link.js';
 export { formatMoney, formatNumber, formatPercent, formatDate, formatDateTime, searchKey, collator, getCollator } from './format.js';

@@ -10,6 +10,8 @@ export interface Messages {
   total: string;
   /** DataTable without rows. */
   noRecords: string;
+  /** DataTable when `search` matches no rows. */
+  noMatches: string;
   /** CommandPalette accessible name. */
   commandMenu: string;
   /** CommandPalette search field. */
@@ -77,6 +79,7 @@ export const tr: Messages = {
   notifications: 'Bildirimler',
   total: 'Toplam',
   noRecords: 'Kayıt yok',
+  noMatches: 'Eşleşen kayıt yok',
   commandMenu: 'Komut menüsü',
   commandPlaceholder: 'Komut ya da sayfa ara…',
   noResults: 'Sonuç yok',
@@ -126,6 +129,7 @@ export const en: Messages = {
   notifications: 'Notifications',
   total: 'Total',
   noRecords: 'No records',
+  noMatches: 'No matching records',
   commandMenu: 'Command menu',
   commandPlaceholder: 'Search commands or pages…',
   noResults: 'No results',
