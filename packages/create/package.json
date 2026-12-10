@@ -1,6 +1,6 @@
 {
   "name": "@agotasoft/create",
-  "version": "0.10.2",
+  "version": "0.11.0",
   "description": "New AgotaSoft-styled app: Vite + React 19 + Tailwind 4 + @agotasoft/ui. Usage: npx @agotasoft/create <dir>",
   "keywords": [
     "create",
