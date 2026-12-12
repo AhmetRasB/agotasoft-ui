@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from 'react';
+import { forwardRef, useId, type ReactNode } from 'react';
 import { Button } from './Button.js';
 import { cn } from './cn.js';
 import { DatePicker } from './DatePicker.js';
@@ -17,11 +17,13 @@ export interface DateRangePickerProps {
   max?: string;
   /** Form field names for the two dates. */
   name?: { from: string; to: string };
+  /** `touch`: 44 px fields and calendar buttons, as on DatePicker. */
+  size?: 'default' | 'touch';
   className?: string;
 }
 
-/** Start and end date with report presets. The end cannot be before the start. */
-export function DateRangePicker({
+/** Start and end date with report presets. The end cannot be before the start. `ref` reaches the start date's input. */
+export const DateRangePicker = forwardRef<HTMLInputElement, DateRangePickerProps>(function DateRangePicker({
   legend,
   value,
   onValueChange,
@@ -29,8 +31,9 @@ export function DateRangePicker({
   min,
   max,
   name,
+  size,
   className,
-}: DateRangePickerProps) {
+}, ref) {
   const { messages } = useLocale();
   const id = useId();
   const field = (key: 'from' | 'to') => (
@@ -39,6 +42,8 @@ export function DateRangePicker({
         {messages[key === 'from' ? 'rangeFrom' : 'rangeTo']}
       </label>
       <DatePicker
+        ref={key === 'from' ? ref : undefined}
+        size={size}
         id={`${id}-${key}`}
         name={name?.[key]}
         value={value[key]}
@@ -70,4 +75,4 @@ export function DateRangePicker({
       )}
     </fieldset>
   );
-}
+});

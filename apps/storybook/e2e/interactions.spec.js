@@ -526,3 +526,28 @@ test('FileUpload: button picks files, type and size are checked, list shows prog
   await input.focus();
   await expect(input).toBeFocused();
 });
+
+test('DatePicker: ref focuses the input; size touch makes the field and calendar button 44 px', async ({ page }) => {
+  await page.goto(story('forms-datepicker--touch-and-ref'));
+  const input = page.getByRole('textbox', { name: 'Tahsilat tarihi' });
+  await page.getByRole('button', { name: 'Hatalı alana git' }).click();
+  await expect(input).toBeFocused();
+  const box = await input.boundingBox();
+  expect(Math.round(box.height)).toBe(44);
+  const button = await page.getByRole('button', { name: 'Takvimi aç' }).boundingBox();
+  expect(Math.round(button.width)).toBe(44);
+  expect(Math.round(button.height)).toBe(44);
+});
+
+test.describe('DatePicker on a touch screen', () => {
+  test.use({ hasTouch: true, isMobile: true });
+  test('the 28 px calendar button takes taps 8 px outside it', async ({ page, browserName }) => {
+    test.skip(browserName === 'firefox', 'Firefox has no mobile emulation');
+    await page.goto(story('forms-datepicker--default'));
+    const button = page.getByRole('button', { name: 'Takvimi aç' });
+    const b = await button.boundingBox();
+    expect(Math.round(b.width)).toBe(28);
+    const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('button')?.getAttribute('aria-label') ?? null, [b.x + b.width / 2, b.y + b.height + 6]);
+    expect(hit).toBe('Takvimi aç');
+  });
+});

@@ -15,7 +15,8 @@
   "do": [
     "Wrap it in `FormField`; pass `name` to submit the ISO value with a form.",
     "Store and send the ISO string; format for display with `formatIsoDate` or `formatDate`.",
-    "Use `min` / `max` for closed periods and due dates that cannot be in the past."
+    "Use `min` / `max` for closed periods and due dates that cannot be in the past.",
+    "On field, warehouse or kiosk screens use `size=\"touch\"` (44 px field and button). Connect form libraries through `ref`, so focus can move to an invalid date on submit."
   ],
   "dont": [
     "Convert the value with `new Date(iso)` for display: that is UTC midnight and shows the previous day west of Greenwich. Use `formatIsoDate`.",
@@ -25,7 +26,8 @@
     "Typing is first-class: digits keyboard on phones, the locale's order (tr: day.month.year).",
     "The calendar is a non-modal dialog with a grid: arrows by day and week, Home/End to the week's ends, PageUp/PageDown by month (Shift: year), Enter selects, Escape closes and returns focus to the button.",
     "Alt+Down in the field opens the calendar. Each day is named in full (\"5 Aralık 2026 Cumartesi\"); today is `aria-current=\"date\"`.",
-    "Unparseable or out-of-range text is not accepted: the field shows the last valid date again when you leave it."
+    "Unparseable or out-of-range text is not accepted: the field shows the last valid date again when you leave it.",
+    "On touch screens the calendar button's hit area is 44 px even at its 28 px size; `size=\"touch\"` makes the button itself 44 px."
   ],
   "related": [
     "DateRangePicker",
