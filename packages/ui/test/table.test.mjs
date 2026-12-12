@@ -254,3 +254,63 @@ test('DataTable windowing: only a window of rows, spacers, row count and indexes
   const noScroll = renderToStaticMarkup(h(DataTable, { ...props, maxHeight: undefined }));
   assert.equal((noScroll.match(/<tr data-row=/g) ?? []).length, 1000);
 });
+
+test('DataTable pinned rows: label spans leading columns, values formatted per column, not sorted or summed', async () => {
+  const { createElement: h } = await import('react');
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  const { DataTable } = await import('../dist/DataTable.js');
+  const props = {
+    caption: 'T', columns: cols, rows, rowId: (r) => r.id,
+    pinnedTop: [{ id: 'opening', label: 'Açılış bakiyesi', values: { amount: '100.00' } }],
+    pinnedBottom: [{ id: 'server', label: 'Toplam (sunucu)', values: { amount: '12345678901234567.89', date: new Date('2026-12-31T09:00:00Z') } }],
+  };
+  const html = renderToStaticMarkup(h(DataTable, props));
+  assert.match(html, /<thead[^>]*><tr[^>]*>.*?<\/tr><tr data-pinned="opening"[^>]*><td class="[^"]*text-left[^"]*">Açılış bakiyesi<\/td><td[^>]*>₺100,00<\/td><td[^>]*><\/td><\/tr><\/thead>/);
+  assert.match(html, /<tfoot><tr class="[^"]*">.*?<\/tr><tr data-pinned="server"[^>]*><td[^>]*>Toplam \(sunucu\)<\/td><td[^>]*>₺12\.345\.678\.901\.234\.567,89<\/td><td[^>]*>31\.12\.2026<\/td><\/tr><\/tfoot>/);
+  // with a totals row the server rows come after it; a label wider than one column spans
+  const both = renderToStaticMarkup(h(DataTable, { ...props, columns: [cols[0], cols[2], cols[1]], pinnedBottom: [{ id: 'k', label: 'Kapanış', values: { amount: 5 } }] }));
+  assert.match(both, /<tfoot><tr class="[^"]*">.*?<\/tr><tr data-pinned="k"[^>]*><td colSpan="2"[^>]*>Kapanış<\/td><td[^>]*>₺5,00<\/td><\/tr><\/tfoot>/i);
+  // no rows: pinned rows still show (a statement with only opening and closing balance)
+  const empty = renderToStaticMarkup(h(DataTable, { ...props, rows: [] }));
+  assert.match(empty, /data-pinned="opening".*Kayıt yok.*data-pinned="server"/);
+  // loading hides them
+  assert.doesNotMatch(renderToStaticMarkup(h(DataTable, { ...props, loading: true })), /data-pinned/);
+  // windowing counts them in the row indexes
+  const many = Array.from({ length: 500 }, (_, i) => ({ id: `r${i}`, name: `S${i}`, amount: 1, date: null }));
+  const win = renderToStaticMarkup(h(DataTable, { ...props, rows: many, maxHeight: 300 }));
+  assert.match(win, /aria-rowcount="504"/);
+  assert.match(win, /data-pinned="opening" aria-rowindex="2"/);
+  assert.match(win, /<tr data-row="0" aria-rowindex="3"/);
+  assert.match(win, /data-pinned="server" aria-rowindex="504"/);
+});
+
+test('DataTable controlled sort: shown from `sort`, manualSort keeps server order, null is unsorted', async () => {
+  const { createElement: h } = await import('react');
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  const { DataTable } = await import('../dist/DataTable.js');
+  const sortable = cols.map((c) => ({ ...c, sortable: true }));
+  const props = { caption: 'T', columns: sortable, rows, rowId: (r) => r.id, onSortChange: () => {} };
+  const order = (html) => [...html.matchAll(/<tr data-row="\d+"[^>]*><td[^>]*>([^<]+)/g)].map((m) => m[1][0]).join('');
+  const desc = renderToStaticMarkup(h(DataTable, { ...props, sort: { id: 'amount', dir: 'desc' } }));
+  assert.match(desc, /<th scope="col" aria-sort="descending"[^>]*><button[^>]*>Tutar/);
+  assert.equal(order(desc), 'CŞÇI');
+  const server = renderToStaticMarkup(h(DataTable, { ...props, sort: { id: 'amount', dir: 'desc' }, manualSort: true }));
+  assert.match(server, /aria-sort="descending"/);
+  assert.equal(order(server), 'ŞCÇI');
+  const none = renderToStaticMarkup(h(DataTable, { ...props, sort: null, defaultSort: { id: 'name', dir: 'asc' } }));
+  assert.doesNotMatch(none, /aria-sort/);
+  assert.equal(order(none), 'ŞCÇI');
+});
+
+test('DataTable root props, column width and money currency', async () => {
+  const { createElement: h } = await import('react');
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  const { DataTable, formatCell } = await import('../dist/DataTable.js');
+  const usd = [{ ...cols[0], width: 240 }, { ...cols[1], currency: 'USD' }];
+  const html = renderToStaticMarkup(h(DataTable, { caption: 'T', columns: usd, rows, rowId: (r) => r.id, 'data-testid': 'statement-grid', id: 'g', maxHeight: 200, style: { minHeight: 80 } }));
+  assert.match(html, /^<div data-testid="statement-grid" id="g" style="min-height:80px;max-height:200px" class="rounded-card /);
+  assert.match(html, /<th scope="col" class="[^"]*" style="width:240px;min-width:240px">Cari<\/th>/);
+  assert.match(html, /\$0,10/);
+  assert.match(html, /<tfoot.*−\$1\.234,20/);
+  assert.equal(formatCell('money', 5, 'tr-TR', 'EUR'), '€5,00');
+});

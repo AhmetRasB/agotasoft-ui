@@ -92,6 +92,39 @@ test('DataTable desk: search ignores Turkish case, totals follow, header and tot
   expect(Math.abs(first.x - box.x)).toBeLessThan(2);
 });
 
+test('DataTable ledger: pinned rows stay in view and out of the sort; controlled sort writes ?sort=', async ({ page }) => {
+  await page.goto(story('core-datatable--ledger'));
+  const root = page.getByTestId('ledger');
+  const table = root.getByRole('table', { name: /Account ledger/ });
+  const param = page.getByTestId('sort-param');
+  await expect(param).toHaveText('?sort=date');
+  await expect(table.locator('thead tr[data-pinned="opening"]')).toContainText('Carried forward');
+  await expect(table.locator('thead tr[data-pinned="opening"]')).toContainText('₺18.250,00');
+  await expect(table.locator('tfoot tr[data-pinned]')).toHaveCount(2);
+  const date = table.getByRole('columnheader', { name: 'Date' });
+  await expect(date).toHaveAttribute('aria-sort', 'ascending');
+  await date.getByRole('button').click();
+  await expect(param).toHaveText('?sort=-date');
+  await expect(date).toHaveAttribute('aria-sort', 'descending');
+  await date.getByRole('button').click();
+  await expect(param).toHaveText('?sort=');
+  await expect(date).not.toHaveAttribute('aria-sort', /./);
+  await table.getByRole('columnheader', { name: 'Debit' }).getByRole('button').click();
+  await expect(param).toHaveText('?sort=debit');
+  await expect(table.locator('thead tr[data-pinned="opening"]')).toBeVisible();
+  const w = await date.evaluate((el) => el.getBoundingClientRect().width);
+  expect(Math.abs(w - 112)).toBeLessThan(2);
+
+  await page.setViewportSize({ width: 800, height: 420 });
+  const scroller = table.locator('xpath=..');
+  await scroller.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+  const box = await scroller.boundingBox();
+  const head = await table.locator('thead').boundingBox();
+  const foot = await table.locator('tfoot').boundingBox();
+  expect(Math.abs(head.y - box.y)).toBeLessThan(2);
+  expect(Math.abs(foot.y + foot.height - (box.y + box.height))).toBeLessThan(2);
+});
+
 test('DataTable cells: arrows, Shift ranges, range sum, copy as TSV, Enter opens', async ({ page }) => {
   await page.goto(story('core-datatable--cells'));
   await page.evaluate(() => {

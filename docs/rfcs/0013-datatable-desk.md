@@ -107,3 +107,12 @@ Column resizing, hiding and reordering with saved layouts; multi-column sort; gr
 ## Maturity
 
 `DataTable` stays `beta`. The new props are documented as `alpha` in the guidelines until the ERP runs a desk screen on them; then they share the component's status.
+
+## Follow-up: 0.14 (ERP adoption)
+
+Replacing ERP's ErpDataGrid showed two gaps that blocked 6 of its 9 tables:
+
+- **Rows from the server** (#2840): carried-forward, opening/closing balance and "Toplam (sunucu)" lines. They are now `pinnedTop`/`pinnedBottom`. They sit in `thead`/`tfoot`, so they stay sticky with the header and totals without any extra layout code.
+- **Sort kept in the URL** (#2841): now `sort`, `onSortChange` and `manualSort`.
+
+Three small additions came with them: root props, column `width`, and money `currency`.

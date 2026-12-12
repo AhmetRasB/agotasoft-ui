@@ -149,3 +149,42 @@ function BigTable() {
 
 /** 10,000 rows with `maxHeight`: only the visible rows are drawn; sorting, totals and keys still cover all of them. */
 export const Journal10k = { render: () => <BigTable /> };
+
+const ledgerColumns = [
+  { id: 'date', header: 'Date', type: 'date', value: (r) => r.date, sortable: true, width: 112 },
+  { id: 'id', header: 'Entry', value: (r) => r.id, cell: (r) => <Code>{r.id}</Code>, sortable: true },
+  { id: 'text', header: 'Description', value: (r) => r.text },
+  { id: 'debit', header: 'Debit', type: 'money', value: (r) => r.debit, sortable: true },
+  { id: 'credit', header: 'Credit', type: 'money', value: (r) => r.credit, sortable: true },
+];
+const ledgerRows = journal.slice(0, 12);
+const toParam = (s) => (s ? `${s.dir === 'desc' ? '-' : ''}${s.id}` : '');
+const fromParam = (p) => (p ? { id: p.replace(/^-/, ''), dir: p.startsWith('-') ? 'desc' : 'asc' } : null);
+
+function LedgerTable() {
+  // The sort lives outside the table, as in a list screen that keeps it in the URL (?sort=-date).
+  const [param, setParam] = useState('date');
+  return (
+    <div className="flex max-w-2xl flex-col gap-2">
+      <DataTable
+        data-testid="ledger"
+        caption="Account ledger 120.01, December 2026"
+        columns={ledgerColumns}
+        rows={ledgerRows}
+        rowId={(r) => r.id}
+        sort={fromParam(param)}
+        onSortChange={(s) => setParam(toParam(s))}
+        maxHeight={360}
+        pinnedTop={[{ id: 'opening', label: 'Carried forward (30.11.2026)', values: { debit: '18250.00', credit: '4100.00' } }]}
+        pinnedBottom={[
+          { id: 'totals', label: 'Total (server)', values: { debit: '61842.37', credit: '27313.90' } },
+          { id: 'closing', label: 'Closing balance (31.12.2026)', values: { debit: '34528.47' } },
+        ]}
+      />
+      <p className="text-label text-muted-foreground" data-testid="sort-param">?sort={param}</p>
+    </div>
+  );
+}
+
+/** Ledger: carried-forward and server totals pinned above and below the lines; the sort is controlled and kept as `?sort=-date`. */
+export const Ledger = { render: () => <LedgerTable /> };
