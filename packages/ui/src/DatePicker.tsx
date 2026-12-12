@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type InputHTMLAttributes, type KeyboardEvent } from 'react';
+import { forwardRef, useEffect, useId, useImperativeHandle, useRef, useState, type InputHTMLAttributes, type KeyboardEvent } from 'react';
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from './cn.js';
 import { addDays, addMonths, formatIsoDate, isoToDate, parseDateInput, todayIso } from './dates.js';
@@ -6,7 +6,7 @@ import { CONTROL, useFieldProps } from './FormField.js';
 import { useLocale } from './locale.js';
 
 export interface DatePickerProps
-  extends Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'defaultValue' | 'onChange' | 'type' | 'min' | 'max'> {
+  extends Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'defaultValue' | 'onChange' | 'type' | 'min' | 'max' | 'size'> {
   /** ISO date `YYYY-MM-DD` (controlled); `null` for empty. */
   value?: string | null;
   defaultValue?: string | null;
@@ -14,13 +14,22 @@ export interface DatePickerProps
   /** Earliest and latest ISO dates that can be chosen. */
   min?: string;
   max?: string;
+  /** `touch`: 44 px field and calendar button for field and kiosk screens (WCAG 2.5.5). On touch screens the button's hit area is 44 px anyway. */
+  size?: 'default' | 'touch';
 }
 
-const ICON_BUTTON =
-  'flex size-7 items-center justify-center rounded-control text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50 [&_svg]:size-4 [&_svg]:stroke-[1.5]';
+const ICON_BASE =
+  'flex items-center justify-center rounded-control text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50 [&_svg]:size-4 [&_svg]:stroke-[1.5]';
+const ICON_BUTTON = `${ICON_BASE} size-7`;
 
-/** Date input: type `05.12.2026` (or `05122026`) or pick from a keyboard-operable calendar. The value is an ISO date. */
-export function DatePicker({ value, defaultValue = null, onValueChange, min, max, name, className, placeholder, ...rest }: DatePickerProps) {
+/**
+ * Date input: type `05.12.2026` (or `05122026`) or pick from a keyboard-operable calendar. The value is an ISO date.
+ * `ref` reaches the text input, so form libraries can focus the field when it is invalid.
+ */
+export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(function DatePicker(
+  { value, defaultValue = null, onValueChange, min, max, name, className, placeholder, size = 'default', ...rest },
+  ref,
+) {
   const props = useFieldProps(rest);
   const { locale, messages } = useLocale();
   const [own, setOwn] = useState(defaultValue);
@@ -28,6 +37,8 @@ export function DatePicker({ value, defaultValue = null, onValueChange, min, max
   const [text, setText] = useState<string | null>(null); // null: show the formatted value
   const [open, setOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  useImperativeHandle(ref, () => inputRef.current!, []);
+  const touch = size === 'touch';
   const toggleRef = useRef<HTMLButtonElement>(null);
   const dialogId = useId();
   const noticeId = useId();
@@ -61,7 +72,7 @@ export function DatePicker({ value, defaultValue = null, onValueChange, min, max
 
   return (
     <div
-      className={cn('relative', className)}
+      className={cn('relative', touch && '[--control-h:2.75rem]', className)}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
       }}
@@ -87,7 +98,7 @@ export function DatePicker({ value, defaultValue = null, onValueChange, min, max
             setOpen(true);
           }
         }}
-        className={cn(CONTROL, 'h-(--control-h) pr-9 pl-2.5 tabular-nums')}
+        className={cn(CONTROL, 'h-(--control-h) pl-2.5 tabular-nums', touch ? 'pr-12' : 'pr-9')}
       />
       <button
         ref={toggleRef}
@@ -98,7 +109,12 @@ export function DatePicker({ value, defaultValue = null, onValueChange, min, max
         aria-controls={open ? dialogId : undefined}
         disabled={props.disabled}
         onClick={() => setOpen((o) => !o)}
-        className={cn(ICON_BUTTON, 'absolute top-1/2 right-1 -translate-y-1/2')}
+        className={cn(
+          ICON_BASE,
+          'absolute top-1/2 -translate-y-1/2',
+          // 44 px hit area on touch screens without moving the 28 px button (WCAG 2.5.5).
+          touch ? 'right-0 size-11' : "right-1 size-7 pointer-coarse:after:absolute pointer-coarse:after:-inset-2 pointer-coarse:after:content-['']",
+        )}
       >
         <CalendarDays aria-hidden />
       </button>
@@ -128,7 +144,7 @@ export function DatePicker({ value, defaultValue = null, onValueChange, min, max
       )}
     </div>
   );
-}
+});
 
 interface CalendarProps {
   id: string;

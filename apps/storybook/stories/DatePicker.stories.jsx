@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { DatePicker, DateRangePicker, FormField } from '@agotasoft/ui';
+import { useRef, useState } from 'react';
+import { Button, DatePicker, DateRangePicker, FormField } from '@agotasoft/ui';
 
 export default { title: 'Forms/DatePicker', component: DatePicker };
 
@@ -28,3 +28,19 @@ function Range() {
 }
 
 export const RangeWithPresets = { render: () => <Range /> };
+
+function TouchAndRefDemo() {
+  const [value, setValue] = useState(null);
+  const ref = useRef(null);
+  return (
+    <div className="flex max-w-xs flex-col gap-3 pb-96">
+      <FormField label="Tahsilat tarihi" hint="Saha ekranı: 44 px alan ve takvim düğmesi">
+        <DatePicker ref={ref} size="touch" value={value} onValueChange={setValue} />
+      </FormField>
+      <Button variant="secondary" onClick={() => ref.current?.focus()}>Hatalı alana git</Button>
+    </div>
+  );
+}
+
+/** `size="touch"` for field and kiosk screens; `ref` reaches the input, as form libraries need to focus an invalid date. */
+export const TouchAndRef = { render: () => <TouchAndRefDemo /> };
