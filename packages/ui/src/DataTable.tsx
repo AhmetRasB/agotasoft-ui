@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentPropsWithoutRef, type KeyboardEvent, type ReactNode } from 'react';
 import { ArrowDown, ArrowUp, ChevronsUpDown } from 'lucide-react';
 import { BOX } from './Checkbox.js';
 import { Skeleton } from './Skeleton.js';
@@ -26,7 +26,22 @@ export interface Column<T> {
   label?: string;
   /** Include this column in `search`. Default true. */
   searchable?: boolean;
+  /** ISO 4217 code of a money column. Default `TRY`. */
+  currency?: string;
+  /** Column width (px or any CSS length). The table still fills its container. */
+  width?: number | string;
   className?: string;
+}
+
+/**
+ * A row pinned above the data (`pinnedTop`) or below it (`pinnedBottom`): opening balance, carried-forward, server totals.
+ * `values` are keyed by column id and formatted like that column; `label` fills the leading columns that have no value.
+ * Pinned rows are not sorted, searched, selected or summed.
+ */
+export interface PinnedRow {
+  id: string;
+  label?: ReactNode;
+  values?: Record<string, string | number | Date | ReactNode | null | undefined>;
 }
 
 export interface SortState {
@@ -42,6 +57,16 @@ export interface DataTableProps<T> {
   caption: ReactNode;
   captionHidden?: boolean;
   defaultSort?: SortState;
+  /** Controlled sort, e.g. kept in the URL. `null` is unsorted. Use with `onSortChange`. */
+  sort?: SortState | null;
+  /** Called with the next sort when a header is clicked (`null` when the sort is cleared). */
+  onSortChange?: (sort: SortState | null) => void;
+  /** Rows arrive sorted (server-side); the header shows `sort` but the table does not reorder. */
+  manualSort?: boolean;
+  /** Rows fixed under the header, e.g. opening balance or carried-forward. */
+  pinnedTop?: PinnedRow[];
+  /** Rows fixed at the bottom after the totals row, e.g. totals from the server or closing balance. */
+  pinnedBottom?: PinnedRow[];
   /** Opens a row. Rows become focusable: one Tab stop, Up/Down/Home/End move, Enter opens. */
   onRowClick?: (row: T) => void;
   /** Selected row ids (controlled). With `onSelectionChange`, adds a checkbox column; Space toggles the focused row. */
@@ -82,11 +107,13 @@ export interface DataTableProps<T> {
   className?: string;
 }
 
+type RootProps = Omit<ComponentPropsWithoutRef<'div'>, 'children' | 'className'>;
+
 const isNumeric = (t?: ColumnType) => t === 'number' || t === 'money';
 
-export function formatCell(type: ColumnType | undefined, v: unknown, locale?: string): string {
+export function formatCell(type: ColumnType | undefined, v: unknown, locale?: string, currency?: string): string {
   if (v === null || v === undefined || v === '') return '';
-  if (type === 'money' && (typeof v === 'number' || isDecimalString(v))) return formatMoney(v, { locale });
+  if (type === 'money' && (typeof v === 'number' || isDecimalString(v))) return formatMoney(v, { locale, currency });
   if (type === 'number' && (typeof v === 'number' || isDecimalString(v))) return formatNumber(v, { locale });
   if (type === 'date' && (v instanceof Date || typeof v === 'string' || typeof v === 'number')) return formatDate(v, { locale });
   return String(v);
@@ -157,12 +184,14 @@ function sum(all: unknown[]): number | string {
 /**
  * Sum of a cell range: its money cells, or its number cells when it has no money column. Null when there are none.
  */
-export function rangeTotal<T>(columns: Column<T>[], rows: T[], range: CellRange): { type: ColumnType; value: number | string } | null {
+export function rangeTotal<T>(columns: Column<T>[], rows: T[], range: CellRange): { type: ColumnType; value: number | string; currency?: string } | null {
   const cols = columns.slice(range.left, range.right + 1);
   const type = cols.some((c) => c.type === 'money') ? 'money' : cols.some((c) => c.type === 'number') ? 'number' : null;
   if (!type) return null;
   const part = rows.slice(range.top, range.bottom + 1);
-  return { type, value: sum(cols.filter((c) => c.type === type).flatMap((c) => part.map((r) => c.value(r)))) };
+  const of = cols.filter((c) => c.type === type);
+  const value = sum(of.flatMap((c) => part.map((r) => c.value(r))));
+  return of[0]!.currency ? { type, value, currency: of[0]!.currency } : { type, value };
 }
 
 /**
@@ -184,12 +213,14 @@ export function toTsv<T>(columns: Column<T>[], rows: T[], locale?: string): stri
 export function DataTable<T>({
   columns, rows, rowId, caption, captionHidden, defaultSort, onRowClick, selectedIds, onSelectionChange, bulkActions, rowLabel,
   loading = false, loadingRows = 5, empty, search, maxHeight, stickyFirstColumn = false, cells = false, virtualizeFrom = 200, totalLabel, className,
-}: DataTableProps<T>) {
+  sort: sortProp, onSortChange, manualSort = false, pinnedTop = [], pinnedBottom = [], ...rest
+}: DataTableProps<T> & RootProps) {
   const { locale, messages } = useLocale();
-  const [sort, setSort] = useState<SortState | undefined>(defaultSort);
+  const [ownSort, setOwnSort] = useState<SortState | undefined>(defaultSort);
+  const sort = sortProp === undefined ? ownSort : (sortProp ?? undefined);
   const [focusId, setFocusId] = useState<string>();
   const matching = useMemo(() => filterRows(rows, columns, search, locale), [rows, columns, search, locale]);
-  const sorted = useMemo(() => sortRows(matching, columns, sort, locale), [matching, columns, sort, locale]);
+  const sorted = useMemo(() => (manualSort ? matching : sortRows(matching, columns, sort, locale)), [matching, columns, sort, locale, manualSort]);
   const hasTotals = matching.length > 0 && columns.some((c) => c.total);
   const scroll = maxHeight !== undefined;
 
@@ -306,7 +337,7 @@ export function DataTable<T>({
   const status =
     note ||
     (size > 1
-      ? [messages.cellCount.replace('{count}', n(size)), total && messages.rangeSum.replace('{sum}', formatCell(total.type, total.value, locale))]
+      ? [messages.cellCount.replace('{count}', n(size)), total && messages.rangeSum.replace('{sum}', formatCell(total.type, total.value, locale, total.currency))]
           .filter(Boolean)
           .join(' · ')
       : '');
@@ -326,8 +357,12 @@ export function DataTable<T>({
     e.preventDefault();
   };
 
-  const toggle = (id: string) =>
-    setSort((s) => (s?.id !== id ? { id, dir: 'asc' } : s.dir === 'asc' ? { id, dir: 'desc' } : undefined));
+  const toggle = (id: string) => {
+    const next: SortState | null = sort?.id !== id ? { id, dir: 'asc' } : sort.dir === 'asc' ? { id, dir: 'desc' } : null;
+    if (sortProp === undefined) setOwnSort(next ?? undefined);
+    onSortChange?.(next);
+  };
+  const fmt = (c: Column<T>, v: unknown) => formatCell(c.type, v, locale, c.currency);
 
   const cellBase = 'h-(--row-h) px-(--cell-px) whitespace-nowrap';
   const align = (c: Column<T>) => (isNumeric(c.type) ? 'text-right tabular-nums' : 'text-left');
@@ -350,6 +385,40 @@ export function DataTable<T>({
       style: pinned ? (col < 0 ? { left: 0, width: checkW, minWidth: checkW } : { left: selectable ? checkW : 0 }) : undefined,
     };
   };
+
+  const head = (ci: number, c: Column<T>) => {
+    const p = cell(ci, 'head', 'bg-card', 'text-label font-medium text-muted-foreground', align(c), c.className);
+    return c.width === undefined ? p : { ...p, style: { ...p.style, width: c.width, minWidth: c.width } };
+  };
+
+  /** A pinned row: the label spans the leading columns without a value; values are formatted like their column. */
+  const pinnedRow = (p: PinnedRow, part: 'head' | 'foot', index: number | undefined) => {
+    const has = (id: string) => p.values?.[id] !== undefined && p.values[id] !== null;
+    const lead = p.label === undefined ? 0 : Math.max(1, columns.findIndex((c) => has(c.id)) < 0 ? columns.length : columns.findIndex((c) => has(c.id)));
+    const bg = part === 'head' ? 'bg-card' : 'bg-muted';
+    const show = (c: Column<T>) => {
+      const v = p.values?.[c.id];
+      return typeof v === 'number' || typeof v === 'string' || v instanceof Date ? fmt(c, v) : v;
+    };
+    return (
+      <tr key={p.id} data-pinned={p.id} aria-rowindex={index} className={cn('border-border font-semibold', bg, part === 'head' ? 'border-b' : 'border-t')}>
+        {selectable && <td {...cell(-1, part, bg)} />}
+        {lead > 0 && (
+          <td colSpan={lead > 1 ? lead : undefined} {...cell(0, part, bg, 'text-left', columns[0]!.className)}>
+            {p.label}
+          </td>
+        )}
+        {columns.slice(lead).map((c, j) => (
+          <td key={c.id} {...cell(lead + j, part, bg, align(c), c.className)}>
+            {show(c)}
+          </td>
+        ))}
+      </tr>
+    );
+  };
+  const tops = loading ? [] : pinnedTop;
+  const bottoms = loading ? [] : pinnedBottom;
+  const totalsRow = hasTotals && !loading;
 
   const bulkBar = selectable && (
     <div aria-live="polite" className={cn(count > 0 && 'flex flex-wrap items-center gap-2 border-b border-border bg-accent px-(--cell-px) py-2 text-body')}>
@@ -379,7 +448,7 @@ export function DataTable<T>({
       ref={tableRef}
       aria-busy={loading || undefined}
       className={cn('w-full border-collapse text-body', cells && 'outline-none')}
-      aria-rowcount={windowed ? sorted.length + 1 + (hasTotals ? 1 : 0) : undefined}
+      aria-rowcount={windowed ? sorted.length + 1 + tops.length + (totalsRow ? 1 : 0) + bottoms.length : undefined}
       {...(cells && {
         role: 'grid',
         'aria-multiselectable': true,
@@ -412,7 +481,7 @@ export function DataTable<T>({
                 key={c.id}
                 scope="col"
                 aria-sort={dir === 'asc' ? 'ascending' : dir === 'desc' ? 'descending' : undefined}
-                {...cell(ci, 'head', 'bg-card', 'text-label font-medium text-muted-foreground', align(c), c.className)}
+                {...head(ci, c)}
               >
                 {c.sortable ? (
                   <button
@@ -434,6 +503,7 @@ export function DataTable<T>({
             );
           })}
         </tr>
+        {tops.map((p, i) => pinnedRow(p, 'head', windowed ? i + 2 : undefined))}
       </thead>
       <tbody>
         {loading &&
@@ -470,7 +540,7 @@ export function DataTable<T>({
               <tr
                 key={id}
                 data-row={i}
-                aria-rowindex={windowed ? i + 2 : undefined}
+                aria-rowindex={windowed ? i + 2 + tops.length : undefined}
                 tabIndex={focusable ? (id === stop ? 0 : -1) : undefined}
                 onFocus={focusable ? () => setFocusId(id) : undefined}
                 onKeyDown={focusable ? (e) => onRowKey(e, row, i) : undefined}
@@ -491,7 +561,7 @@ export function DataTable<T>({
                 {columns.map((c, ci) => {
                   if (!grid) return (
                     <td key={c.id} {...cell(ci, 'body', 'bg-inherit', align(c), c.className)}>
-                      {c.cell ? c.cell(row) : formatCell(c.type, c.value(row), locale)}
+                      {c.cell ? c.cell(row) : fmt(c, c.value(row))}
                     </td>
                   );
                   const hit = inRange(range, i, ci);
@@ -510,7 +580,7 @@ export function DataTable<T>({
                       }}
                       {...cell(ci, 'body', hi || 'bg-inherit', align(c), c.className, hi, here && active && 'outline-2 -outline-offset-2 outline-ring')}
                     >
-                      {c.cell ? c.cell(row) : formatCell(c.type, c.value(row), locale)}
+                      {c.cell ? c.cell(row) : fmt(c, c.value(row))}
                     </td>
                   );
                 })}
@@ -518,16 +588,17 @@ export function DataTable<T>({
             );
           })}
       </tbody>
-      {hasTotals && !loading && (
+      {(totalsRow || bottoms.length > 0) && (
         <tfoot className={scroll ? 'sticky bottom-0 z-10' : undefined}>
-          <tr className="border-t border-border bg-muted font-semibold" aria-rowindex={windowed ? sorted.length + 2 : undefined}>
+          {totalsRow && <tr className="border-t border-border bg-muted font-semibold" aria-rowindex={windowed ? sorted.length + 2 + tops.length : undefined}>
             {selectable && <td {...cell(-1, 'foot', 'bg-muted')} />}
             {columns.map((c, i) => (
               <td key={c.id} {...cell(i, 'foot', 'bg-muted', align(c), c.className)}>
-                {c.total ? formatCell(c.type, columnTotal(matching, c), locale) : i === 0 ? (totalLabel ?? messages.total) : null}
+                {c.total ? fmt(c, columnTotal(matching, c)) : i === 0 ? (totalLabel ?? messages.total) : null}
               </td>
             ))}
-          </tr>
+          </tr>}
+          {bottoms.map((p, i) => pinnedRow(p, 'foot', windowed ? sorted.length + 2 + tops.length + (totalsRow ? 1 : 0) + i : undefined))}
         </tfoot>
       )}
     </table>
@@ -535,8 +606,9 @@ export function DataTable<T>({
 
   return (
     <div
+      {...rest}
       className={cn('rounded-card border border-border bg-card', scroll ? 'flex flex-col overflow-hidden' : 'overflow-auto', className)}
-      style={scroll ? { maxHeight } : undefined}
+      style={scroll ? { ...rest.style, maxHeight } : rest.style}
     >
       {bulkBar}
       {scroll ? (

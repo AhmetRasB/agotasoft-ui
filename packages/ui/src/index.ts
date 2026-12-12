@@ -24,7 +24,7 @@ export type { MobileTabBarProps, TabBarItem } from './MobileTabBar.js';
 export { DataTable, toCsv, toTsv, sortRows, filterRows, columnTotal, rangeTotal } from './DataTable.js';
 export { nextCell, rangeOf, clampCell, windowSlots } from './grid.js';
 export type { CellPos, CellRange, Slot } from './grid.js';
-export type { DataTableProps, Column, ColumnType, SortState } from './DataTable.js';
+export type { DataTableProps, Column, ColumnType, PinnedRow, SortState } from './DataTable.js';
 export type { RenderLink, LinkRenderProps } from './link.js';
 export { formatMoney, formatNumber, formatPercent, formatDate, formatDateTime, searchKey, collator, getCollator } from './format.js';
 export type { MoneyOptions, DateOptions, LocaleOption } from './format.js';
