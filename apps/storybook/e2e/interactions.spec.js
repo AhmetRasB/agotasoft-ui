@@ -147,6 +147,30 @@ test('DataTable summary: the bar stays at the bottom of the scrolling panel', as
   expect(row.y + row.height).toBeLessThanOrEqual(b.y + 1);
 });
 
+test('DocumentTotals and ActionBar: totals stay above the action bar while the form scrolls; outside submit works', async ({ page }) => {
+  await page.goto(story('core-documenttotals--sticky-in-form'));
+  const panel = page.getByTestId('panel');
+  const totals = page.getByRole('group', { name: 'Belge toplamları' });
+  const actions = page.getByRole('group', { name: 'Eylemler' });
+  await expect(totals).toContainText('−₺11.000,00');
+  const check = async () => {
+    const p = await panel.boundingBox();
+    const a = await actions.boundingBox();
+    expect(Math.abs(a.y + a.height - (p.y + p.height))).toBeLessThan(2);
+    const t = await totals.boundingBox();
+    expect(t.y + t.height).toBeLessThanOrEqual(a.y + 1);
+    expect(t.y).toBeGreaterThanOrEqual(p.y);
+  };
+  await check();
+  await panel.evaluate((el) => el.scrollTo(0, 300));
+  await check();
+  await panel.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+  await check();
+  const submitted = page.evaluate(() => new Promise((r) => document.getElementById('invoice-form').addEventListener('submit', () => r(true), { once: true })));
+  await actions.getByRole('button', { name: "GİB'e gönder" }).click();
+  expect(await submitted).toBe(true);
+});
+
 test('DataTable cells: arrows, Shift ranges, range sum, copy as TSV, Enter opens', async ({ page }) => {
   await page.goto(story('core-datatable--cells'));
   await page.evaluate(() => {

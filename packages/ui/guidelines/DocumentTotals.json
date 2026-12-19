@@ -1,0 +1,35 @@
+{
+  "name": "DocumentTotals",
+  "status": "alpha",
+  "category": "Data display",
+  "summary": "Totals of an invoice, order or receipt: Ara toplam, KDV, tevkifat lines and a larger Genel toplam, right-aligned under the document lines; can stay at the bottom of the screen.",
+  "whenToUse": [
+    "Under the line items of a document form or detail: satış/alış faturası, sipariş, iade, tahsilat makbuzu.",
+    "Long forms whose total must stay in view while lines are edited: `sticky`."
+  ],
+  "whenNotToUse": [
+    "Column sums of a list: use DataTable `total: true`, or `summary` for list figures.",
+    "Dashboard figures: use KpiCard."
+  ],
+  "do": [
+    "Pass amounts as decimal strings from the server (`'121000.00'`) or numbers; they are shown as money with U+2212 for negatives (tevkifat).",
+    "Name the rate in the label (`KDV (%20)`, `Tevkifat (5/10)`) so the line explains itself.",
+    "Show the server's totals for saved documents; compute on the client only while the form is being edited.",
+    "Set `currency` for non-TRY documents.",
+    "With an ActionBar on the same page, lift sticky totals above it: `className=\"bottom-16\"`."
+  ],
+  "dont": [
+    "Parentheses for negative amounts; the minus sign is the standard (ADR-0095).",
+    "Buttons or inputs inside the totals; put actions in PageHeader or ActionBar."
+  ],
+  "accessibility": [
+    "A group named `Belge toplamları` holding a description list: each amount is read with its label.",
+    "Not a live region; while editing, announce the new total elsewhere only if users need it on every change."
+  ],
+  "related": [
+    "DataTable",
+    "Money",
+    "ActionBar",
+    "PageHeader"
+  ]
+}
