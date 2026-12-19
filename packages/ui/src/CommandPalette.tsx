@@ -29,6 +29,14 @@ export interface CommandPaletteProps {
   emptyText?: ReactNode;
   /** Accessible name of the dialog. Default from `LocaleProvider`. */
   label?: string;
+  /** Search text, controlled. Use with `onQueryChange`, e.g. to search on the server. */
+  query?: string;
+  /** Called on every keystroke, and with `''` when the menu opens. */
+  onQueryChange?: (query: string) => void;
+  /** `commands` are already filtered (server search): show them as given. */
+  manualFilter?: boolean;
+  /** Results are on their way: shows the loading text instead of the empty text. */
+  loading?: boolean;
 }
 
 /** ⌘K command menu. Search is Turkish-aware and accent-insensitive ("satis" finds "Satış faturası"). */
@@ -40,6 +48,10 @@ export function CommandPalette({
   placeholder: placeholderProp,
   emptyText: emptyTextProp,
   label: labelProp,
+  query: queryProp,
+  onQueryChange,
+  manualFilter = false,
+  loading = false,
 }: CommandPaletteProps) {
   const { locale, messages } = useLocale();
   const placeholder = placeholderProp ?? messages.commandPlaceholder;
@@ -47,7 +59,12 @@ export function CommandPalette({
   const label = labelProp ?? messages.commandMenu;
   const ref = useDialog(open, onOpenChange);
   const listId = useId();
-  const [query, setQuery] = useState('');
+  const [ownQuery, setOwnQuery] = useState('');
+  const query = queryProp ?? ownQuery;
+  const setQuery = (q: string) => {
+    if (queryProp === undefined) setOwnQuery(q);
+    onQueryChange?.(q);
+  };
   const [active, setActive] = useState(0);
   const listRef = useRef<HTMLUListElement>(null);
 
@@ -65,21 +82,23 @@ export function CommandPalette({
 
   useEffect(() => {
     if (open) {
-      setQuery('');
+      setOwnQuery('');
+      if (queryProp) onQueryChange?.('');
       setActive(0);
     }
+    // Reset only when the menu opens.
   }, [open]);
 
   const results = useMemo(() => {
     const terms = searchKey(query, locale).split(/\s+/).filter(Boolean);
-    if (!terms.length) return commands;
+    if (manualFilter || !terms.length) return commands;
     return commands.filter((c) => {
       const haystack = searchKey([c.label, c.group ?? '', ...(c.keywords ?? [])].join(' '), locale);
       return terms.every((t) => haystack.includes(t));
     });
-  }, [commands, query, locale]);
+  }, [commands, query, locale, manualFilter]);
 
-  useEffect(() => setActive(0), [query]);
+  useEffect(() => setActive(0), [query, results.length]);
   useEffect(() => {
     listRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
   }, [active]);
@@ -116,6 +135,7 @@ export function CommandPalette({
               aria-controls={listId}
               aria-activedescendant={results.length ? optionId(active) : undefined}
               aria-autocomplete="list"
+              aria-busy={loading || undefined}
               aria-label={placeholder}
               placeholder={placeholder}
               value={query}
@@ -143,7 +163,11 @@ export function CommandPalette({
             tabIndex={-1} // scrollable lists are tab stops in Chrome and Firefox; focus stays in the input
             className="max-h-80 overflow-y-auto p-1"
           >
-            {results.length === 0 && <li role="presentation" className="px-3 py-6 text-center text-body text-muted-foreground">{emptyText}</li>}
+            {results.length === 0 && (
+              <li role="presentation" aria-live="polite" className="px-3 py-6 text-center text-body text-muted-foreground">
+                {loading ? messages.loading : emptyText}
+              </li>
+            )}
             {groups.map(([group, items]) => (
               <li key={group || '_'} role="presentation">
                 {group && <div role="presentation" className="px-2 pt-2 pb-1 text-label font-medium text-muted-foreground">{group}</div>}

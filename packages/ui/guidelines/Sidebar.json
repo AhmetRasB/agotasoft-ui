@@ -12,14 +12,16 @@
   ],
   "do": [
     "Icons on the first level only.",
-    "Pass your router's link through `renderLink` so navigation stays client-side."
+    "Pass your router's link through `renderLink` so navigation stays client-side.",
+    "Show modules outside the customer's plan with `locked` and a `lockedReason` (`Planınıza dahil değil`) instead of hiding them."
   ],
   "dont": [
     "More than two levels.",
     "Badges for anything other than counts that need action."
   ],
   "accessibility": [
-    "A `nav` landmark named by `label` (default \"Ana menü\"); the current page has `aria-current=\"page\"`; groups use `aria-expanded`."
+    "A `nav` landmark named by `label` (default \"Ana menü\"); the current page has `aria-current=\"page\"`; groups use `aria-expanded`.",
+    "A locked item is not a link: it has `aria-disabled`, a lock icon, and its reason is read after the label."
   ],
   "related": [
     "MobileTabBar",
