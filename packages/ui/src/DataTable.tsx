@@ -44,6 +44,23 @@ export interface PinnedRow {
   values?: Record<string, string | number | Date | ReactNode | null | undefined>;
 }
 
+/** One figure in the summary bar: "Vadesi geçen: ₺352.270,00". */
+export interface SummaryItem {
+  label: ReactNode;
+  /** Numbers and decimal strings are formatted by `type` (default `number`); other nodes are shown as they are. */
+  value: ReactNode;
+  type?: 'money' | 'number';
+  currency?: string;
+  /** `danger` for amounts that need attention (overdue). */
+  tone?: 'danger';
+}
+
+/** Summary bar under the rows: a label on the left ("Ara toplam (9 cari)") and key figures on the right. */
+export interface TableSummary {
+  label?: ReactNode;
+  items?: SummaryItem[];
+}
+
 export interface SortState {
   id: string;
   dir: 'asc' | 'desc';
@@ -104,6 +121,11 @@ export interface DataTableProps<T> {
   virtualizeFrom?: number;
   /** Footer label of the totals row. Default from `LocaleProvider` (`Toplam`). */
   totalLabel?: string;
+  /**
+   * Summary bar under the rows that stays at the bottom of the screen (or of `maxHeight`) while the rows scroll:
+   * row count and the figures that are not column sums (overdue, net balance). Hidden while `loading`.
+   */
+  summary?: TableSummary;
   className?: string;
 }
 
@@ -215,7 +237,7 @@ export function toTsv<T>(columns: Column<T>[], rows: T[], locale?: string): stri
 /** Data table for dense business screens. Row height and cell padding follow `data-density` (D11). */
 export function DataTable<T>({
   columns, rows, rowId, caption, captionHidden, defaultSort, onRowClick, selectedIds, onSelectionChange, bulkActions, rowLabel,
-  loading = false, loadingRows = 5, empty, search, maxHeight, stickyFirstColumn = false, cells = false, virtualizeFrom = 200, totalLabel, className,
+  loading = false, loadingRows = 5, empty, search, maxHeight, stickyFirstColumn = false, cells = false, virtualizeFrom = 200, totalLabel, summary, className,
   sort: sortProp, onSortChange, manualSort = false, pinnedTop = [], pinnedBottom = [], ...rest
 }: DataTableProps<T> & RootProps) {
   const { locale, messages } = useLocale();
@@ -607,10 +629,39 @@ export function DataTable<T>({
     </table>
   );
 
+  const isFigure = (v: unknown) => typeof v === 'number' || isDecimalString(v);
+  const summaryBar = summary && !loading && (
+    <div
+      className={cn(
+        'flex flex-wrap items-center gap-x-6 gap-y-1 border-t border-border bg-muted px-(--cell-px) py-2 text-body',
+        // Without maxHeight the page scrolls: keep the bar on screen. With it, the bar sits under the scroller.
+        !scroll && 'sticky bottom-0 z-10 rounded-b-card',
+      )}
+    >
+      {summary.label != null && <span className="text-muted-foreground">{summary.label}</span>}
+      {summary.items && summary.items.length > 0 && (
+        <dl className="ml-auto flex flex-wrap items-baseline gap-x-6 gap-y-1">
+          {summary.items.map((it, i) => (
+            <div key={i} className="flex items-baseline gap-1.5">
+              <dt className="text-muted-foreground">{it.label}:</dt>
+              <dd className={cn('font-semibold tabular-nums', it.tone === 'danger' && 'text-danger-fg')}>
+                {isFigure(it.value) ? formatCell(it.type ?? 'number', it.value, locale, it.currency) : it.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </div>
+  );
+
   return (
     <div
       {...rest}
-      className={cn('rounded-card border border-border bg-card', scroll ? 'flex flex-col overflow-hidden' : 'overflow-auto', className)}
+      className={cn(
+        'rounded-card border border-border bg-card',
+        scroll ? 'flex flex-col overflow-hidden' : summaryBar ? undefined : 'overflow-auto',
+        className,
+      )}
       style={scroll ? { ...rest.style, maxHeight } : rest.style}
     >
       {bulkBar}
@@ -618,6 +669,9 @@ export function DataTable<T>({
         <div ref={scrollerRef} onScroll={windowed ? measure : undefined} className="min-h-0 flex-1 overflow-auto">
           {table}
         </div>
+      ) : summaryBar ? (
+        // The root must not scroll, or the sticky bar would stick to it instead of the page.
+        <div className="overflow-auto rounded-t-[inherit]">{table}</div>
       ) : (
         table
       )}
@@ -626,6 +680,7 @@ export function DataTable<T>({
           {status}
         </div>
       )}
+      {summaryBar}
     </div>
   );
 }

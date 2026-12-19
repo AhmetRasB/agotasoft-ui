@@ -2,7 +2,7 @@
   "name": "DataTable",
   "status": "beta",
   "category": "Data display",
-  "summary": "Dense business table: Turkish-aware sorting, typed columns, totals row, keyboard rows, row selection with bulk actions, Turkish-insensitive search, scrolling desk layout with sticky header, totals and first column, spreadsheet keys with cell ranges, range sum and copy to Excel, windowing for tens of thousands of rows, rows pinned above and below for carried-forward and server totals, controlled sort for URL state, density-aware rows, CSV export.",
+  "summary": "Dense business table: Turkish-aware sorting, typed columns, totals row, keyboard rows, row selection with bulk actions, Turkish-insensitive search, scrolling desk layout with sticky header, totals and first column, spreadsheet keys with cell ranges, range sum and copy to Excel, windowing for tens of thousands of rows, rows pinned above and below for carried-forward and server totals, controlled sort for URL state, a summary bar that stays at the bottom of the screen, density-aware rows, CSV export.",
   "whenToUse": [
     "Lists of records: invoices, transactions, stock lines.",
     "Any table with money, number or date columns.",
@@ -11,7 +11,8 @@
     "Screens people read like a spreadsheet (trial balance, statements): `cells` adds Excel keys, ranges, the range sum and Ctrl/⌘+C (alpha, RFC-0013).",
     "Long desk lists (a year's journal, 10,000+ lines): with `maxHeight`, rows above `virtualizeFrom` (200) are windowed; sorting, search, totals and keys still cover every row (alpha, RFC-0013).",
     "Statements, ledgers and trial balances whose opening, carried-forward or total lines come from the server: `pinnedTop`, `pinnedBottom`.",
-    "List screens that keep the sort in the URL (`?sort=-docDate`) or sort on the server: `sort`, `onSortChange`, `manualSort`."
+    "List screens that keep the sort in the URL (`?sort=-docDate`) or sort on the server: `sort`, `onSortChange`, `manualSort`.",
+    "List screens whose footer shows figures that are not column sums (row count, overdue, net balance): `summary`. It stays at the bottom of the screen while the page scrolls."
   ],
   "whenNotToUse": [
     "Layout: never use a table to place things side by side.",
@@ -35,12 +36,14 @@
     "Give pinned rows a `label` (\"Devir\", \"Toplam (sunucu)\", \"Kapanış bakiyesi\"); it spans the leading columns that have no value.",
     "With `sort`, also pass `onSortChange` and store the result (URL, page state); `null` means unsorted. Add `manualSort` when the server already ordered the rows.",
     "Set `currency` on money columns that are not TRY; set `width` on narrow fixed columns (dates, document numbers).",
-    "Attributes like `data-testid` and `id` go to the outer element."
+    "Attributes like `data-testid` and `id` go to the outer element.",
+    "Put the row count in `summary.label` (\"Ara toplam (9 cari)\") and two or three key figures in `summary.items`; use `type: 'money'` and `tone: 'danger'` for overdue amounts. Column sums still go in `total: true`, server totals in `pinnedBottom`."
   ],
   "dont": [
     "Sum amounts on the client for anything legally relevant; `total: true` is for display. Use the server's totals in `pinnedBottom`.",
     "Put destructive bulk actions in the bar without a confirmation; ask with ConfirmDialog.",
-    "Don't turn on `cells` for short lists people only open rows from; rows by keyboard are simpler there."
+    "Don't turn on `cells` for short lists people only open rows from; rows by keyboard are simpler there.",
+    "Don't put actions or filters in the summary bar; it is for figures only."
   ],
   "accessibility": [
     "Sortable headers are buttons with `aria-sort`; the caption is the table's accessible name.",
@@ -52,7 +55,8 @@
     "With `search`, an empty result reads \"Eşleşen kayıt yok\" (`noMatches`) instead of \"Kayıt yok\". Label the search field; the table itself announces nothing while typing.",
     "With `cells` the table is an ARIA grid: one Tab stop, `aria-activedescendant` names the focused cell, cells in the range are `aria-selected`. Arrows, Home/End, PageUp/PageDown move (Ctrl/⌘ to the edge), Shift extends, Ctrl/⌘+A selects all, Esc collapses, Ctrl/⌘+C copies. The range size and sum, and the copy result, are a polite live region under the table.",
     "When windowed, the table has `aria-rowcount` and each row `aria-rowindex`, so screen readers announce the real position; the focused row or cell is always drawn, even when scrolled away.",
-    "Pinned rows are ordinary rows in the header and footer: they are read in order, are not selectable, and count in `aria-rowcount` and `aria-rowindex` when windowed."
+    "Pinned rows are ordinary rows in the header and footer: they are read in order, are not selectable, and count in `aria-rowcount` and `aria-rowindex` when windowed.",
+    "The summary bar is a description list (`dl`): each figure is read with its label. It is not a live region; announce changes elsewhere if needed."
   ],
   "related": [
     "EmptyState",

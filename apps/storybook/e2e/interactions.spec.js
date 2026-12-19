@@ -125,6 +125,28 @@ test('DataTable ledger: pinned rows stay in view and out of the sort; controlled
   expect(Math.abs(foot.y + foot.height - (box.y + box.height))).toBeLessThan(2);
 });
 
+test('DataTable summary: the bar stays at the bottom of the scrolling panel', async ({ page }) => {
+  await page.goto(story('core-datatable--summary'));
+  const panel = page.getByTestId('panel');
+  const root = page.getByTestId('parties');
+  const bar = root.locator('> div').last();
+  await expect(bar).toContainText('Subtotal (40 parties)');
+  await expect(bar.locator('dd').first()).toHaveClass(/text-danger-fg/);
+  const atBottom = async () => {
+    const p = await panel.boundingBox();
+    const b = await bar.boundingBox();
+    expect(Math.abs(b.y + b.height - (p.y + p.height))).toBeLessThan(2);
+  };
+  await atBottom();
+  await panel.evaluate((el) => el.scrollTo(0, 400));
+  await atBottom();
+  await panel.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+  await atBottom();
+  const row = await root.locator('tbody tr').last().boundingBox();
+  const b = await bar.boundingBox();
+  expect(row.y + row.height).toBeLessThanOrEqual(b.y + 1);
+});
+
 test('DataTable cells: arrows, Shift ranges, range sum, copy as TSV, Enter opens', async ({ page }) => {
   await page.goto(story('core-datatable--cells'));
   await page.evaluate(() => {
