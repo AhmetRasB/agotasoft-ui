@@ -1,0 +1,34 @@
+{
+  "name": "PageHeader",
+  "status": "beta",
+  "category": "Navigation",
+  "summary": "One row at the top of a page: breadcrumb, title, scope text, status chip and the page's actions.",
+  "whenToUse": [
+    "The top of every list, record and report page: Cariler · 64 aktif cari, Mizan with a Dengeli chip, a cari kartı under Cari › Cariler."
+  ],
+  "whenNotToUse": [
+    "Section titles inside a page or Sheet: use a plain heading.",
+    "Messages about the page's state that the user must read: use Banner below the header."
+  ],
+  "do": [
+    "Pass only the parent pages to `breadcrumbs`; the title is the last step. Leave the home page out.",
+    "Put a count or scope in `description` (`64 aktif cari`, `01.12.2026 – 05.12.2026`) and the page's state in `status` with one StatusChip.",
+    "One primary Button at most in `actions`, placed last; secondary actions (Excel, PDF) before it.",
+    "Plug the router's link in with `renderLink`, the same function the Sidebar uses."
+  ],
+  "dont": [
+    "A breadcrumb that repeats the Sidebar's top level only (Ana sayfa › Cariler); leave `breadcrumbs` out on top-level pages.",
+    "More than three actions; move the rest into a menu or the CommandPalette.",
+    "Wrap the header in a card or give it its own background; it belongs to the page."
+  ],
+  "accessibility": [
+    "The title is the page's `h1` (`level={2}` inside a layout that already has one).",
+    "The breadcrumb is a `nav` named `Sayfa yolu` with an ordered list; separators are hidden from screen readers.",
+    "Long titles truncate; crumbs stay whole and move above the title when space runs out; actions wrap onto a second line on narrow screens."
+  ],
+  "related": [
+    "Sidebar",
+    "StatusChip",
+    "Button"
+  ]
+}
