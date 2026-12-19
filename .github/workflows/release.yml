@@ -16,6 +16,7 @@ jobs:
       contents: write
       pull-requests: write
       id-token: write
+      statuses: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -25,10 +26,38 @@ jobs:
       - run: node -e "const [a,b,c]=process.argv[1].split('.').map(Number); if (a*1e6+b*1e3+c < 11005001) { console.error('npm ' + process.argv[1] + ' is too old for trusted publishing'); process.exit(1); }" "$(npm --version)"
       - run: pnpm install --frozen-lockfile
       # v2: kebab-case inputs, token via github-token, commits and tags pushed through the GitHub API.
-      - uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+      - id: changesets
+        uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
           version-script: pnpm version-packages
           publish-script: pnpm release
           pr-title: 'Release: publish packages'
           commit-message: 'Release: publish packages'
           github-token: ${{ secrets.GITHUB_TOKEN }}
+      # Signed-Releases: attach the npm Sigstore provenance to each GitHub release.
+      - name: Attach provenance to the GitHub releases
+        if: steps.changesets.outputs.published == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLISHED: ${{ steps.changesets.outputs.publishedPackages }}
+        run: node scripts/release-assets.mjs "$PUBLISHED"
+      # The release PR is pushed with GITHUB_TOKEN, which starts no workflows, so CI never ran on it.
+      # Run the same checks on its head commit here and report them as a commit status.
+      - name: Test the release PR
+        if: steps.changesets.outputs.hasChangesets == 'true' && steps.changesets.outputs.pullRequestNumber != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ steps.changesets.outputs.pullRequestNumber }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          sha=$(gh pr view "$PR" --json headRefOid -q .headRefOid)
+          status() { gh api "repos/$GITHUB_REPOSITORY/statuses/$sha" -f state="$1" -f context='Release PR: lint, test, build' -f description="$2" -f target_url="$RUN_URL" >/dev/null; }
+          status pending 'Running pnpm check and typecheck'
+          git fetch --no-tags origin "$sha"
+          git checkout --detach "$sha"
+          if pnpm install --frozen-lockfile && pnpm check && pnpm typecheck; then
+            status success 'pnpm check and typecheck passed'
+          else
+            status failure 'pnpm check or typecheck failed'
+            exit 1
+          fi

@@ -59,7 +59,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json && node scripts/catalog.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p examples/tsconfig.json",
-    "test": "node --test 'test/*.test.mjs'"
+    "test": "node --test 'test/*.test.mjs' 'test/*.test.js'"
   },
   "browserslist": [
     "chrome >= 111",
@@ -93,6 +93,7 @@
     "provenance": true
   },
   "devDependencies": {
-    "eslint": "^10.16.0"
+    "eslint": "^10.16.0",
+    "fast-check": "^4.11.0"
   }
 }
