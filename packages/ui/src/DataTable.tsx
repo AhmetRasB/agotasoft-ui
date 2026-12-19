@@ -194,6 +194,9 @@ export function rangeTotal<T>(columns: Column<T>[], rows: T[], range: CellRange)
   return of[0]!.currency ? { type, value, currency: of[0]!.currency } : { type, value };
 }
 
+/** Text that a spreadsheet would run as a formula (`=`, `+`, `-`, `@`, tab, CR) gets a leading `'` (OWASP CSV injection). */
+const formulaSafe = (t: string) => (/^[=+\-@\t\r]/.test(t) ? `'${t}` : t);
+
 /**
  * Cells as tab-separated text that Excel pastes into cells: numbers without grouping and with the locale's decimal
  * mark (`-1234,5`), dates as shown, text that could start a formula (`=`, `+`, `-`, `@`) prefixed with `'`.
@@ -203,7 +206,7 @@ export function toTsv<T>(columns: Column<T>[], rows: T[], locale?: string): stri
   const text = (c: Column<T>, v: unknown) => {
     if (typeof v === 'number' || (isNumeric(c.type) && isDecimalString(v))) return String(v).replace('.', mark);
     const t = formatCell(c.type === 'date' ? 'date' : 'text', v, locale);
-    const safe = /^[=+\-@]/.test(t) ? `'${t}` : t;
+    const safe = formulaSafe(t);
     return /[\t\n\r"]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
   };
   return rows.map((r) => columns.map((c) => text(c, c.value(r))).join('\t')).join('\r\n');
@@ -649,7 +652,7 @@ function Box({ label, indeterminate = false, ...props }: { label: string; checke
 
 /**
  * Rows to CSV that Turkish Excel opens correctly: `;` separator, tr-TR numbers (1.234,56), dates as 05.12.2026, UTF-8 BOM.
- * Values are the raw `value()`s, not the custom cells.
+ * Values are the raw `value()`s, not the custom cells. Text that could start a formula is prefixed with `'`.
  */
 export function toCsv<T>(columns: Column<T>[], rows: T[], { bom = true }: { bom?: boolean } = {}): string {
   const esc = (s: string) => (/[";\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s);
@@ -660,7 +663,7 @@ export function toCsv<T>(columns: Column<T>[], rows: T[], { bom = true }: { bom?
       .map((c) => {
         const v = c.value(r);
         if (typeof v === 'number' || (isNumeric(c.type) && isDecimalString(v))) return esc(num(v));
-        return esc(formatCell(c.type === 'date' ? 'date' : 'text', v));
+        return esc(formulaSafe(formatCell(c.type === 'date' ? 'date' : 'text', v)));
       })
       .join(';'),
   );
