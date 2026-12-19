@@ -116,3 +116,14 @@ Replacing ERP's ErpDataGrid showed two gaps that blocked 6 of its 9 tables:
 - **Sort kept in the URL** (#2841): now `sort`, `onSortChange` and `manualSort`.
 
 Three small additions came with them: root props, column `width`, and money `currency`.
+
+## Ek (19 Ara 2026): özet çubuğu
+
+ERP Stitch ekranları (Cariler, Mizan, fatura listeleri) altta yapışık bir toplam çubuğu istiyor. Bu çubuk sütun toplamı değil: satır sayısı ve birkaç önemli rakam gösteriyor ("Ara toplam (9 cari) · Vadesi geçen · Net bakiye").
+
+`summary?: { label?, items?: { label, value, type?, currency?, tone? }[] }` çubuğu satırların altına çizer.
+
+- `maxHeight` yoksa çubuk `sticky bottom-0` olur ve sayfa ya da uygulama paneli kayarken ekranın altında kalır. Bunun için kök kaydırmayı bırakır; yatay kaydırmayı iç sarmalayıcı üstlenir. `summary` verilmeyen tablolarda yapı değişmez.
+- `maxHeight` varsa çubuk kaydırıcının altında sabit durur.
+
+Sütuna hizalı toplamlar için yine `total: true` ya da `pinnedBottom` kullanılır. Mizan gibi tam yükseklik masa ekranları `maxHeight` ile toplamı görünür tutar.

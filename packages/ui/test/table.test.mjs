@@ -314,3 +314,33 @@ test('DataTable root props, column width and money currency', async () => {
   assert.match(html, /<tfoot.*−\$1\.234,20/);
   assert.equal(formatCell('money', 5, 'tr-TR', 'EUR'), '€5,00');
 });
+
+test('DataTable summary: label, figures formatted by type, danger tone; hidden while loading; root stops scrolling', async () => {
+  const { createElement: h } = await import('react');
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  const { DataTable } = await import('../dist/DataTable.js');
+  const summary = {
+    label: 'Ara toplam (4 cari)',
+    items: [
+      { label: 'Vadesi geçen', value: '352270.00', type: 'money', tone: 'danger' },
+      { label: 'Net bakiye', value: -1234.2, type: 'money' },
+      { label: 'Adet', value: 1200 },
+      { label: 'Not', value: h('em', null, 'ön') },
+    ],
+  };
+  const props = { caption: 'T', columns: cols, rows, rowId: (r) => r.id, summary };
+  const html = renderToStaticMarkup(h(DataTable, props));
+  assert.match(html, /^<div class="rounded-card border border-border bg-card">/);
+  assert.match(html, /<div class="overflow-auto rounded-t-\[inherit\]"><table/);
+  assert.match(html, /<\/table><\/div><div class="[^"]*sticky bottom-0[^"]*"><span class="text-muted-foreground">Ara toplam \(4 cari\)<\/span><dl/);
+  assert.match(html, /<dt class="text-muted-foreground">Vadesi geçen:<\/dt><dd class="[^"]*text-danger-fg">₺352\.270,00<\/dd>/);
+  assert.match(html, /<dd class="font-semibold tabular-nums">−₺1\.234,20<\/dd>/);
+  assert.match(html, /<dd class="font-semibold tabular-nums">1\.200<\/dd>/);
+  assert.match(html, /<dd class="font-semibold tabular-nums"><em>ön<\/em><\/dd>/);
+  const loading = renderToStaticMarkup(h(DataTable, { ...props, loading: true }));
+  assert.doesNotMatch(loading, /Ara toplam/);
+  const desk = renderToStaticMarkup(h(DataTable, { ...props, maxHeight: 300 }));
+  assert.match(desk, /<\/table><\/div><div class="flex flex-wrap items-center gap-x-6 gap-y-1 border-t border-border bg-muted px-\(--cell-px\) py-2 text-body"><span/);
+  const plain = renderToStaticMarkup(h(DataTable, { caption: 'T', columns: cols, rows, rowId: (r) => r.id }));
+  assert.match(plain, /^<div class="rounded-card border border-border bg-card overflow-auto"><table/);
+});
