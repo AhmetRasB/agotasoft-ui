@@ -81,6 +81,8 @@ export interface Messages {
   copyFailed: string;
   /** PageHeader breadcrumb navigation name. */
   breadcrumb: string;
+  /** Sidebar locked item, read after its label. */
+  locked: string;
 }
 
 /** Built-in Turkish labels (the default). */
@@ -136,6 +138,7 @@ export const tr: Messages = {
   cellsCopied: '{count} hücre kopyalandı',
   copyFailed: 'Panoya kopyalanamadı',
   breadcrumb: 'Sayfa yolu',
+  locked: 'Kilitli',
 };
 
 /** Built-in English labels; the base for every locale whose language is not Turkish. */
@@ -191,6 +194,7 @@ export const en: Messages = {
   cellsCopied: '{count} cells copied',
   copyFailed: 'Could not copy to the clipboard',
   breadcrumb: 'Breadcrumb',
+  locked: 'Locked',
 };
 
 export const DEFAULT_LOCALE = 'tr-TR';

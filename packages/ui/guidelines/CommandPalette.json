@@ -11,13 +11,15 @@
   ],
   "do": [
     "Group commands (`group`) and add `keywords` for synonyms and codes.",
-    "Show shortcuts with `shortcut` only if they really work."
+    "Show shortcuts with `shortcut` only if they really work.",
+    "For server search, pass `query` and `onQueryChange`, debounce the request yourself, set `manualFilter` and show `loading` while it runs."
   ],
   "dont": [
     "Put destructive commands in the palette without a confirmation step."
   ],
   "accessibility": [
-    "Combobox + listbox pattern: arrow keys move, Enter runs, Esc closes; the active option is announced."
+    "Combobox + listbox pattern: arrow keys move, Enter runs, Esc closes; the active option is announced.",
+    "The empty or loading text is a polite live region; `loading` also sets `aria-busy` on the search field."
   ],
   "related": [
     "Sidebar"

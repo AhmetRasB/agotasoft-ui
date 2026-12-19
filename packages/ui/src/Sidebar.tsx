@@ -1,7 +1,8 @@
 import { createElement, useState, type ReactNode } from 'react';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, Lock } from 'lucide-react';
 import { cn } from './cn.js';
 import type { RenderLink } from './link.js';
+import { useLocale } from './locale.js';
 
 export interface SidebarItem {
   id: string;
@@ -12,6 +13,10 @@ export interface SidebarItem {
   badge?: ReactNode;
   /** Second level. A parent with children toggles instead of navigating. */
   items?: SidebarItem[];
+  /** Shown but not usable (a module not in the plan): lock icon, no link, no children. */
+  locked?: boolean;
+  /** Why it is locked; read by screen readers and shown on hover. Default from `LocaleProvider` (`Kilitli`). */
+  lockedReason?: string;
 }
 
 export interface SidebarSection {
@@ -38,11 +43,29 @@ const ROW =
   'hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring ' +
   '[&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:stroke-[1.5]';
 
+const LOCKED =
+  'flex h-8 w-full cursor-not-allowed items-center gap-2 rounded-control px-2 text-body text-muted-foreground ' +
+  '[&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:stroke-[1.5]';
+
 const contains = (item: SidebarItem, id?: string): boolean => !!id && (item.id === id || !!item.items?.some((c) => contains(c, id)));
 
 function Row({ item, activeId, renderLink, depth }: { item: SidebarItem; activeId?: string; renderLink: RenderLink; depth: number }) {
   const [expanded, setExpanded] = useState(() => contains(item, activeId));
+  const { messages } = useLocale();
   const active = item.id === activeId;
+  if (item.locked) {
+    const reason = item.lockedReason ?? messages.locked;
+    return (
+      <li>
+        <span aria-disabled="true" title={reason} className={LOCKED}>
+          {depth === 0 && item.icon}
+          <span className="min-w-0 flex-1 truncate text-left">{item.label}</span>
+          <Lock aria-hidden />
+          <span className="sr-only">, {reason}</span>
+        </span>
+      </li>
+    );
+  }
   const inner = (
     <>
       {depth === 0 && item.icon}

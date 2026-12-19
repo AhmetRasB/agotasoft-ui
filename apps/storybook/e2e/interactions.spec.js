@@ -198,6 +198,37 @@ test('Sidebar: active page is marked and groups toggle', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Invoices' })).toBeHidden();
 });
 
+test('CommandPalette: server search through query, manualFilter and loading', async ({ page }) => {
+  await page.goto(story('core-commandpalette--server-search'));
+  const input = page.getByRole('combobox');
+  await input.fill('iplik');
+  await expect(input).toHaveAttribute('aria-busy', 'true');
+  await expect(page.getByText('Yükleniyor…')).toBeVisible();
+  await expect(page.getByRole('option')).toHaveCount(1);
+  await expect(page.getByRole('option', { selected: true })).toHaveText(/Marmara İplik/);
+  await expect(input).not.toHaveAttribute('aria-busy', 'true');
+});
+
+test('Sidebar: locked modules are visible, not links, and say why', async ({ page }) => {
+  await page.goto(story('core-sidebar--locked-modules'));
+  await expect(page.getByRole('link', { name: /Production/ })).toHaveCount(0);
+  const locked = page.getByText('Production', { exact: true });
+  await expect(locked).toBeVisible();
+  await locked.click();
+  await expect(page).not.toHaveURL(/#production/);
+  await expect(page.locator('[aria-disabled="true"]').first()).toContainText('Not in your plan');
+});
+
+test('MobileTabBar: action tabs are buttons', async ({ page }) => {
+  await page.goto(story('core-mobiletabbar--with-action-tabs'));
+  await expect(page.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
+  await page.getByRole('button', { name: 'More' }).click();
+  await expect(page.getByTestId('last-action')).toHaveText('more');
+  await page.getByRole('button', { name: 'Search' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('last-action')).toHaveText('search');
+});
+
 test('Forms: labels focus controls, Switch and RadioGroup work by keyboard', async ({ page }) => {
   await page.goto(story('forms-switch--default'));
   const auto = page.getByRole('switch', { name: 'Otomatik gönder' });

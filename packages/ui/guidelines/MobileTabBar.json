@@ -10,13 +10,15 @@
     "Desktop layouts: hide it with `className=\"md:hidden\"` and use Sidebar."
   ],
   "do": [
-    "3 to 5 items with short labels."
+    "3 to 5 items with short labels.",
+    "An action tab (Daha fazla, Ara) has `onSelect` and no `href`; it renders a button that opens a Sheet or the CommandPalette."
   ],
   "dont": [
     "Actions in the tab bar; it is for destinations."
   ],
   "accessibility": [
-    "A `nav` landmark; the active item has `aria-current=\"page\"`; badges are included in the accessible name."
+    "A `nav` landmark; the active item has `aria-current=\"page\"`; badges are included in the accessible name.",
+    "Action tabs are buttons, never links to `#`; they never carry `aria-current`."
   ],
   "related": [
     "Sidebar"
