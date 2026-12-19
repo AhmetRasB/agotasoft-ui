@@ -19,6 +19,8 @@ export { CommandPalette } from './CommandPalette.js';
 export type { CommandPaletteProps, Command } from './CommandPalette.js';
 export { Sidebar } from './Sidebar.js';
 export type { SidebarProps, SidebarItem, SidebarSection } from './Sidebar.js';
+export { PageHeader } from './PageHeader.js';
+export type { PageHeaderProps, Crumb } from './PageHeader.js';
 export { MobileTabBar } from './MobileTabBar.js';
 export type { MobileTabBarProps, TabBarItem } from './MobileTabBar.js';
 export { DataTable, toCsv, toTsv, sortRows, filterRows, columnTotal, rangeTotal } from './DataTable.js';

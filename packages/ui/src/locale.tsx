@@ -79,6 +79,8 @@ export interface Messages {
   cellsCopied: string;
   /** DataTable `cells` when the clipboard refuses. */
   copyFailed: string;
+  /** PageHeader breadcrumb navigation name. */
+  breadcrumb: string;
 }
 
 /** Built-in Turkish labels (the default). */
@@ -133,6 +135,7 @@ export const tr: Messages = {
   rangeSum: 'Toplam {sum}',
   cellsCopied: '{count} hücre kopyalandı',
   copyFailed: 'Panoya kopyalanamadı',
+  breadcrumb: 'Sayfa yolu',
 };
 
 /** Built-in English labels; the base for every locale whose language is not Turkish. */
@@ -187,6 +190,7 @@ export const en: Messages = {
   rangeSum: 'Sum {sum}',
   cellsCopied: '{count} cells copied',
   copyFailed: 'Could not copy to the clipboard',
+  breadcrumb: 'Breadcrumb',
 };
 
 export const DEFAULT_LOCALE = 'tr-TR';
