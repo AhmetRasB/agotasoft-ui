@@ -25,9 +25,9 @@
     "pkgcheck": "pnpm -r --filter \"./packages/*\" exec publint --strict && attw --pack packages/ui --profile esm-only --exclude-entrypoints styles.css styles.compat.css fonts.css components.json llms.txt AGENTS.md package.json"
   },
   "devDependencies": {
-    "@arethetypeswrong/cli": "^0.18.5",
-    "@changesets/cli": "^3.1.0",
-    "@types/react": "^19.3.3",
+    "@arethetypeswrong/cli": "^0.18.6",
+    "@changesets/cli": "^3.2.0",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "publint": "^0.3.25",
     "react": "^19.3.1",
