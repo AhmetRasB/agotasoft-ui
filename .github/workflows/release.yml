@@ -39,15 +39,15 @@ jobs:
         if: steps.changesets.outputs.published == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          PUBLISHED: ${{ steps.changesets.outputs.publishedPackages }}
+          PUBLISHED: ${{ steps.changesets.outputs['published-packages'] }}
         run: node scripts/release-assets.mjs "$PUBLISHED"
       # The release PR is pushed with GITHUB_TOKEN, which starts no workflows, so CI never ran on it.
       # Run the same checks on its head commit here and report them as a commit status.
       - name: Test the release PR
-        if: steps.changesets.outputs.hasChangesets == 'true' && steps.changesets.outputs.pullRequestNumber != ''
+        if: steps.changesets.outputs['has-changesets'] == 'true' && steps.changesets.outputs['pr-number'] != ''
         env:
           GH_TOKEN: ${{ github.token }}
-          PR: ${{ steps.changesets.outputs.pullRequestNumber }}
+          PR: ${{ steps.changesets.outputs['pr-number'] }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           sha=$(gh pr view "$PR" --json headRefOid -q .headRefOid)
