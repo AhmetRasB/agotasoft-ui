@@ -53,11 +53,14 @@ jobs:
           sha=$(gh pr view "$PR" --json headRefOid -q .headRefOid)
           status() { gh api "repos/$GITHUB_REPOSITORY/statuses/$sha" -f state="$1" -f context='Release PR: lint, test, build' -f description="$2" -f target_url="$RUN_URL" >/dev/null; }
           status pending 'Running pnpm check and typecheck'
+          trap 'status failure "pnpm check or typecheck failed"' ERR
+          # changesets/action commits through the API and leaves its version edits in the work tree.
+          git reset --hard --quiet
+          git clean -fdq
           git fetch --no-tags origin "$sha"
           git checkout --detach "$sha"
-          if pnpm install --frozen-lockfile && pnpm check && pnpm typecheck; then
-            status success 'pnpm check and typecheck passed'
-          else
-            status failure 'pnpm check or typecheck failed'
-            exit 1
-          fi
+          pnpm install --frozen-lockfile
+          pnpm check
+          pnpm typecheck
+          trap - ERR
+          status success 'pnpm check and typecheck passed'
