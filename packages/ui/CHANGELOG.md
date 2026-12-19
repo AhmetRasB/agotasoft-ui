@@ -1,5 +1,15 @@
 # @agotasoft/ui
 
+## 0.18.0
+
+### Minor Changes
+
+- e46f2b9: New `DocumentTotals` (invoice totals: lines and a grand total, money formatting, optional sticky) and `ActionBar` (a form's actions fixed to the bottom of the screen, phones only by default). RFC-0015.
+
+### Patch Changes
+
+- @agotasoft/tokens@0.18.0
+
 ## 0.17.0
 
 ### Minor Changes
