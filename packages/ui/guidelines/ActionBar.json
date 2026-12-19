@@ -1,0 +1,33 @@
+{
+  "name": "ActionBar",
+  "status": "alpha",
+  "category": "Forms",
+  "summary": "A bar fixed to the bottom of the scrolling page with a form's actions (Vazgeç, Kaydet); by default only on narrow screens, where the PageHeader actions scroll away.",
+  "whenToUse": [
+    "Record and document forms on phones: fatura, cari, ürün, ödeme formları.",
+    "Desktop screens that have no PageHeader actions (wizards, Sheets that scroll): `mobileOnly={false}`."
+  ],
+  "whenNotToUse": [
+    "Desktop record forms: put Kaydet and the primary action in PageHeader `actions`, as the Stitch designs do.",
+    "Navigation between pages: use MobileTabBar."
+  ],
+  "do": [
+    "Show the same actions as the PageHeader, in the same order: secondary first, the one primary last.",
+    "Submit from outside the form with the HTML `form` attribute: `<Button type=\"submit\" form=\"invoice-form\">`.",
+    "On pages with a MobileTabBar, lift the bar above it with `className=\"bottom-14\"`, or hide the tab bar on form pages."
+  ],
+  "dont": [
+    "More than two or three buttons; move the rest into a menu.",
+    "Destructive actions without ConfirmDialog."
+  ],
+  "accessibility": [
+    "A group named `Eylemler`; buttons keep their own names and the normal Tab order (the bar is last in the page).",
+    "The bar clears the iPhone home indicator (`safe-area-inset-bottom`)."
+  ],
+  "related": [
+    "PageHeader",
+    "Button",
+    "DocumentTotals",
+    "MobileTabBar"
+  ]
+}

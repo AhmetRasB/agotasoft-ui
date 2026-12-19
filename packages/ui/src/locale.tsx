@@ -83,6 +83,10 @@ export interface Messages {
   breadcrumb: string;
   /** Sidebar locked item, read after its label. */
   locked: string;
+  /** DocumentTotals group name. */
+  documentTotals: string;
+  /** ActionBar group name. */
+  actions: string;
 }
 
 /** Built-in Turkish labels (the default). */
@@ -139,6 +143,8 @@ export const tr: Messages = {
   copyFailed: 'Panoya kopyalanamadı',
   breadcrumb: 'Sayfa yolu',
   locked: 'Kilitli',
+  documentTotals: 'Belge toplamları',
+  actions: 'Eylemler',
 };
 
 /** Built-in English labels; the base for every locale whose language is not Turkish. */
@@ -195,6 +201,8 @@ export const en: Messages = {
   copyFailed: 'Could not copy to the clipboard',
   breadcrumb: 'Breadcrumb',
   locked: 'Locked',
+  documentTotals: 'Document totals',
+  actions: 'Actions',
 };
 
 export const DEFAULT_LOCALE = 'tr-TR';

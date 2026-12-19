@@ -27,3 +27,4 @@ An RFC is required before:
 | [0012](0012-file-upload.md) | FileUpload | Implemented |
 | [0013](0013-datatable-desk.md) | DataTable for desk screens (phased) | Implemented |
 | [0014](0014-page-header.md) | PageHeader | Implemented |
+| [0015](0015-document-totals-action-bar.md) | DocumentTotals, ActionBar | Implemented |
