@@ -1,5 +1,12 @@
 # @agotasoft/ui
 
+## 0.16.1
+
+### Patch Changes
+
+- 23ceea1: `toCsv` (DataTable CSV export) now guards text cells against spreadsheet formula injection like `toTsv` does: text starting with `=`, `+`, `-`, `@`, tab or CR is prefixed with `'`. Found by the new property-based tests (fast-check).
+- @agotasoft/tokens@0.16.1
+
 ## 0.16.0
 
 ### Minor Changes
