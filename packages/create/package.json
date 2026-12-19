@@ -39,6 +39,6 @@
     "provenance": true
   },
   "devDependencies": {
-    "lucide-react": "^1.88.0"
+    "lucide-react": "^1.93.0"
   }
 }
