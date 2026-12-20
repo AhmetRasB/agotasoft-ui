@@ -16,7 +16,7 @@
     "storybook": "pnpm --filter agotasoft-storybook dev",
     "storybook:build": "pnpm --filter agotasoft-storybook build",
     "e2e": "pnpm --filter agotasoft-storybook e2e",
-    "e2e:update": "docker run --rm -v \"$PWD\":/w -w /w/apps/storybook mcr.microsoft.com/playwright:v1.65.2-noble npx playwright test --update-snapshots",
+    "e2e:update": "docker run --rm --platform linux/amd64 -v \"$PWD\":/w -w /w/apps/storybook mcr.microsoft.com/playwright:v1.65.2-noble npx playwright test --update-snapshots",
     "changeset": "changeset",
     "version-packages": "changeset version && pnpm install --lockfile-only",
     "release": "pnpm build && changeset publish",

@@ -40,7 +40,7 @@ Every component ships with all of the following in the same PR. The PR template 
 pnpm check            # raw-color lint, generated-file check, build, size budget, tests
 pnpm typecheck        # packages, examples and the starter template
 pnpm storybook:build && pnpm e2e   # axe + visual regression (Chromium), interactions (Chromium, Firefox, WebKit)
-pnpm e2e:update       # regenerate visual baselines in the Playwright Docker image
+pnpm e2e:update       # regenerate visual baselines in the Playwright Docker image (amd64, as in CI; slower on Apple silicon)
 pnpm size             # gzip size per file against size-budget.json
 ```
 
@@ -49,7 +49,7 @@ pnpm size             # gzip size per file against size-budget.json
 - Read [`packages/ui/AGENTS.md`](packages/ui/AGENTS.md) first. It is the same rule set that consuming projects copy.
 - `packages/ui/components.json` (after `pnpm build`) lists every component with props, types, guidelines and an example. Prefer it over reading source.
 - Never edit generated files (`components.json`, `llms.txt`, `dist/`, token outputs); change the source and rebuild.
-- Do not update visual baselines to make a failing test pass unless the visual change is intended and described in the PR.
+- Do not update visual baselines to make a failing test pass unless the visual change is intended and described in the PR. Visual tests allow no changed pixel, so any intended change to a component needs its baselines updated in the same PR.
 - Do not publish to npm or bump versions by hand; releases go through Changesets and the release workflow.
 
 ## Review
