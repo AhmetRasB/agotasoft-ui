@@ -20,7 +20,7 @@ function List({ title, items }) {
   );
 }
 
-export function Guidelines() {
+function Guidelines() {
   const meta = useOf('meta');
   const name = meta.csfFile.meta.title.split('/').pop();
   const entry = entries.find((e) => e.name.toLowerCase() === name.toLowerCase());

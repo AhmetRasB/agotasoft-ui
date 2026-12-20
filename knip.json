@@ -1,0 +1,59 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "workspaces": {
+    ".": {
+      "entry": [
+        "scripts/*.mjs"
+      ]
+    },
+    "packages/ui": {
+      "entry": [
+        "scripts/*.mjs",
+        "lint/*.mjs",
+        "test/*.{mjs,js}",
+        "examples/*.{ts,tsx}"
+      ],
+      "project": [
+        "src/**/*.{ts,tsx}",
+        "scripts/*.mjs",
+        "lint/*.mjs"
+      ]
+    },
+    "packages/tokens": {
+      "entry": [
+        "scripts/*.mjs",
+        "test/*.mjs"
+      ]
+    },
+    "packages/create": {
+      "entry": [
+        "test/*.mjs",
+        "template/src/main.tsx",
+        "template/src/recipes/*.tsx"
+      ],
+      "ignore": [
+        "template/vite.config.ts"
+      ],
+      "ignoreDependencies": [
+        "@agotasoft/ui"
+      ]
+    },
+    "apps/storybook": {
+      "entry": [
+        "stories/**/*.{js,jsx}",
+        "e2e/*.{js,mjs}",
+        ".storybook/*.{js,jsx,ts}"
+      ]
+    },
+    "apps/glyph-test": {
+      "entry": [
+        "page/*.js",
+        "*.mjs"
+      ],
+      "ignoreDependencies": [
+        "@agotasoft/tokens",
+        "@fontsource-variable/.+"
+      ]
+    }
+  }
+}

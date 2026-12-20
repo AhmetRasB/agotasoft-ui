@@ -42,7 +42,7 @@ export function generate(t = load()) {
     '   anything else (`--font-sans: var(--font-geist-sans)`) still wins: `agotasoft-check` flags it. */\n' +
     `@theme static {\n${theme.join('\n')}\n}\n\n${shared}\n\n` +
     `/* shadcn variables (literal values: the template may map --color-* back to them). */\n:root:not(.dark) {\n${bridge.join('\n')}\n}\n`;
-  const plain = HEADER + '/* The same variables for projects without Tailwind. */\n' + `:root {\n${theme.join('\n')}\n}\n\n${shared}\n`;
+  const plain = HEADER + `/* The same variables for projects without Tailwind. */\n:root {\n${theme.join('\n')}\n}\n\n${shared}\n`;
   return { 'tokens.css': tailwind, 'tokens.compat.css': compat, 'tokens.vars.css': plain };
 }
 

@@ -190,7 +190,7 @@ export function buildCatalog() {
       css: ['@import "@agotasoft/ui/fonts.css";', '@import "tailwindcss";', '@import "@agotasoft/ui/styles.css";'],
       rules: read('AGENTS.md')
         .split('\n')
-        .filter((l) => /^- /.test(l))
+        .filter((l) => l.startsWith('- '))
         .map((l) => l.slice(2)),
       components: entries.filter((e) => e.name !== 'formatters'),
       utilities: entries.filter((e) => e.name === 'formatters'),

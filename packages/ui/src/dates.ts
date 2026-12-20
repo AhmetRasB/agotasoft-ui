@@ -21,7 +21,7 @@ export function isoToDate(iso: string): Date | null {
   return d.getUTCDate() === +m[3]! && d.getUTCMonth() === +m[2]! - 1 ? d : null;
 }
 
-export const dateToIso = (d: Date) => toIso(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate());
+const dateToIso = (d: Date) => toIso(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate());
 
 export function addDays(iso: string, n: number): string {
   const d = isoToDate(iso)!;

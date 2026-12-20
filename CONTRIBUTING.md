@@ -55,3 +55,25 @@ pnpm size             # gzip size per file against size-budget.json
 ## Review
 
 `CODEOWNERS` requests the maintainer automatically. A PR merges when CI is green and the maintainer approves. Breaking changes and deprecations must say so in their changeset.
+
+## Automated checks
+
+These run without anyone asking. A red check blocks the merge.
+
+| Tool | What it catches | When |
+|---|---|---|
+| `pnpm lint`: raw-color rule + [oxlint](https://oxc.rs) (React, jsx-a11y, import) | Raw colors, React and accessibility mistakes, suspicious code | Every PR |
+| [knip](https://knip.dev) (`pnpm knip`) | Unused files, exports and dependencies | Every PR |
+| `pnpm check`: build, size budget, publint, attw, unit/property tests | Broken build, bundle growth, packaging errors | Every PR |
+| Storybook + axe + Playwright visual regression (chromium, firefox, webkit) | Accessibility violations, visual changes, broken interactions | Every PR |
+| CodeQL | Security bugs in JS/TS and workflows | Every PR, weekly |
+| [zizmor](https://docs.zizmor.sh), [actionlint](https://github.com/rhysd/actionlint) | Workflow injection, leaked credentials, workflow mistakes | Every PR, weekly |
+| [OSV-Scanner](https://google.github.io/osv-scanner/) | Known vulnerabilities in `pnpm-lock.yaml` | Every PR, weekly |
+| Dependency review | Vulnerable or badly licensed new dependencies | Every PR |
+| [Harden-Runner](https://github.com/step-security/harden-runner) | Unexpected network calls from CI jobs (audit log) | Every job it wraps |
+| Dependabot | Outdated npm packages and actions (grouped, 3-day cooldown); security fixes right away | Weekly |
+| OpenSSF Scorecard | Supply-chain posture of the repo | Weekly |
+
+Findings from CodeQL, zizmor, OSV and Scorecard are listed under Security → Code scanning.
+
+To silence a lint finding, add `// oxlint-disable-next-line <rule>` with a comment that explains why. Rules switched off for the whole repo are listed in `.oxlintrc.json`; they are false positives for WAI-ARIA composite widgets or style rules this codebase does not follow.
