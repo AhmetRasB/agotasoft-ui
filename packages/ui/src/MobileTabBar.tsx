@@ -37,7 +37,7 @@ const content = (item: TabBarItem) => (
     <span className="relative">
       {item.icon}
       {!!item.badge && (
-        <span className="absolute -top-1 -right-2.5 min-w-4 rounded-full bg-danger-fg px-1 text-center text-[0.625rem] leading-4 font-semibold text-white tabular-nums">
+        <span className="absolute -top-1 -right-2.5 min-w-4 rounded-full bg-danger-fg px-1 text-center text-label leading-4 font-semibold text-white tabular-nums">
           {item.badge > 99 ? '99+' : item.badge}
         </span>
       )}

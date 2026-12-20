@@ -66,6 +66,7 @@ These run without anyone asking. A red check blocks the merge.
 | [knip](https://knip.dev) (`pnpm knip`) | Unused files, exports and dependencies | Every PR |
 | `pnpm check`: build, size budget, publint, attw, unit/property tests | Broken build, bundle growth, packaging errors | Every PR |
 | Storybook + axe + Playwright visual regression (chromium, firefox, webkit) | Accessibility violations, visual changes, broken interactions | Every PR |
+| Design audit (`e2e/design.spec.js`, [docs/design-review.md](docs/design-review.md)) | Type scale, weights, typefaces, radii, gradients, shadows outside overlays | Every PR |
 | CodeQL | Security bugs in JS/TS and workflows | Every PR, weekly |
 | [zizmor](https://docs.zizmor.sh), [actionlint](https://github.com/rhysd/actionlint) | Workflow injection, leaked credentials, workflow mistakes | Every PR, weekly |
 | [OSV-Scanner](https://google.github.io/osv-scanner/) | Known vulnerabilities in `pnpm-lock.yaml` | Every PR, weekly |
