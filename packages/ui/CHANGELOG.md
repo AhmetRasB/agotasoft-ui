@@ -1,5 +1,12 @@
 # @agotasoft/ui
 
+## 0.18.1
+
+### Patch Changes
+
+- 4e578ce: MobileTabBar badge uses the 12 px label size (was 10 px, outside the type scale). The Switch thumb has a border instead of a drop shadow (shadows are for overlays only, D12).
+- @agotasoft/tokens@0.18.1
+
 ## 0.18.0
 
 ### Minor Changes
