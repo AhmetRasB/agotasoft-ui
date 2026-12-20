@@ -47,3 +47,10 @@ test('Sidebar: current item framed in primary; spacing follows density tokens', 
   assert.match(html, /py-\(--cell-px\)">H</);
   assert.match(html, /mt-\[calc\(var\(--cell-px\)\+4px\)\]/);
 });
+
+test('Menu: icon variant is a square button without a chevron, named by label', () => {
+  const html = renderToStaticMarkup(h(Menu, { variant: 'icon', label: 'Diğer işlemler', trigger: h('svg', { 'aria-hidden': true }), items: [{ id: 'a', label: 'Kopyala' }] }));
+  assert.match(html, /aria-label="Diğer işlemler"/);
+  assert.match(html, /w-\(--control-h\) justify-center/);
+  assert.doesNotMatch(html, /lucide-chevron/);
+});
