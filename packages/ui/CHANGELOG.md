@@ -1,5 +1,12 @@
 # @agotasoft/ui
 
+## 0.19.1
+
+### Patch Changes
+
+- 9aa1348: Menu `variant="icon"`: a square trigger without a chevron for "…" overflow menus (PageHeader, table rows).
+- @agotasoft/tokens@0.19.1
+
 ## 0.19.0
 
 ### Minor Changes
