@@ -8,7 +8,9 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: { baseURL: 'http://127.0.0.1:6007', locale: 'en-US' },
-  expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.001, animations: 'disabled' } },
+  // Baselines and CI render in the same Docker image, so pixels are deterministic: allow no changed pixel. A ratio (0.001 of a 1024 px wide
+  // shot is ~600 px) let a 1 px border round a sidebar row and a text colour change pass unnoticed (0.19.0).
+  expect: { toHaveScreenshot: { maxDiffPixels: 0, threshold: 0, animations: 'disabled' } },
   // Visual baselines and axe run in Chromium; behaviour runs in all three engines of the browser support matrix (ADR-0003).
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1024, height: 768 } } },
