@@ -6,7 +6,8 @@
   "whenToUse": [
     "Company or branch switcher in the Sidebar header (`variant=\"block\"`, items with `checked`).",
     "User menu in the Sidebar footer (`variant=\"ghost\"`, `side=\"top\"`): Profil, Ayarlar, Çıkış yap.",
-    "Overflow actions on a record when the PageHeader has more than three."
+    "Overflow actions on a record when the PageHeader has more than three.",
+    "A \"…\" overflow menu in a PageHeader or table row: `variant=\"icon\"`, `trigger={<MoreHorizontal />}`, `label=\"Diğer işlemler\"`, `align=\"end\"`."
   ],
   "whenNotToUse": [
     "Picking a value inside a form: use Select or Combobox (they post with the form).",

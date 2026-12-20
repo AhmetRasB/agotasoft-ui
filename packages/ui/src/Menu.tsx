@@ -29,8 +29,11 @@ export interface MenuProps {
   /** Accessible name of the trigger when its content is not enough (an icon only, or a name that needs context: `Şirket: Agota Tekstil`). */
   label?: string;
   items: MenuEntry[];
-  /** `block`: full-width control with an up/down chevron (switchers in a sidebar). `button`: fits its content (default). `ghost`: no border (user menu). */
-  variant?: 'button' | 'block' | 'ghost';
+  /**
+   * `block`: full-width control with an up/down chevron (switchers in a sidebar). `button`: fits its content (default). `ghost`: no border
+   * (user menu). `icon`: square, no chevron, for a "…" overflow menu; pass the icon as `trigger` and a `label` (`Diğer işlemler`).
+   */
+  variant?: 'button' | 'block' | 'ghost' | 'icon';
   /** Which edge of the trigger the menu lines up with. Default `start`. */
   align?: 'start' | 'end';
   /** Opens above the trigger (a menu in a sidebar footer). */
@@ -49,6 +52,7 @@ const VARIANTS = {
   button: 'border border-border bg-card',
   block: 'w-full border border-border bg-card',
   ghost: 'border border-transparent',
+  icon: 'w-(--control-h) justify-center border border-border bg-card px-0',
 } as const;
 const ITEM =
   'flex h-(--control-h) w-full items-center gap-2 rounded-control px-2 text-left text-body outline-none ' +
@@ -75,11 +79,18 @@ export function Menu({ trigger, label, items, variant = 'button', align = 'start
     setActive(where === 'last' ? (enabled.at(-1) ?? -1) : where === 'checked' && checked >= 0 ? checked : (enabled[0] ?? -1));
     setOpen(true);
   };
-  const close = (refocus = true) => {
+  // Focus goes back to the button after the menu has left the DOM: WebKit can drop focus set while the clicked item is being removed.
+  const refocus = useRef(false);
+  const close = (back = true) => {
+    refocus.current = back;
     setOpen(false);
     setActive(-1);
-    if (refocus) buttonRef.current?.focus();
   };
+  useEffect(() => {
+    if (open || !refocus.current) return;
+    refocus.current = false;
+    buttonRef.current?.focus();
+  }, [open]);
 
   useEffect(() => {
     if (open && active >= 0) itemRefs.current[active]?.focus();
@@ -145,8 +156,14 @@ export function Menu({ trigger, label, items, variant = 'button', align = 'start
         onKeyDown={onButtonKey}
         className={cn(TRIGGER, VARIANTS[variant])}
       >
-        <span className="flex min-w-0 flex-1 items-center gap-2 truncate text-left">{trigger}</span>
-        {variant === 'block' ? <ChevronsUpDown aria-hidden className="text-muted-foreground" /> : <ChevronDown aria-hidden className="text-muted-foreground" />}
+        {variant === 'icon' ? (
+          trigger
+        ) : (
+          <>
+            <span className="flex min-w-0 flex-1 items-center gap-2 truncate text-left">{trigger}</span>
+            {variant === 'block' ? <ChevronsUpDown aria-hidden className="text-muted-foreground" /> : <ChevronDown aria-hidden className="text-muted-foreground" />}
+          </>
+        )}
       </button>
       {open && (
         <div

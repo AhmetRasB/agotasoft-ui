@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { LogOut, Settings, User } from 'lucide-react';
+import { LogOut, MoreHorizontal, Settings, User } from 'lucide-react';
 import { Avatar, Menu } from '@agotasoft/ui';
 
 export default { title: 'Navigation/Menu', component: Menu };
@@ -72,6 +72,24 @@ export const UserMenu = {
           { id: 'settings', label: 'Ayarlar', icon: <Settings /> },
           { separator: true },
           { id: 'logout', label: 'Çıkış yap', icon: <LogOut />, danger: true },
+        ]}
+      />
+    </div>
+  ),
+};
+
+export const Overflow = {
+  render: () => (
+    <div className="flex h-64 w-72 justify-end">
+      <Menu
+        variant="icon"
+        align="end"
+        label="Diğer işlemler"
+        trigger={<MoreHorizontal aria-hidden />}
+        items={[
+          { id: 'statement', label: 'Ekstre gönder' },
+          { id: 'reconcile', label: 'Mutabakat mektubu' },
+          { id: 'import', label: "Excel'den içe aktar" },
         ]}
       />
     </div>

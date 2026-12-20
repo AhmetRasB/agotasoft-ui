@@ -709,3 +709,14 @@ test('Menu: a choice opens on the checked item, items are radio items, picking s
   await page.keyboard.press('Tab');
   await expect(page.getByRole('menu')).toBeHidden();
 });
+
+test('Menu: icon overflow menu is named by its label and opens at the end edge', async ({ page }) => {
+  await page.goto(story('navigation-menu--overflow'));
+  const button = page.getByRole('button', { name: 'Diğer işlemler' });
+  await button.press('Enter');
+  await expect(page.getByRole('menuitem', { name: 'Ekstre gönder' })).toBeFocused();
+  const b = await button.boundingBox();
+  const m = await page.getByRole('menu').boundingBox();
+  expect(Math.round(m.x + m.width)).toBe(Math.round(b.x + b.width));
+  expect(Math.round(b.width)).toBe(Math.round(b.height));
+});
