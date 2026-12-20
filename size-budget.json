@@ -2,7 +2,7 @@
   "$comment": "Gzip bytes (level 9) per published file and in total (ADR-0003). Raising a number is a reviewed change; say why in the PR. Defaults apply to files without their own entry.",
   "packages/ui/dist": {
     "default": 1200,
-    "total": 51500,
+    "total": 54800,
     "files": {
       "Combobox.js": 2700,
       "CommandPalette.js": 2400,
@@ -11,8 +11,9 @@
       "DatePicker.js": 3400,
       "FileUpload.js": 2400,
       "FormField.js": 1500,
+      "Menu.js": 2400,
       "Pagination.js": 1800,
-      "Sidebar.js": 1500,
+      "Sidebar.js": 1700,
       "Tabs.js": 1300,
       "Toast.js": 2500,
       "dates.js": 1600,

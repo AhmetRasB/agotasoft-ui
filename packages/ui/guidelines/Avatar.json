@@ -1,0 +1,30 @@
+{
+  "name": "Avatar",
+  "status": "alpha",
+  "category": "Data display",
+  "summary": "Initials (or a picture) for a person or a company, in neutral colours.",
+  "whenToUse": [
+    "Company and user switchers in the Sidebar.",
+    "Assignee and author columns in tables, approval lists."
+  ],
+  "whenNotToUse": [
+    "Logos of products or banks: use the image itself.",
+    "Status: use StatusChip."
+  ],
+  "do": [
+    "Pass `aria-hidden` when the name is visible next to the avatar, so it is not read twice.",
+    "Use `sm` in table rows, `md` in the sidebar, `lg` in profile headers."
+  ],
+  "dont": [
+    "Colour per person or company (no generated hues, D1).",
+    "Initials alone where people must tell two names apart: show the name too."
+  ],
+  "accessibility": [
+    "Without `aria-hidden` it is an image named by `name` (also the tooltip).",
+    "Initials use Turkish upper case: `ilker` → `İ`."
+  ],
+  "related": [
+    "Menu",
+    "Sidebar"
+  ]
+}

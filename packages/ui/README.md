@@ -29,7 +29,7 @@ import { Button, DataTable, Money, formatDate } from '@agotasoft/ui';
 
 ## What's inside
 
-- **Components:** Button, DataTable (sorting, totals, selection, CSV), Sheet, ConfirmDialog, CommandPalette, Combobox, DatePicker / DateRangePicker, FormField and form controls, FileUpload, Tabs, Pagination (numbered or cursor), Toasts, Banner, KpiCard, StatusChip, PageHeader, DocumentTotals, ActionBar, Sidebar, MobileTabBar, Skeleton, Tooltip, EmptyState, Stepper.
+- **Components:** Button, DataTable (sorting, totals, selection, CSV), Sheet, ConfirmDialog, CommandPalette, Combobox, DatePicker / DateRangePicker, FormField and form controls, FileUpload, Tabs, Pagination (numbered or cursor), Toasts, Banner, KpiCard, StatusChip, PageHeader, DocumentTotals, ActionBar, Sidebar, Menu, Avatar, MobileTabBar, Skeleton, Tooltip, EmptyState, Stepper.
 - **Formatters:** `formatMoney`, `formatNumber`, `formatDate`, `formatDateTime`, Turkish `collator` and `searchKey`.
 - **Locales:** Turkish by default; `LocaleProvider` for English or your own messages.
 - **For AI agents:** `@agotasoft/ui/AGENTS.md` (rules), `components.json` and `llms.txt` (full catalog with props and guidance).

@@ -661,3 +661,51 @@ test.describe('DatePicker on a touch screen', () => {
     expect(hit).toBe('Takvimi aç');
   });
 });
+
+test('Menu: keyboard opens on the first item, arrows wrap and skip disabled, letters jump, Enter picks and returns focus', async ({ page }) => {
+  await page.goto(story('navigation-menu--default'));
+  const button = page.getByRole('button', { name: 'Diğer işlemler' });
+  await button.focus();
+  await page.keyboard.press('ArrowDown');
+  const menu = page.getByRole('menu');
+  await expect(menu).toBeVisible();
+  await expect(button).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByRole('menuitem', { name: 'Kopyala' })).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await expect(page.getByRole('menuitem', { name: 'Yazdır' })).toBeFocused(); // disabled "E-posta" skipped
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await expect(page.getByRole('menuitem', { name: 'Kopyala' })).toBeFocused(); // wraps
+  await page.keyboard.press('End');
+  await expect(page.getByRole('menuitem', { name: 'İptal et' })).toBeFocused();
+  await page.keyboard.press('p');
+  await expect(page.getByRole('menuitem', { name: 'PDF indir' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(menu).toBeHidden();
+  await expect(button).toBeFocused();
+  await expect(page.getByTestId('last')).toHaveText('PDF indir');
+  await page.keyboard.press('ArrowUp');
+  await expect(page.getByRole('menuitem', { name: 'İptal et' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+  await expect(button).toBeFocused();
+  await button.click();
+  await expect(menu).toBeVisible();
+  await page.mouse.click(400, 240);
+  await expect(menu).toBeHidden();
+});
+
+test('Menu: a choice opens on the checked item, items are radio items, picking switches', async ({ page }) => {
+  await page.goto(story('navigation-menu--company-switcher'));
+  const button = page.getByRole('button', { name: 'Şirket: Agota Tekstil A.Ş.' });
+  await button.press('Enter');
+  await expect(page.getByRole('menuitemradio', { name: 'Agota Tekstil A.Ş.' })).toBeFocused();
+  await expect(page.getByRole('menuitemradio', { name: 'Agota Tekstil A.Ş.' })).toHaveAttribute('aria-checked', 'true');
+  await page.getByRole('menuitemradio', { name: 'Ege İplik Sanayi' }).click();
+  await expect(page.getByRole('button', { name: 'Şirket: Ege İplik Sanayi' })).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(page.getByRole('menuitemradio', { name: 'Ege İplik Sanayi' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('menu')).toBeHidden();
+});

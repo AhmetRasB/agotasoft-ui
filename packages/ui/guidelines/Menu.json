@@ -1,0 +1,37 @@
+{
+  "name": "Menu",
+  "status": "alpha",
+  "category": "Navigation",
+  "summary": "A button that opens a short list of actions or a choice (company, branch, period); WAI-ARIA menu button with full keyboard support.",
+  "whenToUse": [
+    "Company or branch switcher in the Sidebar header (`variant=\"block\"`, items with `checked`).",
+    "User menu in the Sidebar footer (`variant=\"ghost\"`, `side=\"top\"`): Profil, Ayarlar, Çıkış yap.",
+    "Overflow actions on a record when the PageHeader has more than three."
+  ],
+  "whenNotToUse": [
+    "Picking a value inside a form: use Select or Combobox (they post with the form).",
+    "Navigating between pages: use Sidebar or links.",
+    "Long or searchable lists: use Combobox or CommandPalette."
+  ],
+  "do": [
+    "Give every item of a choice a `checked` value so it reads as a radio group and shows the tick.",
+    "Pass `label` when the trigger shows only an avatar or an icon.",
+    "Put destructive items last, after a separator, with `danger`."
+  ],
+  "dont": [
+    "Nested submenus.",
+    "More than about ten items.",
+    "Native `<select>` for a company switcher in the shell: it cannot show avatars and fails the ERP UI lint."
+  ],
+  "accessibility": [
+    "Trigger: `aria-haspopup=\"menu\"`, `aria-expanded`; the menu is labelled by the trigger.",
+    "Enter, Space or ArrowDown open on the first item (the checked one in a choice), ArrowUp on the last; arrows wrap, Home/End jump, a letter jumps by first letter, Escape closes and returns focus, Tab closes.",
+    "Choice items are `menuitemradio` with `aria-checked`; disabled items stay focusable for reading but cannot be picked."
+  ],
+  "related": [
+    "Sidebar",
+    "Avatar",
+    "Select",
+    "Combobox"
+  ]
+}
