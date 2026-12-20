@@ -20,7 +20,7 @@ export type { CommandPaletteProps, Command } from './CommandPalette.js';
 export { Avatar, initials } from './Avatar.js';
 export type { AvatarProps } from './Avatar.js';
 export { Menu } from './Menu.js';
-export type { MenuProps, MenuItem, MenuEntry, MenuSeparator } from './Menu.js';
+export type { MenuProps, MenuItem, MenuEntry, MenuSeparator, MenuLinkRenderProps } from './Menu.js';
 export { Sidebar } from './Sidebar.js';
 export type { SidebarProps, SidebarItem, SidebarSection } from './Sidebar.js';
 export { PageHeader } from './PageHeader.js';

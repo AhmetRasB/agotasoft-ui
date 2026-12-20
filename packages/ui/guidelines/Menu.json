@@ -17,7 +17,8 @@
   "do": [
     "Give every item of a choice a `checked` value so it reads as a radio group and shows the tick.",
     "Pass `label` when the trigger shows only an avatar or an icon.",
-    "Put destructive items last, after a separator, with `danger`."
+    "Put destructive items last, after a separator, with `danger`.",
+    "Give navigation items an `href` and pass the router's link as `renderLink` (`(p) => <Link {...p} to={p.href} />`), spreading every prop: they are real links, so middle-click and \"open in new tab\" work. Use `onSelect` only for actions."
   ],
   "dont": [
     "Nested submenus.",
@@ -27,7 +28,8 @@
   "accessibility": [
     "Trigger: `aria-haspopup=\"menu\"`, `aria-expanded`; the menu is labelled by the trigger.",
     "Enter, Space or ArrowDown open on the first item (the checked one in a choice), ArrowUp on the last; arrows wrap, Home/End jump, a letter jumps by first letter, Escape closes and returns focus, Tab closes.",
-    "Choice items are `menuitemradio` with `aria-checked`; disabled items stay focusable for reading but cannot be picked."
+    "Choice items are `menuitemradio` with `aria-checked`; disabled items stay focusable for reading but cannot be picked.",
+    "Link items are `<a role=\"menuitem\">`; Enter follows them natively and Space is handled by the menu."
   ],
   "related": [
     "Sidebar",

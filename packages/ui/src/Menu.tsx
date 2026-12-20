@@ -1,6 +1,7 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { createElement, Fragment, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Check, ChevronDown, ChevronsUpDown } from 'lucide-react';
 import { cn } from './cn.js';
+import type { LinkRenderProps } from './link.js';
 
 export interface MenuItem {
   id: string;
@@ -13,7 +14,20 @@ export interface MenuItem {
   disabled?: boolean;
   /** Destructive action (Çıkış yap, Sil): danger text colour. */
   danger?: boolean;
+  /** Navigation item: rendered as a real link (through `renderLink`), so middle-click and "open in new tab" work. */
+  href?: string;
+  /** Runs on pick; with `href` it runs before the link navigates. */
   onSelect?: () => void;
+}
+
+/** What `renderLink` gets for a link item: the usual link props plus the menu item's own. Spread them all onto the link. */
+export interface MenuLinkRenderProps extends LinkRenderProps {
+  role: 'menuitem' | 'menuitemradio';
+  'aria-checked'?: boolean;
+  tabIndex: -1;
+  ref: (el: HTMLElement | null) => void;
+  onClick: () => void;
+  onPointerMove: () => void;
 }
 
 export interface MenuSeparator {
@@ -38,9 +52,15 @@ export interface MenuProps {
   align?: 'start' | 'end';
   /** Opens above the trigger (a menu in a sidebar footer). */
   side?: 'bottom' | 'top';
+  /**
+   * Router link for items with `href`, e.g. `(p) => <Link {...p} to={p.href} />`. It must pass every prop it gets to the element
+   * (role, tabIndex, ref, onClick): they make the link a menu item. Default: a plain <a>.
+   */
+  renderLink?: (props: MenuLinkRenderProps) => ReactNode;
   className?: string;
 }
 
+const defaultLink = (p: MenuLinkRenderProps) => createElement('a', p);
 const isItem = (e: MenuEntry): e is MenuItem => !('separator' in e);
 const textOf = (i: MenuItem) => (i.textValue ?? (typeof i.label === 'string' ? i.label : '')).toLocaleLowerCase('tr-TR');
 
@@ -63,13 +83,13 @@ const ITEM =
  * Menu button (WAI-ARIA APG): a button that opens a list of actions or a choice. Arrow keys move, Home/End jump, a letter
  * jumps to the next item starting with it, Enter or Space picks, Escape closes and returns focus to the button.
  */
-export function Menu({ trigger, label, items, variant = 'button', align = 'start', side = 'bottom', className }: MenuProps) {
+export function Menu({ trigger, label, items, variant = 'button', align = 'start', side = 'bottom', renderLink = defaultLink, className }: MenuProps) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const id = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const itemRefs = useRef<(HTMLElement | null)[]>([]);
   const list = items.filter(isItem);
   const choice = list.some((i) => i.checked !== undefined);
   const enabled = list.map((i, n) => (i.disabled ? -1 : n)).filter((n) => n >= 0);
@@ -132,6 +152,7 @@ export function Menu({ trigger, label, items, variant = 'button', align = 'start
     else if (e.key === 'End') setActive(enabled.at(-1) ?? -1);
     else if (e.key === 'Escape') close();
     else if (e.key === 'Tab') return close(false);
+    else if (e.key === ' ' && list[active]?.href) itemRefs.current[active]?.click(); // a link takes Enter natively, not Space (APG: both pick)
     else if (e.key.length === 1 && /\S/.test(e.key)) {
       const ch = e.key.toLocaleLowerCase('tr-TR');
       const order = [...enabled.filter((n) => n > active), ...enabled.filter((n) => n <= active)];
@@ -181,24 +202,29 @@ export function Menu({ trigger, label, items, variant = 'button', align = 'start
           {items.map((e, k) => {
             if (!isItem(e)) return <div key={e.id ?? `sep-${k}`} role="separator" className="-mx-1 my-1 h-px bg-border" />;
             const at = position.get(e) ?? -1;
-            return (
-              <button
-                key={e.id}
-                ref={(el) => {
-                  itemRefs.current[at] = el;
-                }}
-                type="button"
-                role={choice ? 'menuitemradio' : 'menuitem'}
-                aria-checked={choice ? !!e.checked : undefined}
-                aria-disabled={e.disabled || undefined}
-                tabIndex={-1}
-                onClick={() => pick(e)}
-                onPointerMove={() => !e.disabled && at !== active && setActive(at)}
-                className={cn(ITEM, e.danger && 'text-danger-fg')}
-              >
+            const own = {
+              ref: (el: HTMLElement | null) => {
+                itemRefs.current[at] = el;
+              },
+              role: choice ? ('menuitemradio' as const) : ('menuitem' as const),
+              'aria-checked': choice ? !!e.checked : undefined,
+              tabIndex: -1 as const,
+              onClick: () => pick(e),
+              onPointerMove: () => !e.disabled && at !== active && setActive(at),
+              className: cn(ITEM, e.danger && 'text-danger-fg'),
+            };
+            const content = (
+              <>
                 {e.icon}
                 <span className="min-w-0 flex-1 truncate">{e.label}</span>
                 {choice && <Check aria-hidden className={cn('text-primary', !e.checked && 'invisible')} />}
+              </>
+            );
+            // A disabled link stays a button: an <a> cannot be disabled.
+            if (e.href && !e.disabled) return <Fragment key={e.id}>{renderLink({ ...own, href: e.href, children: content })}</Fragment>;
+            return (
+              <button key={e.id} type="button" aria-disabled={e.disabled || undefined} {...own}>
+                {content}
               </button>
             );
           })}

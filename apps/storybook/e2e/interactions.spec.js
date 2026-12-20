@@ -720,3 +720,22 @@ test('Menu: icon overflow menu is named by its label and opens at the end edge',
   expect(Math.round(m.x + m.width)).toBe(Math.round(b.x + b.width));
   expect(Math.round(b.width)).toBe(Math.round(b.height));
 });
+
+test('Menu: href items are links in the menu; Enter and Space follow them, a disabled one stays a button', async ({ page }) => {
+  await page.goto(story('navigation-menu--with-links'));
+  const button = page.getByRole('button', { name: 'Cari işlemleri' });
+  await button.press('Enter');
+  const statement = page.getByRole('menuitem', { name: 'Ekstre' });
+  await expect(statement).toBeFocused();
+  await expect(statement).toHaveAttribute('href', '/cari/12/ekstre');
+  expect(await statement.evaluate((el) => el.tagName)).toBe('A');
+  expect(await page.getByRole('menuitem', { name: 'Arşiv' }).evaluate((el) => el.tagName)).toBe('BUTTON');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Space');
+  await expect(page.getByRole('menu')).toBeHidden();
+  await expect(page.getByTestId('went')).toHaveText('/cari/12/faturalar');
+  await expect(button).toBeFocused();
+  await button.press('Enter');
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('went')).toHaveText('/cari/12/ekstre');
+});
