@@ -1,5 +1,15 @@
 # @agotasoft/ui
 
+## 0.20.0
+
+### Minor Changes
+
+- 7f8a2b3: Menu items take `href`: they render as real links through the new `renderLink` prop (router link), so middle-click and "open in new tab" work. `renderLink` gets the menu item's props (role, tabIndex, ref, onClick) besides the link props and must spread them all. Space follows a link item like Enter; a disabled link item stays a button.
+
+### Patch Changes
+
+- @agotasoft/tokens@0.20.0
+
 ## 0.19.1
 
 ### Patch Changes
