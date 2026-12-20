@@ -79,11 +79,18 @@ export function Menu({ trigger, label, items, variant = 'button', align = 'start
     setActive(where === 'last' ? (enabled.at(-1) ?? -1) : where === 'checked' && checked >= 0 ? checked : (enabled[0] ?? -1));
     setOpen(true);
   };
-  const close = (refocus = true) => {
+  // Focus goes back to the button after the menu has left the DOM: WebKit can drop focus set while the clicked item is being removed.
+  const refocus = useRef(false);
+  const close = (back = true) => {
+    refocus.current = back;
     setOpen(false);
     setActive(-1);
-    if (refocus) buttonRef.current?.focus();
   };
+  useEffect(() => {
+    if (open || !refocus.current) return;
+    refocus.current = false;
+    buttonRef.current?.focus();
+  }, [open]);
 
   useEffect(() => {
     if (open && active >= 0) itemRefs.current[active]?.focus();
