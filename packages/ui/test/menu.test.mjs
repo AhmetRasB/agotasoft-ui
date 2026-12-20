@@ -54,3 +54,11 @@ test('Menu: icon variant is a square button without a chevron, named by label', 
   assert.match(html, /w-\(--control-h\) justify-center/);
   assert.doesNotMatch(html, /lucide-chevron/);
 });
+
+test('Menu: renderLink is typed to receive the menu item props (compile-time contract kept in source)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const dts = readFileSync(new URL('../dist/Menu.d.ts', import.meta.url), 'utf8');
+  assert.match(dts, /href\?: string/);
+  assert.match(dts, /interface MenuLinkRenderProps extends LinkRenderProps/);
+  assert.match(dts, /renderLink\?: \(props: MenuLinkRenderProps\) => ReactNode/);
+});

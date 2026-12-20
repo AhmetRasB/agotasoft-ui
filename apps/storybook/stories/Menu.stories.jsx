@@ -95,3 +95,39 @@ export const Overflow = {
     </div>
   ),
 };
+
+/** Navigation items are real links: middle-click and "open in new tab" work. The story's renderLink stands in for a router link. */
+export const WithLinks = {
+  render: function Render() {
+    const [went, setWent] = useState('');
+    return (
+      <div className="h-64">
+        <Menu
+          trigger="Cari işlemleri"
+          renderLink={(p) => (
+            <a
+              {...p}
+              href={p.href}
+              role={p.role}
+              onClick={(e) => {
+                e.preventDefault();
+                p.onClick();
+                setWent(p.href);
+              }}
+            >
+              {p.children}
+            </a>
+          )}
+          items={[
+            { id: 'statement', label: 'Ekstre', href: '/cari/12/ekstre' },
+            { id: 'invoices', label: 'Faturalar', href: '/cari/12/faturalar' },
+            { id: 'archived', label: 'Arşiv', href: '/cari/12/arsiv', disabled: true },
+            { separator: true },
+            { id: 'reconcile', label: 'Mutabakat gönder' },
+          ]}
+        />
+        <p data-testid="went" className="mt-2 text-body text-muted-foreground">{went}</p>
+      </div>
+    );
+  },
+};
