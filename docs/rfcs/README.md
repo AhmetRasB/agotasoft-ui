@@ -28,3 +28,4 @@ An RFC is required before:
 | [0013](0013-datatable-desk.md) | DataTable for desk screens (phased) | Implemented |
 | [0014](0014-page-header.md) | PageHeader | Implemented |
 | [0015](0015-document-totals-action-bar.md) | DocumentTotals, ActionBar | Implemented |
+| [0016](0016-menu-avatar.md) | Menu, Avatar; Sidebar active frame and density | Implemented |
