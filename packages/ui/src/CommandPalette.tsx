@@ -80,6 +80,7 @@ export function CommandPalette({
     return () => window.removeEventListener('keydown', onKey);
   }, [hotkey, open, onOpenChange]);
 
+  // Only on open: a new query or callback while open must not clear what the user typed.
   useEffect(() => {
     if (open) {
       setOwnQuery('');
@@ -87,6 +88,7 @@ export function CommandPalette({
       setActive(0);
     }
     // Reset only when the menu opens.
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   const results = useMemo(() => {

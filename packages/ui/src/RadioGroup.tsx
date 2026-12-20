@@ -55,6 +55,8 @@ export function RadioGroup({
                 value={o.value}
                 disabled={o.disabled}
                 required={required}
+                // Also styles the dot; the message itself is announced through the fieldset's aria-describedby.
+                // oxlint-disable-next-line jsx-a11y/role-supports-aria-props
                 aria-invalid={error ? true : undefined}
                 aria-describedby={o.hint ? `${optId}-hint` : undefined}
                 {...(value !== undefined ? { checked: value === o.value } : { defaultChecked: defaultValue === o.value })}

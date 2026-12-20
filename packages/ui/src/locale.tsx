@@ -205,7 +205,7 @@ export const en: Messages = {
   actions: 'Actions',
 };
 
-export const DEFAULT_LOCALE = 'tr-TR';
+const DEFAULT_LOCALE = 'tr-TR';
 
 export interface LocaleValue {
   /** BCP 47 tag used by formatters and sorting, e.g. `tr-TR`, `en-US`. */

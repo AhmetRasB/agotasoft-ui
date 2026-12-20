@@ -141,7 +141,7 @@ export function formatCell(type: ColumnType | undefined, v: unknown, locale?: st
   return String(v);
 }
 
-export function compareValues(a: unknown, b: unknown, locale?: string): number {
+function compareValues(a: unknown, b: unknown, locale?: string): number {
   if (a === b) return 0;
   if (a === null || a === undefined || a === '') return 1;
   if (b === null || b === undefined || b === '') return -1;
