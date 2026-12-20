@@ -89,7 +89,7 @@ export const Switch = forwardRef<HTMLInputElement, SwitchProps>(function Switch(
         />
         <span
           aria-hidden
-          className="pointer-events-none absolute top-0.5 left-0.5 size-4 rounded-full bg-card shadow-popover transition-transform duration-150 peer-checked:translate-x-4 motion-reduce:transition-none"
+          className="pointer-events-none absolute top-0.5 left-0.5 size-4 rounded-full border border-border bg-card transition-transform duration-150 peer-checked:translate-x-4 motion-reduce:transition-none"
         />
       </span>
     </div>
